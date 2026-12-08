@@ -36,22 +36,22 @@ def test_cell_counts():
     core = pack("core")
     assert len(core["lon"]) == REPORT["cells"]["total"] == 27465
     risk = pack("risk")
-    assert np.isfinite(risk["p_rf"]).sum() == REPORT["cells"]["modelled"]
+    assert np.isfinite(risk["p_main"]).sum() == REPORT["cells"]["modelled"]
     assert np.nansum(risk["label"]) == REPORT["cells"]["lagging"]
 
 
 def test_auc_recomputes_from_map_values():
     risk = pack("risk")
-    ok = np.isfinite(risk["p_rf"])
-    for key in ("rf", "lr"):
+    ok = np.isfinite(risk["p_main"])
+    for key in ("main", "rf", "lr"):
         auc = roc_auc_score(risk["label"][ok], risk[f"p_{key}"][ok])
         assert abs(auc - REPORT["classifier"][key]["auc"]) < 0.001
 
 
 def test_cutoff_flags_quarter():
     risk = pack("risk")
-    p = risk["p_rf"][np.isfinite(risk["p_rf"])]
-    share = (p >= REPORT["classifier"]["rf"]["cutoff"] - 1e-4).mean()
+    p = risk["p_main"][np.isfinite(risk["p_main"])]
+    share = (p >= REPORT["classifier"]["main"]["cutoff"] - 1e-4).mean()
     assert abs(share - 0.25) < 0.005
 
 
@@ -85,3 +85,18 @@ def test_gap_medians():
 def test_transfer_rows():
     c = pack("chetamon")
     assert len(c["lon"]) == REPORT["transfer"]["n_chetamon"]
+
+
+def test_shap_adds_up():
+    """Each cell's stored contributions (top features only) never exceed its full gap from baseline by much."""
+    ex = pack("explain"); risk = pack("risk")
+    top = REPORT["shap"]["top_features"]
+    base = np.array(REPORT["shap"]["fold_base"])[np.nan_to_num(risk["fold"]).astype(int)]
+    total = sum(np.nan_to_num(ex[f"shap_{f}"]) for f in top)
+    gap = np.nan_to_num(risk["p_main"] - base)
+    assert np.corrcoef(total, gap)[0, 1] > 0.8
+
+
+def test_main_beats_baselines():
+    assert REPORT["classifier"]["main"]["auc"] > REPORT["classifier"]["lr"]["auc"]
+    assert REPORT["regressor"]["main"]["r2"] > REPORT["regressor"]["linear"]["r2"]

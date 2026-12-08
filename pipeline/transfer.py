@@ -29,22 +29,23 @@ def run(t: pd.DataFrame) -> dict:
 
     XJ, XK = J[F].to_numpy(float), K[F].to_numpy(float)
     out = {"features": F, "n_jasper": len(J), "n_chetamon": len(K)}
-    rf = M.rf_classifier().fit(XJ, J.y_lag); lr = M.lr_classifier().fit(XJ, J.y_lag)
+    gb = M.gbm_classifier().fit(XJ, J.y_lag); rf = M.rf_classifier().fit(XJ, J.y_lag); lr = M.lr_classifier().fit(XJ, J.y_lag)
     yk = K.y_lag.to_numpy()
-    for key, mdl in (("rf", rf), ("lr", lr)):
+    for key, mdl in (("main", gb), ("rf", rf), ("lr", lr)):
         p = mdl.predict_proba(XK)[:, 1]
         cut = cj[f"metrics_{key}"]["cutoff"]  # Jasper's cutoff, as a manager would use it
         mk = M.class_metrics(yk, p, cut)
         out[f"class_{key}"] = {"jasper_cv": _slim(cj[f"metrics_{key}"]), "chetamon": _slim(mk)}
-        if key == "rf":
-            out["chetamon_p_rf"] = p
+        if key == "main":
+            out["chetamon_p"] = p
+    gbr = M.gbm_regressor().fit(XJ, J.nbr_recovery_ratio_y2)
     rfr = M.rf_regressor().fit(XJ, J.nbr_recovery_ratio_y2); lin = M.lin_regressor().fit(XJ, J.nbr_recovery_ratio_y2)
     yr = K.nbr_recovery_ratio_y2.to_numpy()
-    for key, mdl in (("rf", rfr), ("linear", lin)):
+    for key, mdl in (("main", gbr), ("rf", rfr), ("linear", lin)):
         p = mdl.predict(XK)
         out[f"reg_{key}"] = {"jasper_cv": {"r2": rj[f"metrics_{key}"]["r2"], "rmse": rj[f"metrics_{key}"]["rmse"]},
                              "chetamon": {"r2": float(r2_score(yr, p)), "rmse": float(np.sqrt(mean_squared_error(yr, p)))}}
-        if key == "rf":
+        if key == "main":
             out["chetamon_ratio_pred"] = p
     out["chetamon_cells"] = K[["cell_id", "lon", "lat", "y_lag", "nbr_recovery_ratio_y2"]]
     return out

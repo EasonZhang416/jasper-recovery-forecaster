@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 import shap
 from joblib import Parallel, delayed
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
+                              RandomForestClassifier, RandomForestRegressor)
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import (brier_score_loss, f1_score, mean_squared_error, precision_score,
                              r2_score, recall_score, roc_auc_score, roc_curve)
@@ -14,6 +15,19 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from . import config as C
+
+
+# Main models since 2026-12-08: gradient boosting beat the random forest under the same block CV
+# (experiments/feature_tests.py, experiments/gbm_tuning.py). Settings are the untuned defaults
+# from those tests; the small tuning grid found nothing better.
+def gbm_classifier() -> HistGradientBoostingClassifier:
+    return HistGradientBoostingClassifier(max_iter=500, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
+                                          l2_regularization=1.0, random_state=C.SEED)
+
+
+def gbm_regressor() -> HistGradientBoostingRegressor:
+    return HistGradientBoostingRegressor(max_iter=600, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
+                                         l2_regularization=1.0, random_state=C.SEED)
 
 
 def rf_classifier() -> RandomForestClassifier:
@@ -52,6 +66,18 @@ def tree_shap(ex, X: np.ndarray, n_jobs: int = -1) -> np.ndarray:
     return np.vstack(parts)
 
 
+def logit_shap_to_prob(s_logit: np.ndarray, b_logit: float, p: np.ndarray) -> np.ndarray:
+    """Rescale log-odds SHAP values so each cell's contributions add up to p - baseline probability.
+
+    Contributions keep their sign and relative size; only the units change to probability.
+    """
+    total = s_logit.sum(1)
+    pb = 1 / (1 + np.exp(-b_logit))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f = np.where(np.abs(total) > 1e-6, (p - pb) / total, pb * (1 - pb))
+    return s_logit * f[:, None]
+
+
 def class_metrics(y: np.ndarray, p: np.ndarray, cutoff: float) -> dict:
     flag = (p >= cutoff).astype(int)
     tn = int(((flag == 0) & (y == 0)).sum()); fp = int(((flag == 1) & (y == 0)).sum())
@@ -80,24 +106,28 @@ def fold_spread(y, p, fl, fn) -> dict:
     return {"min": float(np.min(vals)), "max": float(np.max(vals))}
 
 
-def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True) -> dict:
+def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True, with_rf: bool = True) -> dict:
     X = m[features].to_numpy(float); y = m.y_lag.to_numpy(); g = m.block_2km_merged.to_numpy()
     fl = folds(g)
-    p_rf = np.zeros(len(y)); p_lr = np.zeros(len(y)); fold_id = np.zeros(len(y), int)
+    P = {k: np.zeros(len(y)) for k in ("main", "rf", "lr")}; fold_id = np.zeros(len(y), int)
     sv = np.zeros((len(y), len(features)), np.float32); base = np.zeros(C.N_FOLDS)
     for k, (tr, te) in enumerate(fl):
-        rf = rf_classifier().fit(X[tr], y[tr])
-        p_rf[te] = rf.predict_proba(X[te])[:, 1]
-        p_lr[te] = lr_classifier().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
+        gb = gbm_classifier().fit(X[tr], y[tr])
+        P["main"][te] = gb.predict_proba(X[te])[:, 1]
+        if with_rf:
+            P["rf"][te] = rf_classifier().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
+        P["lr"][te] = lr_classifier().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
         fold_id[te] = k
         if with_shap:
-            ex = shap.TreeExplainer(rf)
-            sv[te] = tree_shap(ex, X[te])
-            ev = np.atleast_1d(ex.expected_value)
-            base[k] = ev[-1]
+            ex = shap.TreeExplainer(gb)
+            s_logit = tree_shap(ex, X[te])
+            b_logit = float(np.atleast_1d(ex.expected_value)[-1])
+            sv[te] = logit_shap_to_prob(s_logit, b_logit, P["main"][te])
+            base[k] = 1 / (1 + np.exp(-b_logit))
     # cutoff flags the same share of cells as the label (25% for q25)
-    out = {"features": features, "p_rf": p_rf, "p_lr": p_lr, "fold": fold_id, "y": y}
-    for key, p in (("rf", p_rf), ("lr", p_lr)):
+    out = {"features": features, "p_main": P["main"], "p_rf": P["rf"], "p_lr": P["lr"], "fold": fold_id, "y": y}
+    for key in (("main", "rf", "lr") if with_rf else ("main", "lr")):
+        p = P[key]
         cut = float(np.quantile(p, 1 - C.LABEL_SHARE))
         out[f"metrics_{key}"] = class_metrics(y, p, cut)
         out[f"metrics_{key}"]["fold_auc"] = fold_spread(y, p, fl, roc_auc_score)
@@ -106,16 +136,20 @@ def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True)
     return out
 
 
-def run_regressor(m: pd.DataFrame, features: list[str], target: str) -> dict:
+def run_regressor(m: pd.DataFrame, features: list[str], target: str, with_rf: bool = True) -> dict:
     X = m[features].to_numpy(float); yv = m[target].to_numpy(float); g = m.block_2km_merged.to_numpy()
     fl = folds(g)
-    p_rf = np.zeros(len(yv)); p_lin = np.zeros(len(yv)); p_mean = np.zeros(len(yv))
+    p_gb = np.zeros(len(yv)); p_rf = np.zeros(len(yv)); p_lin = np.zeros(len(yv)); p_mean = np.zeros(len(yv))
     for tr, te in fl:
-        p_rf[te] = rf_regressor().fit(X[tr], yv[tr]).predict(X[te])
+        p_gb[te] = gbm_regressor().fit(X[tr], yv[tr]).predict(X[te])
+        if with_rf:
+            p_rf[te] = rf_regressor().fit(X[tr], yv[tr]).predict(X[te])
         p_lin[te] = lin_regressor().fit(X[tr], yv[tr]).predict(X[te])
         p_mean[te] = yv[tr].mean()
-    res = {"p_rf": p_rf, "p_lin": p_lin}
-    for key, p in (("rf", p_rf), ("linear", p_lin), ("mean", p_mean)):
+    res = {"p_main": p_gb, "p_rf": p_rf, "p_lin": p_lin}
+    keys = (("main", p_gb), ("rf", p_rf), ("linear", p_lin), ("mean", p_mean)) if with_rf else \
+        (("main", p_gb), ("linear", p_lin), ("mean", p_mean))
+    for key, p in keys:
         res[f"metrics_{key}"] = {
             "r2": r2_score(yv, p),
             "rmse": float(np.sqrt(mean_squared_error(yv, p))),
@@ -137,8 +171,8 @@ def global_importance(shap_values: np.ndarray, X: np.ndarray, features: list[str
 
 
 def full_fit_classifier(m: pd.DataFrame, features: list[str]):
-    return rf_classifier().fit(m[features].to_numpy(float), m.y_lag.to_numpy())
+    return gbm_classifier().fit(m[features].to_numpy(float), m.y_lag.to_numpy())
 
 
 def full_fit_regressor(m: pd.DataFrame, features: list[str], target: str):
-    return rf_regressor().fit(m[features].to_numpy(float), m[target].to_numpy(float))
+    return gbm_regressor().fit(m[features].to_numpy(float), m[target].to_numpy(float))

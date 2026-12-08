@@ -42,6 +42,21 @@ FEATURES_JASPER = FEATURES_TRANSFER + [
     "prefire_ndvi_trend_per_yr", "gs_cmi_anom_2024_mm", "gs_cmi_anom_2025_mm",
 ]
 
+# Added 2026-12-08 after experiments/feature_tests.py: slope direction, more stand detail,
+# scene counts before the outcome year, and neighbourhood context (pipeline/features.py).
+FEATURES_SITE = [
+    "northness", "eastness", "tree_frac_2021", "scanfi2020_lodgepolePine_cc_pct",
+    "scanfi2020_otherConiferous_cc_pct", "scanfi2020_broadleaf_cc_pct", "scanfi2020_douglasFir_cc_pct",
+    "scanfi2020_total_closure_pct", "clear_obs_2023", "clear_obs_2024",
+]
+FEATURES_NB = [f"nb{r}_{k}" for r in (300, 600) for k in
+               ["dnbr_x1000", "ndvi_post", "nbr_post", "ndvi_pre", "seed_source_dist_m", "hi", "count"]] + \
+              [f"nb{r}_dnbr_contrast" for r in (300, 600)]
+FEATURES_FIRST_VERSION = list(FEATURES_JASPER)
+FEATURES_JASPER = FEATURES_JASPER + FEATURES_SITE + FEATURES_NB
+# Methods-only comparison: what one summer of regrowth images adds (Eason chose 2026-12-08)
+FEATURES_ONE_SUMMER = FEATURES_JASPER + ["ndvi_2025", "nbr_2025"]
+
 # Plain-language names used by the app
 FEATURE_LABELS = {
     "dnbr_x1000": "Burn severity",
@@ -61,7 +76,28 @@ FEATURE_LABELS = {
     "prefire_ndvi_trend_per_yr": "Greenness trend before the fire",
     "gs_cmi_anom_2024_mm": "Dryness in summer 2024",
     "gs_cmi_anom_2025_mm": "Dryness in summer 2025",
+    "northness": "Faces north", "eastness": "Faces east",
+    "tree_frac_2021": "Tree cover in 2021",
+    "scanfi2020_lodgepolePine_cc_pct": "Lodgepole pine cover",
+    "scanfi2020_otherConiferous_cc_pct": "Spruce and fir cover",
+    "scanfi2020_broadleaf_cc_pct": "Aspen and poplar cover",
+    "scanfi2020_douglasFir_cc_pct": "Douglas-fir cover",
+    "scanfi2020_total_closure_pct": "Canopy cover before the fire",
+    "clear_obs_2023": "Clear satellite views, 2023",
+    "clear_obs_2024": "Clear satellite views, 2024",
+    "ndvi_2025": "Greenness in summer 2025", "nbr_2025": "Burn index in summer 2025",
 }
+for _r in (300, 600):
+    FEATURE_LABELS.update({
+        f"nb{_r}_dnbr_x1000": f"Burn severity within {_r} m",
+        f"nb{_r}_ndvi_post": f"Greenness after the fire within {_r} m",
+        f"nb{_r}_nbr_post": f"Burn index after the fire within {_r} m",
+        f"nb{_r}_ndvi_pre": f"Greenness before the fire within {_r} m",
+        f"nb{_r}_seed_source_dist_m": f"Distance to surviving trees within {_r} m",
+        f"nb{_r}_hi": f"Share badly burned within {_r} m",
+        f"nb{_r}_count": f"Burned forest cells within {_r} m",
+        f"nb{_r}_dnbr_contrast": f"Burned harder than cells within {_r} m",
+    })
 
 FEATURE_UNITS = {
     "dnbr_x1000": "dNBR x1000", "ndvi_pre": "NDVI", "ndvi_post": "NDVI",
@@ -72,7 +108,16 @@ FEATURE_UNITS = {
     "scanfi2020_biomass_t_ha": "t/ha", "scanfi2020_height_m": "m",
     "prefire_ndvi_trend_per_yr": "NDVI per year",
     "gs_cmi_anom_2024_mm": "mm vs 2000-2023", "gs_cmi_anom_2025_mm": "mm vs 2000-2023",
+    "northness": "-1 to 1", "eastness": "-1 to 1", "tree_frac_2021": "share 0-1",
+    "scanfi2020_lodgepolePine_cc_pct": "%", "scanfi2020_otherConiferous_cc_pct": "%",
+    "scanfi2020_broadleaf_cc_pct": "%", "scanfi2020_douglasFir_cc_pct": "%",
+    "scanfi2020_total_closure_pct": "%", "clear_obs_2023": "scenes", "clear_obs_2024": "scenes",
+    "ndvi_2025": "NDVI", "nbr_2025": "NBR",
 }
+for _r in (300, 600):
+    FEATURE_UNITS.update({f"nb{_r}_dnbr_x1000": "dNBR x1000", f"nb{_r}_ndvi_post": "NDVI", f"nb{_r}_nbr_post": "NBR",
+                          f"nb{_r}_ndvi_pre": "NDVI", f"nb{_r}_seed_source_dist_m": "m", f"nb{_r}_hi": "share 0-1",
+                          f"nb{_r}_count": "cells", f"nb{_r}_dnbr_contrast": "dNBR x1000"})
 
 SEVERITY_ORDER = ["Unburned or unchanged", "Low", "Moderate", "High", "Extreme"]
 

@@ -1,0 +1,12 @@
+neighbourhood columns: ['nb300_dnbr_x1000', 'nb300_ndvi_post', 'nb300_nbr_post', 'nb300_ndvi_pre', 'nb300_seed_source_dist_m', 'nb300_hi', 'nb300_count', 'nb600_dnbr_x1000', 'nb600_ndvi_post', 'nb600_nbr_post', 'nb600_ndvi_pre', 'nb600_seed_source_dist_m', 'nb600_hi', 'nb600_count', 'nb300_dnbr_contrast', 'nb600_dnbr_contrast']
+[   10s] RF R2          0.6095  A. current predictors
+[  120s] RF R2          0.6247  B. + aspect, species cover, data quality
+[  269s] RF R2          0.6022  C. + neighbourhood context (300/600 m)
+[  449s] RF R2          0.6191  D. B + C
+[  479s] GBM R2         0.6692  E. D, gradient boosting
+[  655s] RF R2          0.6198  F. D, cells with NBR drop >= 0.2 only
+[  823s] RF R2          0.8958  G. D + first-summer (2025) NDVI/NBR
+[  862s] RF AUC         0.8730  A. current predictors
+[  912s] RF AUC         0.8732  D. + site, quality, neighbourhood
+[  939s] GBM AUC        0.9087  E. D, gradient boosting
+[  987s] RF AUC         0.9599  G. D + first-summer (2025) NDVI/NBR

@@ -309,12 +309,12 @@
    "file": "risk.bin",
    "script": "pipeline/models.py",
    "rows": 27465,
-   "bytes": 274664,
-   "sha256": "18f75138fe0f25fd28a4147cc69cfcfb9d9b3e2a4fedba3e9f2dde86803dc1b5",
+   "bytes": 329596,
+   "sha256": "d2d4a8d4e52e171a79e49dc1702ac169baadad7a78fa8a978331b7afc1b17b8e",
    "format": "pack",
    "arrays": [
     {
-     "key": "p_rf",
+     "key": "p_main",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -324,7 +324,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "p_lr",
+     "key": "p_rf",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -334,11 +334,21 @@
      "rounding_decimals": 4
     },
     {
+     "key": "p_lr",
+     "dtype": "int16",
+     "scale": 0.0001,
+     "nodata": -32768,
+     "offset": 109864,
+     "length": 27465,
+     "unit": "probability",
+     "rounding_decimals": 4
+    },
+    {
      "key": "label",
      "dtype": "uint8",
      "scale": 1.0,
      "nodata": 255,
-     "offset": 109864,
+     "offset": 164796,
      "length": 27465,
      "unit": "",
      "rounding_decimals": 0
@@ -348,7 +358,7 @@
      "dtype": "uint8",
      "scale": 1.0,
      "nodata": 255,
-     "offset": 137332,
+     "offset": 192264,
      "length": 27465,
      "unit": "",
      "rounding_decimals": 0
@@ -358,7 +368,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 164800,
+     "offset": 219732,
      "length": 27465,
      "unit": "ratio",
      "rounding_decimals": 3
@@ -368,7 +378,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 219732,
+     "offset": 274664,
      "length": 27465,
      "unit": "ratio",
      "rounding_decimals": 3
@@ -380,7 +390,7 @@
    "script": "pipeline/models.py",
    "rows": 27465,
    "bytes": 1318336,
-   "sha256": "2bd30a9e25678e716b33bc024c4869b6aeef8715cfc93fd0ab8f075200ca92fc",
+   "sha256": "f1e3ad7b45dbda34661a81c653a7edf1fc670723a06369c70761e35b67aca4be",
    "format": "pack",
    "arrays": [
     {
@@ -394,7 +404,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_elevation_m",
+     "key": "shap_nbr_post",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -404,7 +414,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_nbr_post",
+     "key": "shap_elevation_m",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -414,7 +424,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_ndvi_pre",
+     "key": "shap_ndvi_post",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -424,7 +434,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_ndvi_post",
+     "key": "shap_nb600_seed_source_dist_m",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -434,7 +444,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_prefire_ndvi_trend_per_yr",
+     "key": "shap_gs_cmi_anom_2025_mm",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -444,7 +454,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_seed_source_dist_m",
+     "key": "shap_prefire_ndvi_trend_per_yr",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -474,27 +484,27 @@
      "rounding_decimals": null
     },
     {
-     "key": "value_elevation_m",
+     "key": "value_nbr_post",
      "dtype": "float32",
      "scale": 1.0,
      "nodata": null,
      "offset": 549316,
      "length": 27465,
-     "unit": "m",
+     "unit": "NBR",
      "rounding_decimals": null
     },
     {
-     "key": "value_nbr_post",
+     "key": "value_elevation_m",
      "dtype": "float32",
      "scale": 1.0,
      "nodata": null,
      "offset": 659176,
      "length": 27465,
-     "unit": "NBR",
+     "unit": "m",
      "rounding_decimals": null
     },
     {
-     "key": "value_ndvi_pre",
+     "key": "value_ndvi_post",
      "dtype": "float32",
      "scale": 1.0,
      "nodata": null,
@@ -504,13 +514,23 @@
      "rounding_decimals": null
     },
     {
-     "key": "value_ndvi_post",
+     "key": "value_nb600_seed_source_dist_m",
      "dtype": "float32",
      "scale": 1.0,
      "nodata": null,
      "offset": 878896,
      "length": 27465,
-     "unit": "NDVI",
+     "unit": "m",
+     "rounding_decimals": null
+    },
+    {
+     "key": "value_gs_cmi_anom_2025_mm",
+     "dtype": "float32",
+     "scale": 1.0,
+     "nodata": null,
+     "offset": 988756,
+     "length": 27465,
+     "unit": "mm vs 2000-2023",
      "rounding_decimals": null
     },
     {
@@ -518,19 +538,9 @@
      "dtype": "float32",
      "scale": 1.0,
      "nodata": null,
-     "offset": 988756,
-     "length": 27465,
-     "unit": "NDVI per year",
-     "rounding_decimals": null
-    },
-    {
-     "key": "value_seed_source_dist_m",
-     "dtype": "float32",
-     "scale": 1.0,
-     "nodata": null,
      "offset": 1098616,
      "length": 27465,
-     "unit": "m",
+     "unit": "NDVI per year",
      "rounding_decimals": null
     },
     {
@@ -680,7 +690,7 @@
    "script": "pipeline/scenarios.py",
    "rows": 27465,
    "bytes": 1757824,
-   "sha256": "dd0d9a0f4d6e7ae3e8c1542648b2b21dbd284a4ed51a0a7bbe0d5d0f9a8a8048",
+   "sha256": "67dc7f6dd9fbafdd97f2f88cf4c0242b9e612a82f7477a634cdecf454f3a30c0",
    "format": "pack",
    "arrays": [
     {
@@ -1010,7 +1020,7 @@
    "script": "pipeline/priority.py",
    "rows": 27465,
    "bytes": 274660,
-   "sha256": "eea1091fc2c31dcc12fedb0b177257d1556029b6ec62caa01549275a3a5baa69",
+   "sha256": "b7cd63f661a7a28105bea9870e1dd13d2f04772475dabd2dd934451082a38906",
    "format": "pack",
    "arrays": [
     {
@@ -1070,7 +1080,7 @@
    "script": "pipeline/transfer.py",
    "rows": 4798,
    "bytes": 81568,
-   "sha256": "2eff189ac96bc978fa9c55258aa4b31c8e88082cd77868cb8b2d14eff63135cc",
+   "sha256": "66fc21eff85e840b2092c8063a3f23c492a7dd238332fd2b028808fdbbcaaf0a",
    "format": "pack",
    "arrays": [
     {
@@ -1104,7 +1114,7 @@
      "rounding_decimals": 0
     },
     {
-     "key": "p_rf",
+     "key": "p_main",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -1167,8 +1177,8 @@
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 14281,
-   "sha256": "ce52f78bf4291c8b5bfec308a0c6c78fa17b16b8f3da59bf0eb2c89d093b4807",
+   "bytes": 21628,
+   "sha256": "e7fa1591769c5ca7910f47599242d0909d42e338f0fda92fc055150bc8b9dc04",
    "format": "json",
    "rounding_decimals": 4
   }

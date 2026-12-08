@@ -60,8 +60,16 @@ def main() -> int:
     top = [r["feature"] for r in imp[:TOP_K]]
     for q in ("lagging_q20", "lagging_q33"):
         mq = m.copy(); mq["y_lag"] = mq[q].astype(bool).astype(int)
-        r = models.run_classifier(mq, C.FEATURES_JASPER, with_shap=False)
-        cls[f"sensitivity_{q}"] = {"rf_auc": r["metrics_rf"]["auc"], "lr_auc": r["metrics_lr"]["auc"]}
+        r = models.run_classifier(mq, C.FEATURES_JASPER, with_shap=False, with_rf=False)
+        cls[f"sensitivity_{q}"] = {"main_auc": r["metrics_main"]["auc"], "lr_auc": r["metrics_lr"]["auc"]}
+
+    log("Methods-only comparison: adding first-summer (2025) images")
+    m1 = load.model_rows(d, C.FEATURES_ONE_SUMMER)
+    c1 = models.run_classifier(m1, C.FEATURES_ONE_SUMMER, with_shap=False, with_rf=False)
+    r1 = models.run_regressor(m1, C.FEATURES_ONE_SUMMER, C.TARGET, with_rf=False)
+    one_summer = {"features_added": ["ndvi_2025", "nbr_2025"], "auc": c1["metrics_main"]["auc"],
+                  "r2": r1["metrics_main"]["r2"], "rmse": r1["metrics_main"]["rmse"],
+                  "note": "Needs a year of regrowth images, so it warns a year later than the main model."}
 
     log("Recovery models (block CV)")
     reg = models.run_regressor(m, C.FEATURES_JASPER, C.TARGET)
@@ -75,7 +83,7 @@ def main() -> int:
     fc = forecast.run(d, che)
 
     log("Replanting priority")
-    pr = priority.run(d, full(cls["p_rf"]))
+    pr = priority.run(d, full(cls["p_main"]))
 
     log("Transfer test (Chetamon 2022)")
     tf = transfer.run(tr)
@@ -102,12 +110,13 @@ def main() -> int:
     entries.append(rec.write(out))
 
     risk = E.Pack("risk", "pipeline/models.py", n)
+    risk.add("p_main", full(cls["p_main"]), "int16", 1e-4, "probability")
     risk.add("p_rf", full(cls["p_rf"]), "int16", 1e-4, "probability")
     risk.add("p_lr", full(cls["p_lr"]), "int16", 1e-4, "probability")
     risk.add("label", full(cls["y"]), "uint8")
     risk.add("fold", full(cls["fold"]), "uint8")
     risk.add("ratio_obs", d[C.TARGET], "int16", 1e-3, "ratio")
-    risk.add("ratio_pred", full(reg["p_rf"]), "int16", 1e-3, "ratio")
+    risk.add("ratio_pred", full(reg["p_main"]), "int16", 1e-3, "ratio")
     entries.append(risk.write(out))
 
     ex = E.Pack("explain", "pipeline/models.py", n)
@@ -143,7 +152,7 @@ def main() -> int:
     ch.add("lon", K.lon, "int32", 1e-6, "degrees")
     ch.add("lat", K.lat, "int32", 1e-6, "degrees")
     ch.add("label", K.y_lag, "uint8")
-    ch.add("p_rf", tf["chetamon_p_rf"], "int16", 1e-4, "probability")
+    ch.add("p_main", tf["chetamon_p"], "int16", 1e-4, "probability")
     ch.add("ratio_obs", K.nbr_recovery_ratio_y2, "int16", 1e-3, "ratio")
     ch.add("ratio_pred", tf["chetamon_ratio_pred"], "int16", 1e-3, "ratio")
     ch.add("ratio_err", tf["chetamon_ratio_pred"] - K.nbr_recovery_ratio_y2.to_numpy(), "int16", 1e-3, "ratio")
@@ -162,15 +171,21 @@ def main() -> int:
         "cells": {"total": n, "modelled": int(len(m)), "lagging": int(m.y_lag.sum()),
                   "blocks": int(d.block_2km_merged.nunique()), "severity": sev_counts},
         "severity_codes": C.SEVERITY_ORDER,
-        "classifier": {"features": C.FEATURES_JASPER, "rf": cls["metrics_rf"], "lr": cls["metrics_lr"],
+        "models": {"main": "Gradient boosting (scikit-learn HistGradientBoosting)", "rf": "Random forest",
+                   "lr": "Logistic regression", "linear": "Linear regression", "mean": "Training-fold mean"},
+        "first_version": {"features": C.FEATURES_FIRST_VERSION, "rf_auc": 0.873, "rf_r2": 0.6098,
+                          "note": "Random forest with 17 predictors, pipeline run of 2026-12-08 (commit c9a311a)"},
+        "one_summer_comparison": one_summer,
+        "classifier": {"features": C.FEATURES_JASPER, "main": cls["metrics_main"], "rf": cls["metrics_rf"],
+                       "lr": cls["metrics_lr"],
                        "sensitivity": {k: cls[f"sensitivity_{k}"] for k in ("lagging_q20", "lagging_q33")}},
-        "regressor": {k: reg[f"metrics_{k}"] for k in ("rf", "linear", "mean")},
+        "regressor": {k: reg[f"metrics_{k}"] for k in ("main", "rf", "linear", "mean")},
         "pilot": {"rf_r2": 0.56, "linear_r2": 0.43},
         "importance": imp,
         "shap": {"top_features": top, "labels": {f: C.FEATURE_LABELS[f] for f in top},
                  "units": {f: C.FEATURE_UNITS[f] for f in top},
                  "fold_base": cls["shap_base"].tolist(),
-                 "note": "SHAP values come from the cross-validation model that predicted each cell; the baseline is that model's average predicted probability."},
+                 "note": "TreeSHAP from the cross-validation model that predicted each cell, computed in log-odds and rescaled so each cell's contributions add up to its probability minus the baseline (that model's average prediction)."},
         "forecast": {"years": C.FORECAST_YEARS, "features": forecast.STEP_FEATURES,
                      "training_rows": fc["training_rows"], "backtest_jasper": fc["backtest_jasper"],
                      "backtest_chetamon": fc["backtest_chetamon"],

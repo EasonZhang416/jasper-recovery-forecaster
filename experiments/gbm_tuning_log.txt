@@ -1,0 +1,8 @@
+{'set': 'A current', 'params': 'default', 'r2': 0.6462982423528689, 'auc': 0.9028488004662514}
+{'set': 'B +site', 'params': 'default', 'r2': 0.6641564792172914, 'auc': 0.9065035131033108}
+{'set': 'D +site+nb', 'params': 'default', 'r2': 0.6692473409503796, 'auc': 0.9094816985464801}
+{'set': 'B +site', 'params': 'lr=0.03,leaves=15,leaf=20', 'r2': 0.6476862850372842, 'auc': None}
+{'set': 'B +site', 'params': 'lr=0.03,leaves=15,leaf=60', 'r2': 0.6496819756708719, 'auc': None}
+{'set': 'B +site', 'params': 'lr=0.03,leaves=31,leaf=20', 'r2': 0.6631244814655364, 'auc': None}
+
+[exited with code 144]

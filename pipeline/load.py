@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
+from . import features
 
 
 class InputError(RuntimeError):
@@ -36,7 +37,8 @@ def load_jasper() -> pd.DataFrame:
     _need(d.cell_id.is_unique, f"{name}: cell_id is not unique")
     yearly = [f"{v}_{y}" for v in ("ndvi", "nbr") for y in C.YEARS_ALL]
     ctrl = [f"ctrl_ndvi_{y}" for y in range(2023, 2027)]
-    raw_feats = [f for f in C.FEATURES_JASPER if f not in ("ndvi_pre", "ndvi_post", "nbr_pre", "nbr_post")]
+    derived = {"ndvi_pre", "ndvi_post", "nbr_pre", "nbr_post", "northness", "eastness"} | set(C.FEATURES_NB)
+    raw_feats = [f for f in C.FEATURES_JASPER if f not in derived] + ["aspect_deg"]
     _check_columns(d, yearly + ctrl + raw_feats + [
         "cell_id", "lon", "lat", "x_utm", "y_utm", "block_2km_merged", "severity_class_cfs",
         C.LABEL, "lagging_q20", "lagging_q33", C.TARGET, "deficit_2026_adj", "rebound_2026_adj",
@@ -70,6 +72,9 @@ def load_jasper() -> pd.DataFrame:
         d[f"gap_adj_{y}"] = (d.ndvi_2023 - d[f"ndvi_{y}"]) + (d[f"ctrl_ndvi_{y}"] - d.ctrl_ndvi_2023)
     diff = (d.gap_adj_2026 - d.deficit_2026_adj).abs().max()
     _need(diff < 1e-4, f"{name}: recomputed 2026 adjusted gap differs from deficit_2026_adj by {diff}")
+    d = features.add(d)
+    leak = [f for f in C.FEATURES_JASPER if ("2026" in f or "ratio" in f or "lagging" in f)]
+    _need(not leak, f"outcome columns among predictors: {leak}")
     return d
 
 

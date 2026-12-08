@@ -1,0 +1,12 @@
+candidate,model,score,note
+A. current predictors,RF R2,0.6095,from the first run
+"B. + aspect, species cover, data quality",RF R2,0.6247,
+C. + neighbourhood context (300/600 m),RF R2,0.6022,
+D. B + C,RF R2,0.6191,
+"E. D, gradient boosting",GBM R2,0.6692,
+"F. D, cells with NBR drop >= 0.2 only",RF R2,0.6198,drops 90 cells whose ratio is unstable
+G. D + first-summer (2025) NDVI/NBR,RF R2,0.8958,changes the question: needs one summer of regrowth
+A. current predictors,RF AUC,0.873,
+"D. + site, quality, neighbourhood",RF AUC,0.8732,
+"E. D, gradient boosting",GBM AUC,0.9087,
+G. D + first-summer (2025) NDVI/NBR,RF AUC,0.9599,changes the question: needs one summer of regrowth
