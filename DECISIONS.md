@@ -26,3 +26,4 @@ Every assumption and choice behind the Forecaster, with the date it was made.
 - 2026-12-08: Replanting priority components are min–max scaled after clipping distances at their 99th percentile.
 - 2026-12-08: The lagging-risk random forest is capped at depth 12 with at least 20 cells per leaf and 200 trees, so exact TreeSHAP for all 27,456 cells runs in about 5 minutes instead of an hour. Block-CV AUC fell from 0.885 to 0.873.
 - 2026-12-08: Code is under the MIT licence (a default; Eason can change it). Data keep their own licences, listed in the README.
+- 2026-12-08 (Eason): What-if controls on the main screen are summer moisture only (dry, average, wet), labelled as outside the range the model saw. Seed-tree distance shifts move to the Methods area.
