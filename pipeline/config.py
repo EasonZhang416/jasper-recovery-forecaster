@@ -89,14 +89,14 @@ FEATURE_LABELS = {
 }
 for _r in (300, 600):
     FEATURE_LABELS.update({
-        f"nb{_r}_dnbr_x1000": f"Burn severity within {_r} m",
-        f"nb{_r}_ndvi_post": f"Greenness after the fire within {_r} m",
-        f"nb{_r}_nbr_post": f"Burn index after the fire within {_r} m",
-        f"nb{_r}_ndvi_pre": f"Greenness before the fire within {_r} m",
-        f"nb{_r}_seed_source_dist_m": f"Distance to surviving trees within {_r} m",
-        f"nb{_r}_hi": f"Share badly burned within {_r} m",
-        f"nb{_r}_count": f"Burned forest cells within {_r} m",
-        f"nb{_r}_dnbr_contrast": f"Burned harder than cells within {_r} m",
+        f"nb{_r}_dnbr_x1000": f"Neighbours' burn severity ({_r} m)",
+        f"nb{_r}_ndvi_post": f"Neighbours' greenness after the fire ({_r} m)",
+        f"nb{_r}_nbr_post": f"Neighbours' burn index after the fire ({_r} m)",
+        f"nb{_r}_ndvi_pre": f"Neighbours' greenness before the fire ({_r} m)",
+        f"nb{_r}_seed_source_dist_m": f"Neighbours' distance to surviving trees ({_r} m)",
+        f"nb{_r}_hi": f"Share of neighbours badly burned ({_r} m)",
+        f"nb{_r}_count": f"Burned forest squares nearby ({_r} m)",
+        f"nb{_r}_dnbr_contrast": f"Burned harder than neighbours ({_r} m)",
     })
 
 FEATURE_UNITS = {

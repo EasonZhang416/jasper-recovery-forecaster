@@ -12,7 +12,7 @@ from shapely.geometry import mapping, shape
 
 from . import config as C
 from . import export as E
-from . import forecast, load, models, priority, scenarios, transfer
+from . import forecast, load, models, priority, scenarios, terrain, transfer
 
 SEV_CODES = {s: i for i, s in enumerate(C.SEVERITY_ORDER)}
 TOP_K = 8
@@ -160,6 +160,8 @@ def main() -> int:
 
     entries.append(perimeter(C.JASPER_PERIMETER, "perimeter_jasper.geojson", out))
     entries.append(perimeter(C.CHETAMON_PERIMETER, "perimeter_chetamon.geojson", out))
+    hs = terrain.run(out)
+    entries.append(E._entry(out / "hillshade.png", "pipeline/terrain.py", None) | {"format": "png"})
 
     log("Writing report.json")
     sev_counts = d.severity_class_cfs.value_counts().to_dict()
@@ -194,6 +196,7 @@ def main() -> int:
         "scenarios": {"cases": scen["cases"], "reference": scen["reference"], "climate": clim},
         "priority": pr["info"] | {"default_weights": {"risk": 1, "seed": 1, "access": 1}},
         "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features"))},
+        "hillshade": hs,
         "gap_adj_median": {str(y): float(d[f"gap_adj_{y}"].median()) for y in C.YEARS_POST},
     }
     entries.append(E.write_json(out, "report.json", report, "pipeline/run.py"))

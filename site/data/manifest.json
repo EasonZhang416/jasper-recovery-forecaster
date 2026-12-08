@@ -1174,11 +1174,19 @@
    "rounding_decimals": 5
   },
   {
+   "file": "hillshade.png",
+   "script": "pipeline/terrain.py",
+   "rows": null,
+   "bytes": 902804,
+   "sha256": "343f7d77173ce7e385ffaf4654e07b90ce46caeaff018e2cb90cf486ab5ebccb",
+   "format": "png"
+  },
+  {
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 21628,
-   "sha256": "e7fa1591769c5ca7910f47599242d0909d42e338f0fda92fc055150bc8b9dc04",
+   "bytes": 21937,
+   "sha256": "0fa9e1ec60952987feca76397ccfdf76b16e272f79adf37b17e5b63b79d2f918",
    "format": "json",
    "rounding_decimals": 4
   }
