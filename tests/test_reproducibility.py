@@ -31,6 +31,8 @@ def test_clean_run_matches(tmp_path):
                 k = arr["key"]
                 tol = arr["scale"] * 1.01 if arr["dtype"] != "float32" else 1e-5
                 np.testing.assert_allclose(a[k], b[k], atol=tol, equal_nan=True, err_msg=f"{eo['file']}:{k}")
+        elif not eo["file"].endswith((".json", ".geojson")):
+            assert (DATA / eo["file"]).read_bytes() == (tmp_path / en["file"]).read_bytes(), eo["file"]
         else:
             ja = (DATA / eo["file"]).read_text(); jb = (tmp_path / en["file"]).read_text()
             if eo["file"].endswith(".geojson"):
