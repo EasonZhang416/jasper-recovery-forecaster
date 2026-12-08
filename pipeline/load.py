@@ -1,0 +1,121 @@
+"""Load the raw package and stop with a clear error if anything looks wrong."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from . import config as C
+
+
+class InputError(RuntimeError):
+    pass
+
+
+def _need(cond: bool, msg: str) -> None:
+    if not cond:
+        raise InputError(msg)
+
+
+def _check_columns(df: pd.DataFrame, cols: list[str], name: str) -> None:
+    missing = [c for c in cols if c not in df.columns]
+    _need(not missing, f"{name}: missing columns {missing}")
+
+
+def _check_range(df: pd.DataFrame, col: str, lo: float, hi: float, name: str) -> None:
+    v = df[col].dropna()
+    bad = ((v < lo) | (v > hi)).sum()
+    _need(bad == 0, f"{name}: {bad} values of {col} outside [{lo}, {hi}]")
+
+
+def load_jasper() -> pd.DataFrame:
+    _need(C.JASPER_CELLS.exists(), f"Missing {C.JASPER_CELLS}. See README: put the raw package files in data/raw/.")
+    d = pd.read_csv(C.JASPER_CELLS)
+    name = C.JASPER_CELLS.name
+    _need(len(d) == 27465, f"{name}: expected 27,465 rows, found {len(d):,}")
+    _need(d.shape[1] == 97, f"{name}: expected 97 columns, found {d.shape[1]}")
+    _need(d.cell_id.is_unique, f"{name}: cell_id is not unique")
+    yearly = [f"{v}_{y}" for v in ("ndvi", "nbr") for y in C.YEARS_ALL]
+    ctrl = [f"ctrl_ndvi_{y}" for y in range(2023, 2027)]
+    raw_feats = [f for f in C.FEATURES_JASPER if f not in ("ndvi_pre", "ndvi_post", "nbr_pre", "nbr_post")]
+    _check_columns(d, yearly + ctrl + raw_feats + [
+        "cell_id", "lon", "lat", "x_utm", "y_utm", "block_2km_merged", "severity_class_cfs",
+        C.LABEL, "lagging_q20", "lagging_q33", C.TARGET, "deficit_2026_adj", "rebound_2026_adj",
+        "inat_records_postfire", "inat_species_postfire",
+    ], name)
+    _need(d.block_2km_merged.nunique() == 91, f"{name}: expected 91 merged blocks, found {d.block_2km_merged.nunique()}")
+    _need(d.groupby("block_2km_merged").size().min() >= 100, f"{name}: a merged block has fewer than 100 cells")
+    for c in yearly + ctrl:
+        _check_range(d, c, -1, 1, name)
+    _check_range(d, "dnbr_x1000", -1000, 2000, name)
+    _check_range(d, "elevation_m", 800, 3500, name)
+    _check_range(d, "slope_deg", 0, 90, name)
+    _check_range(d, "seed_source_dist_m", 0, 5000, name)
+    _check_range(d, "scanfi2020_pine_share", 0, 1, name)
+    _check_range(d, "lon", -118.3, -117.6, name)
+    _check_range(d, "lat", 52.5, 53.1, name)
+    for c in ["ndvi_2023", "ndvi_2024", "ndvi_2025", "ndvi_2026", "nbr_2023", "nbr_2024", "nbr_2026"]:
+        _need(d[c].notna().all(), f"{name}: {c} has missing values")
+    sev = set(d.severity_class_cfs.unique())
+    _need(sev <= set(C.SEVERITY_ORDER), f"{name}: unknown severity classes {sev - set(C.SEVERITY_ORDER)}")
+    lab = d[C.LABEL]
+    _need(lab.isna().sum() == (d.severity_class_cfs == "Unburned or unchanged").sum(),
+          f"{name}: {C.LABEL} is missing outside the unburned class")
+
+    d = d.copy()
+    d["ndvi_pre"], d["nbr_pre"] = d.ndvi_2023, d.nbr_2023
+    d["ndvi_post"], d["nbr_post"] = d.ndvi_2024, d.nbr_2024
+    # Control-adjusted greenness gap for each post-fire year, same method as deficit_2026_adj
+    # (scripts/grid2.py in the data package): raw gap plus the change in matched unburned forest.
+    for y in C.YEARS_POST:
+        d[f"gap_adj_{y}"] = (d.ndvi_2023 - d[f"ndvi_{y}"]) + (d[f"ctrl_ndvi_{y}"] - d.ctrl_ndvi_2023)
+    diff = (d.gap_adj_2026 - d.deficit_2026_adj).abs().max()
+    _need(diff < 1e-4, f"{name}: recomputed 2026 adjusted gap differs from deficit_2026_adj by {diff}")
+    return d
+
+
+def model_rows(d: pd.DataFrame, features: list[str]) -> pd.DataFrame:
+    """Cells usable for modelling: labelled, with every predictor present.
+
+    Missing pine share (8 cells) is filled with the median rather than dropping the cells,
+    so every labelled cell gets a map value.
+    """
+    m = d[d[C.LABEL].notna()].copy()
+    for f in features:
+        if m[f].isna().any():
+            m[f] = m[f].fillna(m[f].median())
+    m["y_lag"] = m[C.LABEL].astype(bool).astype(int)
+    return m
+
+
+def load_transfer() -> pd.DataFrame:
+    _need(C.TRANSFER_CELLS.exists(), f"Missing {C.TRANSFER_CELLS}")
+    t = pd.read_csv(C.TRANSFER_CELLS)
+    name = C.TRANSFER_CELLS.name
+    counts = t.fire.value_counts().to_dict()
+    _need(counts == {"jasper_2024": 27465, "chetamon_2022": 4806}, f"{name}: unexpected fire counts {counts}")
+    _check_columns(t, C.FEATURES_TRANSFER + ["fire", "cell_id", "lon", "lat", "block_2km_merged",
+                                             "lagging_q25", "nbr_recovery_ratio_y2", "deficit_y2_adj"], name)
+    return t
+
+
+def climate_scenarios() -> dict:
+    """Dry, average and wet first-summer moisture anomalies from the Daymet record.
+
+    Area mean of the May-Sep climate moisture index (CMI) over the Daymet 2 km grid, as an
+    anomaly against 2000-2023. Dry and wet are the 10th and 90th percentiles of 2000-2025.
+    """
+    g = pd.read_csv(C.DAYMET_GRID)
+    _check_columns(g, ["year", "gs_cmi_mm"], C.DAYMET_GRID.name)
+    yr = g.groupby("year").gs_cmi_mm.mean()
+    normal = yr.loc[2000:2023].mean()
+    anom = (yr - normal)
+    era = pd.read_csv(C.ERA5_SUMMARY)
+    return {
+        "normal_cmi_mm": float(normal),
+        "anomaly_by_year_mm": {int(k): round(float(v), 1) for k, v in anom.items()},
+        "dry_mm": float(np.percentile(anom.values, 10)),
+        "wet_mm": float(np.percentile(anom.values, 90)),
+        "average_mm": 0.0,
+        "era5_jja_precip_pct_of_mean": {int(r.year): round(float(r.jja_precip_pct_of_2000_2023_mean), 1)
+                                        for r in era.itertuples()},
+    }
