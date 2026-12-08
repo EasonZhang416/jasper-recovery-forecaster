@@ -9,8 +9,8 @@
    "file": "core.bin",
    "script": "pipeline/run.py",
    "rows": 27465,
-   "bytes": 357052,
-   "sha256": "cc0da19dd576feb82a1ec6eb1340cf8ddbd3e33125b0d53329b346314880389c",
+   "bytes": 466916,
+   "sha256": "40fe8da67216c86114a62270c32a9133ff1e265e87abd6c7927b7017bda02c2c",
    "format": "pack",
    "arrays": [
     {
@@ -34,11 +34,31 @@
      "rounding_decimals": 6
     },
     {
+     "key": "col",
+     "dtype": "int16",
+     "scale": 1.0,
+     "nodata": -32768,
+     "offset": 219720,
+     "length": 27465,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
+     "key": "row",
+     "dtype": "int16",
+     "scale": 1.0,
+     "nodata": -32768,
+     "offset": 274652,
+     "length": 27465,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
      "key": "severity",
      "dtype": "uint8",
      "scale": 1.0,
      "nodata": 255,
-     "offset": 219720,
+     "offset": 329584,
      "length": 27465,
      "unit": "",
      "rounding_decimals": 0
@@ -48,7 +68,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 247188,
+     "offset": 357052,
      "length": 27465,
      "unit": "NDVI",
      "rounding_decimals": 3
@@ -58,7 +78,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 302120,
+     "offset": 411984,
      "length": 27465,
      "unit": "NDVI",
      "rounding_decimals": 3
@@ -1079,8 +1099,8 @@
    "file": "chetamon.bin",
    "script": "pipeline/transfer.py",
    "rows": 4798,
-   "bytes": 81568,
-   "sha256": "66fc21eff85e840b2092c8063a3f23c492a7dd238332fd2b028808fdbbcaaf0a",
+   "bytes": 100760,
+   "sha256": "641b730b3499ca54059d65a39948f25ecd31c19f5800d34b7ca3673a77c20c02",
    "format": "pack",
    "arrays": [
     {
@@ -1104,11 +1124,31 @@
      "rounding_decimals": 6
     },
     {
+     "key": "col",
+     "dtype": "int16",
+     "scale": 1.0,
+     "nodata": -32768,
+     "offset": 38384,
+     "length": 4798,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
+     "key": "row",
+     "dtype": "int16",
+     "scale": 1.0,
+     "nodata": -32768,
+     "offset": 47980,
+     "length": 4798,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
      "key": "label",
      "dtype": "uint8",
      "scale": 1.0,
      "nodata": 255,
-     "offset": 38384,
+     "offset": 57576,
      "length": 4798,
      "unit": "",
      "rounding_decimals": 0
@@ -1118,7 +1158,7 @@
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
-     "offset": 43184,
+     "offset": 62376,
      "length": 4798,
      "unit": "probability",
      "rounding_decimals": 4
@@ -1128,7 +1168,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 52780,
+     "offset": 71972,
      "length": 4798,
      "unit": "ratio",
      "rounding_decimals": 3
@@ -1138,7 +1178,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 62376,
+     "offset": 81568,
      "length": 4798,
      "unit": "ratio",
      "rounding_decimals": 3
@@ -1148,7 +1188,7 @@
      "dtype": "int16",
      "scale": 0.001,
      "nodata": -32768,
-     "offset": 71972,
+     "offset": 91164,
      "length": 4798,
      "unit": "ratio",
      "rounding_decimals": 3
@@ -1185,8 +1225,8 @@
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 21937,
-   "sha256": "0fa9e1ec60952987feca76397ccfdf76b16e272f79adf37b17e5b63b79d2f918",
+   "bytes": 22519,
+   "sha256": "2509811cff02766a09735c67b2eb709c09b5b2f13d1db07a88d0d37b9e313590",
    "format": "json",
    "rounding_decimals": 4
   }

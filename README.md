@@ -22,6 +22,19 @@ Or open `notebooks/rebuild_forecaster_data.ipynb` in Google Colab. It calls the 
 
 `site/data/manifest.json` lists every output file, the script that made it, its row count, checksum and rounding.
 
+## Check the site
+
+Start a local server with `python tests/site/serve_gzip.py 8000` (it compresses files the way GitHub Pages does), then:
+
+```bash
+node tests/site/screens.mjs http://localhost:8000/ tests/screenshots   # every screen, light and dark, phone and laptop
+node tests/site/checks.mjs http://localhost:8000/ tests/check-output   # accessibility, console errors, links, numbers on screen
+python tests/site/writing.py tests/check-output <path to scan.py>     # writing scan and reading grade
+node tests/site/preview.mjs                                              # remake the still map picture phones see first
+```
+
+On phones the map first shows a still picture of the default view, and the live map loads on the first touch or control change. The map library is about 1 MB, and loading it straight away made the page slow on phones.
+
 ## Layout
 
 | Folder | What's in it |

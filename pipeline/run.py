@@ -35,6 +35,19 @@ def perimeter(src, out_name: str, out) -> dict:
     return E._entry(out / out_name, "pipeline/run.py:perimeter", 1) | {"format": "geojson", "rounding_decimals": 5}
 
 
+def grid_info(x: np.ndarray, y: np.ndarray, cell: float = 100.0) -> tuple[dict, np.ndarray, np.ndarray]:
+    """Cells sit on a regular 100 m UTM 11N lattice; the app draws them as one small image."""
+    from pyproj import Transformer
+    x0, y0 = float(x.min() - cell / 2), float(y.max() + cell / 2)
+    col = np.round((x - x0 - cell / 2) / cell).astype(int)
+    row = np.round((y0 - cell / 2 - y) / cell).astype(int)
+    cols, rows = int(col.max() + 1), int(row.max() + 1)
+    x1, y1 = x0 + cols * cell, y0 - rows * cell
+    tf = Transformer.from_crs("EPSG:32611", "EPSG:4326", always_xy=True)
+    corners = [list(map(lambda v: round(v, 7), tf.transform(a, b))) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    return {"crs": "EPSG:32611", "x0": x0, "y0": y0, "cell": cell, "cols": cols, "rows": rows, "corners": corners}, col, row
+
+
 def main() -> int:
     out = C.OUT
     out.mkdir(parents=True, exist_ok=True)
@@ -71,6 +84,14 @@ def main() -> int:
                   "r2": r1["metrics_main"]["r2"], "rmse": r1["metrics_main"]["rmse"],
                   "note": "Needs a year of regrowth images, so it warns a year later than the main model."}
 
+    log("Methods-only comparison: fall-2024 information only (no summer 2025 weather)")
+    fs = [f for f in C.FEATURES_JASPER if f != "gs_cmi_anom_2025_mm"]
+    cs = models.run_classifier(m, fs, with_shap=False, with_rf=False)
+    rs = models.run_regressor(m, fs, C.TARGET, with_rf=False)
+    fall_2024 = {"feature_removed": "gs_cmi_anom_2025_mm", "auc": cs["metrics_main"]["auc"],
+                 "precision": cs["metrics_main"]["precision"], "r2": rs["metrics_main"]["r2"],
+                 "note": "Same model without summer 2025 dryness: a warning from information available in fall 2024 only."}
+
     log("Recovery models (block CV)")
     reg = models.run_regressor(m, C.FEATURES_JASPER, C.TARGET)
 
@@ -93,6 +114,9 @@ def main() -> int:
     core = E.Pack("core", S, n)
     core.add("lon", d.lon, "int32", 1e-6, "degrees")
     core.add("lat", d.lat, "int32", 1e-6, "degrees")
+    grid, gcol, grow = grid_info(d.x_utm.to_numpy(float), d.y_utm.to_numpy(float))
+    core.add("col", gcol, "int16")
+    core.add("row", grow, "int16")
     core.add("severity", d.severity_class_cfs.map(SEV_CODES), "uint8")
     core.add("ndvi_2026", d.ndvi_2026, "int16", 1e-3, "NDVI")
     core.add("gap_adj_2026", d.gap_adj_2026, "int16", 1e-3, "NDVI")
@@ -151,6 +175,9 @@ def main() -> int:
     ch = E.Pack("chetamon", "pipeline/transfer.py", len(K))
     ch.add("lon", K.lon, "int32", 1e-6, "degrees")
     ch.add("lat", K.lat, "int32", 1e-6, "degrees")
+    cgrid, ccol, crow = grid_info(K.x_utm.to_numpy(float), K.y_utm.to_numpy(float))
+    ch.add("col", ccol, "int16")
+    ch.add("row", crow, "int16")
     ch.add("label", K.y_lag, "uint8")
     ch.add("p_main", tf["chetamon_p"], "int16", 1e-4, "probability")
     ch.add("ratio_obs", K.nbr_recovery_ratio_y2, "int16", 1e-3, "ratio")
@@ -178,6 +205,7 @@ def main() -> int:
         "first_version": {"features": C.FEATURES_FIRST_VERSION, "rf_auc": 0.873, "rf_r2": 0.6098,
                           "note": "Random forest with 17 predictors, pipeline run of 2026-12-08 (commit c9a311a)"},
         "one_summer_comparison": one_summer,
+        "fall_2024_only": fall_2024,
         "classifier": {"features": C.FEATURES_JASPER, "main": cls["metrics_main"], "rf": cls["metrics_rf"],
                        "lr": cls["metrics_lr"],
                        "sensitivity": {k: cls[f"sensitivity_{k}"] for k in ("lagging_q20", "lagging_q33")}},
@@ -197,6 +225,7 @@ def main() -> int:
         "priority": pr["info"] | {"default_weights": {"risk": 1, "seed": 1, "access": 1}},
         "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features"))},
         "hillshade": hs,
+        "grid": grid, "grid_chetamon": cgrid,
         "gap_adj_median": {str(y): float(d[f"gap_adj_{y}"].median()) for y in C.YEARS_POST},
     }
     entries.append(E.write_json(out, "report.json", report, "pipeline/run.py"))

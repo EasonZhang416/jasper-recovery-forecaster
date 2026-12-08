@@ -174,6 +174,14 @@ table.scores tr.best td { font-weight: 700; }
 .tour .btns { justify-content: space-between; margin-bottom: 0; }
 
 .maplibregl-ctrl-attrib { font-size: 11px; }
+.maplibregl-ctrl-attrib a { text-decoration: underline; }
+.row.small { flex-wrap: wrap; gap: 6px; }
+.map-preview { position: absolute; inset: 0; z-index: 3; padding: 0; border: 0; margin: 0; background: #20242a; cursor: pointer; display: block; width: 100%; }
+.map-preview[hidden], .loading[hidden] { display: none; }
+.map-preview img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.map-preview-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.map-preview-attr { position: absolute; right: 6px; bottom: 6px; max-width: 70%; font-size: 11px; line-height: 1.3; color: #fff; background: rgba(0,0,0,.55); padding: 2px 6px; border-radius: 4px; text-align: right; }
+.map-preview:focus-visible { outline: 3px solid var(--focus, #1a73e8); outline-offset: -3px; }
 .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-2); z-index: 4; pointer-events: none; }
 
 /* Phone */

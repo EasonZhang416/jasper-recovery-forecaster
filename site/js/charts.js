@@ -116,26 +116,30 @@ export function calibration(points, label) {
   return s;
 }
 
-// Horizontal bars, one value per row
+// Horizontal bars, one value per row. On narrow screens each label sits above its bar,
+// so the text stays readable instead of shrinking with a wide chart.
+const narrow = () => window.innerWidth < 600;
 export function bars(rows, { unit = "", max, digits = 3, valueLabel = "" } = {}) {
-  const W = 620, rowH = 24, L = 320, R = 70, T = 4;
+  const stack = narrow();
+  const W = stack ? 340 : 620, rowH = stack ? 40 : 24, L = stack ? 0 : 320, R = 60, T = 4;
   const H = T + rows.length * rowH + 22;
   const m = max ?? Math.max(...rows.map(r => r.v));
   const xs = scale(0, m, L, W - R);
   const s = svg(W, H, rows.map(r => `${r.label}: ${fmt(r.v, digits)}${unit}`).join("; "));
   rows.forEach((r, i) => {
-    const y = T + i * rowH;
-    el(s, "text", { x: L - 8, y: y + 15, "text-anchor": "end", style: "fill:var(--ink)" }, r.label);
+    const y = T + i * rowH + (stack ? 16 : 0);
+    if (stack) el(s, "text", { x: 0, y: y, style: "fill:var(--ink)" }, r.label);
+    else el(s, "text", { x: L - 8, y: y + 15, "text-anchor": "end", style: "fill:var(--ink)" }, r.label);
     tip(el(s, "rect", { x: L, y: y + 4, width: Math.max(2, xs(r.v) - L), height: 15, rx: 3, fill: r.colour || "var(--accent)" }), `${r.label}: ${fmt(r.v, digits)}${unit}`);
     el(s, "text", { x: xs(r.v) + 4, y: y + 16 }, `${fmt(r.v, digits)}${unit}`);
   });
-  if (valueLabel) el(s, "text", { x: W - R, y: H - 4, "text-anchor": "end" }, valueLabel);
+  if (valueLabel) el(s, "text", { x: W - (stack ? 0 : R), y: H - 4, "text-anchor": "end" }, valueLabel);
   return s;
 }
 
 // Bars that can go either way from zero (blue = lower, red = higher)
 export function divergingBars(rows, { unit = "", digits = 1, valueLabel = "" } = {}) {
-  const W = 620, rowH = 26, L = 200, R = 70, T = 4;
+  const W = narrow() ? 380 : 620, rowH = 26, L = narrow() ? 140 : 200, R = 70, T = 4;
   const H = T + rows.length * rowH + 24;
   const m = Math.max(...rows.map(r => Math.abs(r.v)), 1e-6);
   const xs = scale(-m, m, L, W - R);
@@ -149,7 +153,7 @@ export function divergingBars(rows, { unit = "", digits = 1, valueLabel = "" } =
     el(s, "text", { x: r.v >= 0 ? xs(r.v) + 5 : xs(r.v) - 5, y: y + 17, "text-anchor": r.v >= 0 ? "start" : "end" },
       `${r.v >= 0 ? "+" : "−"}${fmt(Math.abs(r.v), digits)}${unit}`);
   });
-  if (valueLabel) el(s, "text", { x: W - R, y: H - 4, "text-anchor": "end" }, valueLabel);
+  if (valueLabel) el(s, "text", { x: W - (narrow() ? 0 : R), y: H - 4, "text-anchor": "end" }, valueLabel);
   return s;
 }
 

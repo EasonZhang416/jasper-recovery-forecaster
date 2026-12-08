@@ -21,3 +21,13 @@ export function colourAt(ramp, t) {
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
 }
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+// Fast colour lookup for painting cells: value -> [r,g,b], or null for no data
+export function rampFn(ramp, lo, hi) {
+  const lut = Array.from({ length: 256 }, (_, k) => colourAt(ramp, k / 255).match(/\d+/g).map(Number));
+  return v => Number.isFinite(v) ? lut[Math.max(0, Math.min(255, Math.round((v - lo) / (hi - lo) * 255)))] : null;
+}
+export function catFn(map) {
+  const m = new Map(Object.entries(map).map(([k, c]) => [Number(k), hex(c)]));
+  return v => m.get(v) ?? null;
+}

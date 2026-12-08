@@ -47,7 +47,7 @@ def run(t: pd.DataFrame) -> dict:
                              "chetamon": {"r2": float(r2_score(yr, p)), "rmse": float(np.sqrt(mean_squared_error(yr, p)))}}
         if key == "main":
             out["chetamon_ratio_pred"] = p
-    out["chetamon_cells"] = K[["cell_id", "lon", "lat", "y_lag", "nbr_recovery_ratio_y2"]]
+    out["chetamon_cells"] = K[["cell_id", "lon", "lat", "x_utm", "y_utm", "y_lag", "nbr_recovery_ratio_y2"]]
     return out
 
 

@@ -1,7 +1,7 @@
 import * as D from "./data.js";
 import * as M from "./map.js";
 import * as K from "./charts.js";
-import { VIRIDIS, CIVIDIS, DIVERGING, stops, gradientCss } from "./colour.js";
+import { VIRIDIS, CIVIDIS, DIVERGING, gradientCss, rampFn, catFn } from "./colour.js";
 import { GLOSSARY, TOUR } from "./text.js";
 
 const $ = s => document.querySelector(s);
@@ -18,7 +18,7 @@ const state = {
   weights: { risk: 1, seed: 1, access: 1 },
 };
 
-let R, core, fc, mapMain, mapRep, cellsFc, repFc;
+let R, core, mapMain, mapRep, G, GR;
 const g = (key) => `<button class="term" data-term="${key}">${GLOSSARY[key][0].replace(/ \(.*\)/, "").toLowerCase()}</button>`;
 const term = (key, text) => `<button class="term" data-term="${key}">${text}</button>`;
 
@@ -88,23 +88,23 @@ async function layerValues() {
 function layerStyle() {
   const s = state;
   if (s.layer === "greenness" || s.layer === "forecast")
-    return { expr: M.rampExpr(stops(VIRIDIS, 0, 0.9)), ramp: VIRIDIS, lo: "0 bare", hi: "0.9 thick forest", mid: "0.45" };
+    return { fn: rampFn(VIRIDIS, 0, 0.9), ramp: VIRIDIS, lo: "0 bare", hi: "0.9 thick forest", mid: "0.45" };
   if (s.layer === "gap")
-    return { expr: M.rampExpr(stops(CIVIDIS, 0, 0.6)), ramp: CIVIDIS, lo: "0 caught up", hi: "0.6 far behind", mid: "0.3" };
+    return { fn: rampFn(CIVIDIS, 0, 0.6), ramp: CIVIDIS, lo: "0 caught up", hi: "0.6 far behind", mid: "0.3" };
   if (s.layer === "risk" && s.observed)
-    return { expr: ["match", ["get", "v"], 1, CIVIDIS[9], 0, CIVIDIS[1], "#888"], cats: [[CIVIDIS[9], "Slow to recover by 2026"], [CIVIDIS[1], "Recovering at a normal pace"]] };
-  return { expr: M.rampExpr(stops(CIVIDIS, 0, 1)), ramp: CIVIDIS, lo: "0%", hi: "100%", mid: "50%" };
+    return { fn: catFn({ 1: CIVIDIS[9], 0: CIVIDIS[1] }), cats: [[CIVIDIS[9], "Slow to recover by 2026"], [CIVIDIS[1], "Recovering at a normal pace"]] };
+  return { fn: rampFn(CIVIDIS, 0, 1), ramp: CIVIDIS, lo: "0%", hi: "100%", mid: "50%" };
 }
 
 function legendHtml() {
   const s = state, st = layerStyle();
   let t, sub;
-  if (s.layer === "greenness") { t = `Greenness, late summer ${s.year}`; sub = `${g("ndvi")} from Sentinel-2. ${s.year < 2024 ? "Before the fire." : s.year === 2024 ? "Weeks after the fire." : `${s.year - 2024} summer${s.year > 2025 ? "s" : ""} after the fire.`}`; }
+  if (s.layer === "greenness") { t = `Greenness, late summer ${s.year}`; sub = `Late-summer ${g("ndvi")} measured by the Sentinel-2 satellites, ${s.year < 2024 ? "before the fire" : s.year === 2024 ? "a few weeks after the fire" : s.year === 2025 ? "one summer after the fire" : "two summers after the fire"}.`; }
   if (s.layer === "gap") { t = `How far behind unburned forest, ${s.gapYear}`; sub = `Drop in greenness since 2023, after removing the year's weather using ${term("control", "unburned forest")}.`; }
   if (s.layer === "risk") {
     t = s.observed ? "What actually happened by 2026" : "Chance of being slow to recover";
     sub = s.observed ? `${term("slow", "Slow to recover")} = bottom 25% of recovery among spots that burned as hard.`
-      : `${term("slow", "Slow")} = bottom 25% within its burn severity. Spots above ${pct(R.classifier.main.cutoff)} are flagged (the top 25%).${s.summer !== "observed" ? ` Scenario: <strong>${SUMMERS[s.summer]}</strong>.` : ""}`;
+      : `${term("slow", "Slow")} = bottom 25% within its burn severity. Spots above ${pct(R.classifier.main.cutoff)} are flagged (the top 25%). Uses fall 2024 information plus how dry summer 2025 was.${s.summer !== "observed" ? ` Scenario: <strong>${SUMMERS[s.summer]}</strong>.` : ""}`;
   }
   if (s.layer === "forecast") {
     t = `Forecast greenness, summer ${s.fcYear}`;
@@ -113,37 +113,62 @@ function legendHtml() {
   const body = st.cats
     ? `<div class="cats">${st.cats.map(([c, l]) => `<div class="cat"><span class="sw" style="background:${c}"></span>${l}</div>`).join("")}</div>`
     : `<div class="ramp" style="background:${gradientCss(st.ramp)}"></div><div class="scale"><span>${st.lo}</span><span>${st.mid}</span><span>${st.hi}</span></div>`;
-  return `<div class="t">${t}</div><div class="s">${sub}</div>${body}<div class="s" style="margin:6px 0 0">Dashed line: fire edge. Squares are 100 m.</div>`;
+  return `<div class="t">${t}</div><div class="s">${sub}</div>${body}<div class="s" style="margin:6px 0 0">The dashed line marks the edge of the fire, and each square is 100 m across.</div>`;
 }
 
 async function redraw() {
-  if (!mapMain?.getSource("cells")) return;
+  if (previewOn && !isDefaultView()) { $("#map-preview").hidden = true; startMain(); }
+  if (!mapMain?.getSource("cells")) { if (previewOn) { $("#legend").innerHTML = legendHtml(); renderPanel(); } return; }
   const vals = await layerValues();
-  M.setValues(mapMain, "cells", cellsFc, vals, layerStyle().expr);
+  M.setValues(mapMain, "cells", G, vals, layerStyle().fn);
   $("#legend").innerHTML = legendHtml();
-  M.select(mapMain, "cells", state.cell);
+  if (Number.isFinite(state.cell)) M.select(mapMain, "cells", core.lon[state.cell], core.lat[state.cell]); else M.select(mapMain, "cells");
   renderPanel();
 }
 
 /* ---------- main map ---------- */
 let mainStarted = false;
+// On phones the map library and satellite tiles are heavy, so the default view first shows a
+// still picture of the same map and loads the live map on the first touch or control change.
+function isDefaultView() {
+  const s = state;
+  return s.layer === "greenness" && +s.year === 2026 && s.basemap === "satellite" && !Number.isFinite(s.cell) && !s.observed && s.summer === "observed";
+}
+let previewOn = false;
 async function initMain() {
   if (mainStarted) return; mainStarted = true;
+  renderPanel(); $("#legend").innerHTML = legendHtml();
+  if (innerWidth <= 760 && isDefaultView() && !location.hash.includes("live")) {
+    previewOn = true;
+    const pv = $("#map-preview"); pv.hidden = false; $("#map-loading").hidden = true;
+    const go = () => startMain();
+    pv.addEventListener("click", go, { once: true });
+    pv.addEventListener("touchstart", go, { once: true, passive: true });
+    pv.addEventListener("wheel", go, { once: true, passive: true });
+    document.body.dataset.ready = "1";
+    return;
+  }
+  await startMain();
+}
+let mainLive = false;
+async function startMain() {
+  if (mainLive) return; mainLive = true;
+  if (previewOn) $("#map-loading").hidden = false;
   const per = await D.json("perimeter_jasper.geojson");
-  mapMain = M.createMap("map", { hillshade: R.hillshade, bounds: M.boundsOf(core.lon, core.lat) });
-  cellsFc = M.cellPolygons(core.lon, core.lat);
+  mapMain = await M.createMap("map", { hillshade: R.hillshade, bounds: M.boundsOf(core.lon, core.lat) });
+  G = M.makeGrid(R.grid, core.col, core.row);
   mapMain.on("load", async () => {
-    M.addCells(mapMain, "cells", cellsFc);
+    M.addCells(mapMain, "cells", G);
     M.addPerimeter(mapMain, "perim", per);
     M.setBasemap(mapMain, state.basemap);
     $("#map-loading").remove();
+    if (previewOn) { $("#map-preview").remove(); previewOn = false; }
     if (Number.isFinite(state.cell)) mapMain.jumpTo({ center: [core.lon[state.cell], core.lat[state.cell]], zoom: 13.5 });
     await redraw();
     document.body.dataset.ready = "1";
   });
-  mapMain.on("click", "cells-fill", e => { state.cell = e.features[0].id; openPanel(true); redraw(); });
-  mapMain.on("mouseenter", "cells-fill", () => { mapMain.getCanvas().style.cursor = "pointer"; });
-  mapMain.on("mouseleave", "cells-fill", () => { mapMain.getCanvas().style.cursor = ""; });
+  mapMain.on("click", e => { const i = M.cellAt(G, e.lngLat.lng, e.lngLat.lat); if (i >= 0) selectCell(i, false); });
+  mapMain.on("mousemove", e => { mapMain.getCanvas().style.cursor = M.cellAt(G, e.lngLat.lng, e.lngLat.lat) >= 0 ? "pointer" : ""; });
 }
 
 function seg(name, options, current) {
@@ -153,7 +178,7 @@ function seg(name, options, current) {
 function controlsHtml() {
   const s = state;
   let c = `<h2>How is the forest growing back?</h2>
-  <p class="lede">The July 2024 fire burned ${Math.round(R.cells.total / 100).toLocaleString()} km² of forest that we follow here, in ${R.cells.total.toLocaleString()} squares. Typical ${g("ndvi")} fell from ${f2(R.forecast.observed_median["2023"])} to ${f2(R.forecast.observed_median["2024"])} and was back to ${f2(R.forecast.observed_median["2026"])} by 2026.</p>
+  <p class="lede">The July 2024 fire burned ${Math.round(R.cells.total / 100).toLocaleString()} km² of the forest we follow here, split into ${R.cells.total.toLocaleString()} squares. Typical ${g("ndvi")} fell from ${f2(R.forecast.observed_median["2023"])} to ${f2(R.forecast.observed_median["2024"])}. By 2026 it had climbed back to ${f2(R.forecast.observed_median["2026"])}, about halfway to where it started.</p>
   <div class="field"><span class="label" id="lbl-layer">Show on the map</span>
   ${seg("layer", [["greenness", "Greenness"], ["gap", "Still behind"], ["risk", "Slow-recovery risk"], ["forecast", "Forecast"]], s.layer).replace('class="seg"', 'class="seg seg-2"')}</div>`;
   if (s.layer === "greenness") c += `<div class="field"><label for="year">Year: <strong>${s.year}</strong></label>
@@ -174,8 +199,16 @@ async function renderPanel() {
   const body = $("#panel-body");
   let html = controlsHtml();
   if (state.cell === null || !Number.isFinite(state.cell)) {
-    html += `<div class="card" style="margin-top:18px"><strong>Tap a square</strong> on the map to see its numbers, why the model rated it the way it did, and its forecast.</div>`;
-    body.innerHTML = html; bindControls(); return;
+    html += `<div class="card" style="margin-top:18px"><strong>Tap a square</strong> on the map to see its numbers, why the model rated it the way it did, and its forecast.
+    <div class="btns" style="margin-bottom:0"><button class="btn" id="pick-high">Show the highest-risk square</button><button class="btn" id="pick-low">Show a fast-recovering square</button></div></div>`;
+    body.innerHTML = html; bindControls();
+    const pick = async (hi) => {
+      const r = await D.pack("risk"); let best = -1, bv = hi ? -1 : 2;
+      for (let i = 0; i < r.p_main.length; i++) { const v = r.p_main[i]; if (Number.isFinite(v) && (hi ? v > bv : v < bv)) { bv = v; best = i; } }
+      selectCell(best, true);
+    };
+    $("#pick-high").onclick = () => pick(true); $("#pick-low").onclick = () => pick(false);
+    return;
   }
   body.innerHTML = html + `<div id="cell-detail"><p class="small">Loading…</p></div>`;
   bindControls();
@@ -191,7 +224,10 @@ async function cellDetail(i) {
   const p = risk.p_main[i], flagged = p >= R.classifier.main.cutoff;
   wrap.innerHTML = `<hr style="border:0;border-top:1px solid var(--line);margin:20px 0 14px">
   <div class="cell-head"><div><h2>This square</h2><p class="small" style="margin:0">${core.lat[i].toFixed(4)}° N, ${Math.abs(core.lon[i]).toFixed(4)}° W · ${sev} ${g("dnbr")}</p></div>
-  <button class="icon-btn" id="close-cell" aria-label="Close this square's details">✕</button></div>
+  <button class="icon-btn" id="close-cell" aria-label="Close this square's details"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <div class="row small" style="margin-top:8px" role="group" aria-label="Move to a neighbouring square">Next square:
+    <button class="icon-btn" data-move="0,1">North</button><button class="icon-btn" data-move="0,-1">South</button>
+    <button class="icon-btn" data-move="-1,0">West</button><button class="icon-btn" data-move="1,0">East</button></div>
   ${Number.isFinite(p) ? `<p style="margin:12px 0 4px"><span class="risk-chip">${pct(p)} chance of being slow</span> ${flagged ? "<strong>Flagged</strong> (top 25%)" : "Not flagged"}</p>
   <p class="small" style="margin:0">What actually happened: ${risk.label[i] === 1 ? "<strong>slow to recover</strong>" : "recovering at a normal pace"} by 2026.</p>` : `<p class="small">No risk rating: this square counts as unburned.</p>`}
   <dl class="kv">
@@ -230,8 +266,34 @@ async function cellDetail(i) {
   }));
   fcDiv.insertAdjacentHTML("beforeend", `<p class="small">Based on three summers since the fire. In tests, about 8 in 10 real values one year ahead fell inside the range.</p>`);
   wrap.appendChild(fcDiv);
-  setTimeout(() => $("#close-cell")?.addEventListener("click", () => { state.cell = null; redraw(); }));
+  setTimeout(() => {
+    $("#close-cell")?.addEventListener("click", () => { state.cell = null; redraw(); });
+    document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => {
+      const [dx, dy] = b.dataset.move.split(",").map(Number); const n = neighbour(i, dx, dy);
+      if (n >= 0) selectCell(n, true, `[data-move="${b.dataset.move}"]`);
+    });
+  });
   return wrap;
+}
+function neighbour(i, dx, dy) {
+  const kx = 111320 * Math.cos(core.lat[i] * Math.PI / 180), ky = 111320;
+  let best = -1, bd = 1e9;
+  for (let j = 0; j < core.lon.length; j++) {
+    if (j === i) continue;
+    const ex = (core.lon[j] - core.lon[i]) * kx, ey = (core.lat[j] - core.lat[i]) * ky;
+    const along = ex * dx + ey * dy, side = Math.abs(ex * dy - ey * dx);
+    if (along < 50 || side > along) continue;
+    const d = along + 2 * side;
+    if (d < bd) { bd = d; best = j; }
+  }
+  return bd < 400 ? best : -1;
+}
+async function selectCell(i, fly, refocus) {
+  state.cell = i; openPanel(true);
+  if (fly) mapMain.easeTo({ center: [core.lon[i], core.lat[i]], zoom: Math.max(mapMain.getZoom(), 13.5) });
+  await redraw();
+  if (refocus) document.querySelector(refocus)?.focus();
+  else document.querySelector("#cell-detail h2")?.setAttribute("tabindex", "-1"), document.querySelector("#cell-detail h2")?.focus();
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function fmtVal(f, x) {
@@ -269,10 +331,10 @@ async function initReplant() {
   if (repStarted) return; repStarted = true;
   priority = await D.pack("priority");
   const per = await D.json("perimeter_jasper.geojson");
-  mapRep = M.createMap("map-replant", { hillshade: R.hillshade, bounds: M.boundsOf(core.lon, core.lat) });
-  repFc = M.cellPolygons(core.lon, core.lat);
+  mapRep = await M.createMap("map-replant", { hillshade: R.hillshade, bounds: M.boundsOf(core.lon, core.lat) });
+  GR = M.makeGrid(R.grid, core.col, core.row);
   mapRep.on("load", () => {
-    M.addCells(mapRep, "rep", repFc); M.addPerimeter(mapRep, "perim", per);
+    M.addCells(mapRep, "rep", GR); M.addPerimeter(mapRep, "perim", per);
     drawReplant(); document.body.dataset.ready = "1";
   });
 }
@@ -285,7 +347,7 @@ function scores() {
 function drawReplant() {
   if (!mapRep?.getSource("rep")) return;
   const sc = scores();
-  M.setValues(mapRep, "rep", repFc, sc, M.rampExpr(stops(VIRIDIS, 0, 1)));
+  M.setValues(mapRep, "rep", GR, sc, rampFn(VIRIDIS, 0, 1));
   $("#legend-replant").innerHTML = `<div class="t">Replanting priority</div><div class="s">Your weights: slow risk ${state.weights.risk}, distance to surviving trees ${state.weights.seed}, closeness to a road or trail ${state.weights.access}.</div>
   <div class="ramp" style="background:${gradientCss(VIRIDIS)}"></div><div class="scale"><span>0 lower</span><span>0.5</span><span>1 higher</span></div>`;
   renderRankList(sc);
@@ -296,8 +358,8 @@ function renderReplantPanel() {
   $("#replant-body").innerHTML = `<h2>Where would replanting help most?</h2>
   <p class="lede">Three things matter, and you choose how much each counts. Each is scaled from 0 to 1 across the burn.</p>
   ${slider("risk", "Chance of slow recovery", "From the model on the map page.")}
-  ${slider("seed", "Far from surviving trees", "Fewer seeds blow in, so natural regrowth is slower.")}
-  ${slider("access", "Close to a road or trail", "Easier for planting crews to reach. Roads and trails from Natural Resources Canada (2018).")}
+  ${slider("seed", "Far from surviving trees", "Fewer seeds blow in from far away, so natural regrowth tends to be slower.")}
+  ${slider("access", "Close to a road or trail", "Planting crews can reach these spots more easily; roads and trails come from Natural Resources Canada's 2018 map.")}
   <div class="btns"><button class="btn primary" id="dl-csv">Download top 500 (CSV)</button><button class="btn" id="dl-geojson">Download top 500 (GeoJSON)</button></div>
   <p class="small">Files list the weights you chose. The ranking is a starting point for a field visit, not a planting plan.</p>
   <h3>Top 25 squares</h3><ol class="rank" id="rank"></ol>`;
@@ -313,7 +375,7 @@ function renderRankList(sc) {
   const ol = $("#rank"); if (!ol) return;
   ol.innerHTML = topIdx(sc, 25).map((i, k) => `<li tabindex="0" data-i="${i}"><span class="n">${k + 1}</span><span>${core.lat[i].toFixed(4)}° N, ${Math.abs(core.lon[i]).toFixed(4)}° W<br><span class="small">${Math.round(priority.seed_dist_m[i])} m to trees · ${Math.round(priority.road_dist_m[i])} m to road or trail</span></span><span class="score">${sc[i].toFixed(2)}</span></li>`).join("");
   ol.querySelectorAll("li").forEach(li => {
-    const go = () => { const i = +li.dataset.i; mapRep.flyTo({ center: [core.lon[i], core.lat[i]], zoom: 14.5 }); M.select(mapRep, "rep", i); };
+    const go = () => { const i = +li.dataset.i; mapRep.flyTo({ center: [core.lon[i], core.lat[i]], zoom: 14.5 }); M.select(mapRep, "rep", core.lon[i], core.lat[i]); };
     li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
   });
 }
@@ -348,7 +410,7 @@ function renderMethods() {
   body.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderMethods(); });
   const P = $("#tabpanel");
   if (tab === "report") {
-    P.innerHTML = `<p class="summary">The model picks out slow-recovering forest well: tested on parts of the burn it never saw, it ranked a slow square above a normal one ${pct(c.main.auc)} of the time. It explains about ${pct(rg.main.r2)} of the differences in how much each square has recovered. It was trained on this one fire, and on another fire nearby it did little better than chance, so it describes Jasper 2024 rather than fires in general.</p>
+    P.innerHTML = `<p class="summary">The model picks out slow-recovering forest well: tested on parts of the burn it never saw, it ranked a slow square above a normal one ${pct(c.main.auc)} of the time. It explains about ${pct(rg.main.r2)} of the differences in how much each square has recovered. It was trained on this one fire, and on another fire nearby it did little better than chance, so it describes Jasper 2024 rather than fires in general. The warning uses fall 2024 information plus how dry summer 2025 was; without that summer's weather its AUC is ${R.fall_2024_only.auc.toFixed(3)}.</p>
     <div class="stat-row">
       <div class="card stat"><div class="label">Ranks slow squares correctly (${term("auc", "AUC")})</div><div class="big-num">${c.main.auc.toFixed(3)}</div><div class="small">logistic regression ${c.lr.auc.toFixed(3)}</div></div>
       <div class="card stat"><div class="label">Recovery explained (${term("r2", "R²")})</div><div class="big-num">${rg.main.r2.toFixed(2)}</div><div class="small">linear regression ${rg.linear.r2.toFixed(2)}</div></div>
@@ -419,7 +481,9 @@ function renderMethods() {
     const o = R.one_summer_comparison;
     const seed = R.scenarios.cases.filter(s => s.climate === "observed");
     P.innerHTML = `<h2>One summer of regrowth images makes the warning much sharper, but later</h2>
-    <p>Adding the summer 2025 greenness and burn index raises the scores to AUC ${o.auc.toFixed(3)} and R² ${o.r2.toFixed(2)}. That model can only warn a year after the fire, and much of its skill comes from regrowth it can already see. The main model on this site uses only what is known right after the fire.</p>
+    <p>Adding the summer 2025 greenness and burn index raises the scores to AUC ${o.auc.toFixed(3)} and R² ${o.r2.toFixed(2)}. That model can only warn a year after the fire, and much of its skill comes from regrowth it can already see. The main model on this site uses no images after fall 2024. It does use how dry summer 2025 was, so its warning comes after the first summer, not the day the fire ends.</p>
+    <h2>Without the first summer's weather, the warning is almost as good</h2>
+    <p>Using only what was known in fall 2024, with no summer 2025 weather at all, the scores are AUC ${R.fall_2024_only.auc.toFixed(3)} and R² ${R.fall_2024_only.r2.toFixed(2)}, against ${c.main.auc.toFixed(3)} and ${rg.main.r2.toFixed(2)} for the main model. That is the score for a warning issued in the fall of the fire year.</p>
     <h2>Moving surviving trees closer gives a result we don't trust</h2>
     <p>In the model, shrinking the distance to surviving trees slightly <em>raises</em> the chance of slow recovery, which is the opposite of what foresters expect. Squares far from surviving trees sit in the middle of the hardest-burned patches, where the burn index fell the most, so the recovery ratio can climb faster there. We think this reflects how the ratio is calculated, not how seeds spread, so this control is kept off the main map.</p>
     <div id="seed-bars"></div>
@@ -437,11 +501,11 @@ let chetMap;
 async function initChetamon() {
   const [ch, per] = await Promise.all([D.pack("chetamon"), D.json("perimeter_chetamon.geojson")]);
   if (chetMap) chetMap.remove();
-  chetMap = M.createMap("map-chet", { hillshade: R.hillshade, bounds: M.boundsOf(ch.lon, ch.lat) });
-  const fcC = M.cellPolygons(ch.lon, ch.lat);
+  chetMap = await M.createMap("map-chet", { hillshade: R.hillshade, bounds: M.boundsOf(ch.lon, ch.lat) });
+  const GC = M.makeGrid(R.grid_chetamon, ch.col, ch.row);
   chetMap.on("load", () => {
-    M.addCells(chetMap, "chet", fcC, { outline: false }); M.addPerimeter(chetMap, "cp", per);
-    M.setValues(chetMap, "chet", fcC, ch.ratio_err, M.rampExpr(stops(DIVERGING, -0.6, 0.6)));
+    M.addCells(chetMap, "chet", GC); M.addPerimeter(chetMap, "cp", per);
+    M.setValues(chetMap, "chet", GC, ch.ratio_err, rampFn(DIVERGING, -0.6, 0.6));
     document.body.dataset.ready = "1";
   });
   $("#legend-chet").innerHTML = `<div class="t">Predicted minus actual recovery ratio</div><div class="s">Red: the model expected more recovery than happened. Blue: less.</div>
@@ -453,9 +517,16 @@ function renderAbout() {
   $("#about-body").innerHTML = `<h1>About this project</h1>
   <p class="summary">A student project for the STEM Fellowship National High School Big Data &amp; AI Challenge, 2026–27. It uses only open satellite, forest and climate data.</p>
   <h2>What we asked</h2>
-  <p>[Research questions Q1 to Q5 from the team's proposal, in plain words]</p>
+  <p>Main question: after the 2024 Jasper wildfire, does forest grow back more slowly on hotter, drier ground, and can a computer model using only what was known in fall 2024 pick out the patches that would still be behind in 2026?</p>
+  <ol>
+    <li>How did ${g("ndvi")} and the ${g("nbr")} change from 2023 to 2026 at each level of burn severity?</li>
+    <li>Do sunnier, hotter slopes recover more slowly when the fire and the forest before it were the same?</li>
+    <li>Did dry summers in 2025 and 2026 slow recovery beyond what the land itself explains?</li>
+    <li>Can a model flag the slow patches using what was known in fall 2024 plus how dry the first summer was? (This site's map answers this one.)</li>
+    <li>Do plant sightings shared by the public on iNaturalist agree with the satellite picture?</li>
+  </ol>
   <h2>Who made it</h2>
-  <p>[Team members and how each wants to be credited]</p>
+  <p>Eason Zhang and teammates, as an entry in the 2026–27 STEM Fellowship challenge. The full team credit will appear here once it is confirmed.</p>
   <h2>Data and licences</h2>
   <ul>
     <li>Sentinel-2 satellite images, European Space Agency Copernicus programme (free and open).</li>
@@ -468,7 +539,7 @@ function renderAbout() {
     <li>Map software: MapLibre GL JS (BSD licence).</li>
   </ul>
   <h2>Method in brief</h2>
-  <p>The burned forest is split into ${R.cells.total.toLocaleString()} squares of 100 m. For each, we measured greenness and a burn index every late summer from 2019 to 2026. A gradient boosting model learns which squares end up slow to recover from what is known right after the fire, and a second model forecasts greenness a year at a time to 2030. Every number on this site is rebuilt by one script in the project's code repository.</p>
+  <p>The burned forest is split into ${R.cells.total.toLocaleString()} squares of 100 m. For each, we measured greenness and a burn index every late summer from 2019 to 2026. A gradient boosting model learns which squares end up slow to recover. It uses what was known in fall 2024 (burn severity, terrain, the forest before the fire) plus how dry summer 2025 was in each spot. A second model forecasts greenness a year at a time to 2030. Every number on this site is rebuilt by one script in the project's code repository.</p>
   <p><a href="https://github.com/EasonZhang416/jasper-recovery-forecaster">Code and data on GitHub</a> · Manuscript: [link when published]</p>
   <p class="small">This site uses no cookies, analytics or tracking. Your theme choice is saved only in your own browser.</p>`;
 }
@@ -524,6 +595,7 @@ window.addEventListener("hashchange", () => { readHash(); showView(); redraw(); 
 (async function start() {
   readHash(); updateThemeBtn();
   [R, core] = await Promise.all([D.report(), D.pack("core")]);
+  M.lib().catch(() => {}); // start fetching the map library once the data is in
   document.querySelectorAll("[data-basemap]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.basemap === state.basemap)));
   showView();
   if (state.panelOpen || innerWidth > 760) openPanel(true);
