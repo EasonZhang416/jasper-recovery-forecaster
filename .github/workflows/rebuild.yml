@@ -1,0 +1,70 @@
+name: Full rebuild
+
+# Long runs happen here (project decision, 2026-12-09). Rebuilds every file in site/data from
+# data/raw and fails if any differs from the committed files; also reruns the model-selection
+# experiments. Results are uploaded as artifacts so they can be committed.
+on:
+  workflow_dispatch:
+    inputs:
+      experiments:
+        description: "Also rerun experiments/feature_tests.py and gbm_tuning.py (about 1 hour)"
+        type: boolean
+        default: false
+  pull_request:
+    paths: ["pipeline/**", "data/raw/**", "requirements.txt"]
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Clean rebuild into a scratch folder
+        run: JASPER_OUT=rebuilt python -m pipeline.run
+      - name: Compare with the committed files (byte for byte)
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys
+          old = json.loads(pathlib.Path("site/data/manifest.json").read_text())
+          new = json.loads(pathlib.Path("rebuilt/manifest.json").read_text())
+          o = {e["file"]: e["sha256"] for e in old["files"]}; n = {e["file"]: e["sha256"] for e in new["files"]}
+          diff = sorted(f for f in o.keys() | n.keys() if o.get(f) != n.get(f))
+          print("identical" if not diff else f"differ: {diff}")
+          sys.exit(1 if diff else 0)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rebuilt-site-data
+          path: rebuilt
+
+  experiments:
+    if: github.event_name == 'workflow_dispatch' && inputs.experiments
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m experiments.feature_tests 2>&1 | tee experiments/feature_tests_log.txt
+      - run: python -m experiments.gbm_tuning 2>&1 | tee experiments/gbm_tuning_log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiments
+          path: experiments/*_log.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiments-csv
+          path: experiments/*.csv

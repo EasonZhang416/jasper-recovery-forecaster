@@ -1,6 +1,6 @@
 // Screenshot every screen in light and dark mode at phone (390 px) and laptop (1440 px) width.
 // Usage: node tests/site/screens.mjs <base-url> <out-dir>
-import { chromium } from "playwright-core";
+import { launch } from "./browser.mjs";
 import fs from "node:fs";
 
 const base = process.argv[2] || "http://localhost:8000/";
@@ -15,7 +15,7 @@ export const SCREENS = [
   ["map-gap", "#/map?layer=gap&gapYear=2026&notour"],
   ["map-cell", "#/map?layer=risk&cell=CELL&panel=open&notour"],
   ["map-forecast", "#/map?layer=forecast&fcYear=2030&notour"],
-  ["map-whatif", "#/map?layer=forecast&fcYear=2030&summer=dry&panel=open&notour"],
+  ["map-whatif", "#/map?layer=risk&summer=drier&panel=open&notour"],
   ["map-terrain", "#/map?layer=greenness&basemap=terrain&notour"],
   ["replant", "#/replant?panel=open&notour"],
   ["methods-report", "#/methods?tab=report&notour"],
@@ -25,7 +25,7 @@ export const SCREENS = [
   ["tour", "#/map?tour=0"],
 ];
 const CELL = process.env.CELL || "12000";
-const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await launch();
 const errors = [];
 for (const [w, h, dev] of [[1440, 900, "laptop"], [390, 844, "phone"]]) {
   for (const theme of ["light", "dark"]) {

@@ -79,15 +79,14 @@ def load_jasper() -> pd.DataFrame:
 
 
 def model_rows(d: pd.DataFrame, features: list[str]) -> pd.DataFrame:
-    """Cells usable for modelling: labelled, with every predictor present.
+    """Cells usable for modelling: the labelled ones (every burned cell).
 
-    Missing pine share (8 cells) is filled with the median rather than dropping the cells,
-    so every labelled cell gets a map value.
+    Missing predictor values (pine share in 8 cells; neighbourhood means in 4 isolated cells)
+    stay missing. Gradient boosting and the random forest handle them natively, and the
+    logistic and linear models fill them with medians learned inside each training fold, so
+    test cells never shape the fill values.
     """
     m = d[d[C.LABEL].notna()].copy()
-    for f in features:
-        if m[f].isna().any():
-            m[f] = m[f].fillna(m[f].median())
     m["y_lag"] = m[C.LABEL].astype(bool).astype(int)
     return m
 

@@ -12,6 +12,9 @@ from shapely.geometry import mapping, shape
 
 from . import config as C
 from . import export as E
+from sklearn.metrics import roc_auc_score
+
+from . import evaluation as EV
 from . import forecast, load, models, priority, scenarios, terrain, transfer
 
 SEV_CODES = {s: i for i, s in enumerate(C.SEVERITY_ORDER)}
@@ -48,6 +51,12 @@ def grid_info(x: np.ndarray, y: np.ndarray, cell: float = 100.0) -> tuple[dict, 
     return {"crs": "EPSG:32611", "x0": x0, "y0": y0, "cell": cell, "cols": cols, "rows": rows, "corners": corners}, col, row
 
 
+def value_scale(v: np.ndarray) -> float:
+    """Smallest power-of-ten step that fits the values into int16."""
+    mx = float(np.nanmax(np.abs(v))) if np.isfinite(v).any() else 1.0
+    return float(10.0 ** np.ceil(np.log10(max(mx, 1e-9) / 32000)))
+
+
 def main() -> int:
     out = C.OUT
     out.mkdir(parents=True, exist_ok=True)
@@ -61,7 +70,8 @@ def main() -> int:
     n = len(d)
     clim = load.climate_scenarios()
     tr = load.load_transfer()
-    che = pd.read_csv(C.RAW / "chetamon_100m_forest_cells_analysis.csv")
+    che = pd.read_csv(C.CHETAMON_CELLS)
+    g = m.block_2km_merged.to_numpy()
 
     def full(vals, fill=np.nan):
         a = np.full(n, fill, float); a[pos] = vals; return a
@@ -75,30 +85,50 @@ def main() -> int:
         mq = m.copy(); mq["y_lag"] = mq[q].astype(bool).astype(int)
         r = models.run_classifier(mq, C.FEATURES_JASPER, with_shap=False, with_rf=False)
         cls[f"sensitivity_{q}"] = {"main_auc": r["metrics_main"]["auc"], "lr_auc": r["metrics_lr"]["auc"]}
-
-    log("Methods-only comparison: adding first-summer (2025) images")
-    m1 = load.model_rows(d, C.FEATURES_ONE_SUMMER)
-    c1 = models.run_classifier(m1, C.FEATURES_ONE_SUMMER, with_shap=False, with_rf=False)
-    r1 = models.run_regressor(m1, C.FEATURES_ONE_SUMMER, C.TARGET, with_rf=False)
-    one_summer = {"features_added": ["ndvi_2025", "nbr_2025"], "auc": c1["metrics_main"]["auc"],
-                  "r2": r1["metrics_main"]["r2"], "rmse": r1["metrics_main"]["rmse"],
-                  "note": "Needs a year of regrowth images, so it warns a year later than the main model."}
-
-    log("Methods-only comparison: fall-2024 information only (no summer 2025 weather)")
-    fs = [f for f in C.FEATURES_JASPER if f != "gs_cmi_anom_2025_mm"]
-    cs = models.run_classifier(m, fs, with_shap=False, with_rf=False)
-    rs = models.run_regressor(m, fs, C.TARGET, with_rf=False)
-    fall_2024 = {"feature_removed": "gs_cmi_anom_2025_mm", "auc": cs["metrics_main"]["auc"],
-                 "precision": cs["metrics_main"]["precision"], "r2": rs["metrics_main"]["r2"],
-                 "note": "Same model without summer 2025 dryness: a warning from information available in fall 2024 only."}
+    y = cls["y"]; cutoff = cls["metrics_main"]["cutoff"]
 
     log("Recovery models (block CV)")
     reg = models.run_regressor(m, C.FEATURES_JASPER, C.TARGET)
 
+    log("Intervals (block bootstrap)")
+    ci_cls = EV.classifier_intervals(y, cls["p_main"], cls["p_lr"], g, cutoff)
+    ci_reg = EV.regressor_intervals(m[C.TARGET].to_numpy(float), reg["p_main"], reg["p_lin"], g)
+
+    log("Benchmark ladder, buffered CV, label checks")
+    ladder = EV.benchmark_ladder(m, cls["metrics_main"]["auc"], cls["p_main"])
+    buffered = EV.buffered_cv(m, C.FEATURES_JASPER)
+    nb_share = EV.neighbour_shares(m)
+    lab_fold = EV.label_in_fold(m, C.FEATURES_JASPER)
+    sev_auc = EV.by_severity(m, cls["p_main"])
+
+    log("Methods-only comparison: adding first-summer (2025) images")
+    c1 = models.run_classifier(m, C.FEATURES_ONE_SUMMER, with_shap=False, with_rf=False)
+    r1 = models.run_regressor(m, C.FEATURES_ONE_SUMMER, C.TARGET, with_rf=False)
+    one_summer = {"features_added": ["ndvi_2025", "nbr_2025"], "auc": c1["metrics_main"]["auc"],
+                  "r2": r1["metrics_main"]["r2"], "rmse": r1["metrics_main"]["rmse"],
+                  "note": "Needs a year of regrowth images, so it warns a year later than the main model."}
+
+    log("As-of model: only inputs that were public by fall 2024")
+    ca = models.run_classifier(m, C.FEATURES_AS_OF_FALL_2024, with_shap=False, with_rf=False)
+    ra = models.run_regressor(m, C.FEATURES_AS_OF_FALL_2024, C.TARGET, with_rf=False)
+    as_of = {"features_removed": C.POST_ORIGIN_FEATURES, "n_features": len(C.FEATURES_AS_OF_FALL_2024),
+             "auc": ca["metrics_main"]["auc"], "precision": ca["metrics_main"]["precision"],
+             "r2": ra["metrics_main"]["r2"],
+             "auc_ci": EV.block_bootstrap(g, {"auc": lambda i: roc_auc_score(y[i], ca["p_main"][i])})["auc"],
+             "still_uses_later_data": ["cell eligibility needs clear views in every summer 2023-2026",
+                                       "fire perimeter is NBAC version 20260513"],
+             "note": "Drops SCANFI v2 (released Feb 2026) and Daymet 2024-2025 (released Sep 2025 and later)."}
+    fs = [f for f in C.FEATURES_JASPER if f != "gs_cmi_anom_2025_mm"]
+    cs = models.run_classifier(m, fs, with_shap=False, with_rf=False)
+    no_2025 = {"feature_removed": "gs_cmi_anom_2025_mm", "auc": cs["metrics_main"]["auc"]}
+
     log("Full-data fits for what-if cases")
     clf_full = models.full_fit_classifier(m, C.FEATURES_JASPER)
     reg_full = models.full_fit_regressor(m, C.FEATURES_JASPER, C.TARGET)
-    scen = scenarios.run(m, clf_full, reg_full, clim)
+    scen = scenarios.run(m, clf_full, reg_full)
+    for j, case in enumerate(scen["cases"]):
+        pj = np.clip(cls["p_main"] + scen["d_prob"][:, j], 0, 1)
+        case["flagged_share"] = float((pj >= cutoff).mean())
 
     log("Forecast 2027-2030 and backtests")
     fc = forecast.run(d, che)
@@ -107,7 +137,7 @@ def main() -> int:
     pr = priority.run(d, full(cls["p_main"]))
 
     log("Transfer test (Chetamon 2022)")
-    tf = transfer.run(tr)
+    tf = transfer.run(tr, che)
 
     log("Writing packs")
     S = "pipeline/run.py"
@@ -139,6 +169,7 @@ def main() -> int:
     risk.add("p_lr", full(cls["p_lr"]), "int16", 1e-4, "probability")
     risk.add("label", full(cls["y"]), "uint8")
     risk.add("fold", full(cls["fold"]), "uint8")
+    risk.add("flag", full((cls["p_main"] >= cutoff).astype(float)), "uint8")
     risk.add("ratio_obs", d[C.TARGET], "int16", 1e-3, "ratio")
     risk.add("ratio_pred", full(reg["p_main"]), "int16", 1e-3, "ratio")
     entries.append(risk.write(out))
@@ -147,8 +178,12 @@ def main() -> int:
     for f in top:
         i = C.FEATURES_JASPER.index(f)
         ex.add(f"shap_{f}", full(cls["shap"][:, i]), "int16", 1e-4, "probability")
+    other = cls["p_main"] - cls["shap_base_cell"] - cls["shap"][:, [C.FEATURES_JASPER.index(f) for f in top]].sum(1)
+    ex.add("shap_other", full(other), "int16", 1e-4, "probability")
+    ex.add("base", full(cls["shap_base_cell"]), "int16", 1e-4, "probability")
     for f in top:
-        ex.add(f"value_{f}", full(m[f].to_numpy(float)), "float32", 1.0, C.FEATURE_UNITS[f])
+        v = m[f].to_numpy(float)
+        ex.add(f"value_{f}", full(v), "int16", value_scale(v), C.FEATURE_UNITS[f])
     entries.append(ex.write(out))
 
     fcp = E.Pack("forecast", "pipeline/forecast.py", n)
@@ -159,8 +194,8 @@ def main() -> int:
 
     sc = E.Pack("scenarios", "pipeline/scenarios.py", n)
     for j, case in enumerate(scen["cases"]):
-        sc.add(f"dprob_{case['id']}", full(scen["d_prob"][:, j]), "int16", 1e-4, "probability")
-        sc.add(f"dndvi_{case['id']}", full(scen["d_ndvi"][:, j]), "int16", 1e-4, "NDVI")
+        if case["seed_shift_m"] == 0:
+            sc.add(f"dprob_{case['id']}", full(scen["d_prob"][:, j]), "int16", 1e-4, "probability")
     entries.append(sc.write(out))
 
     pp = E.Pack("priority", "pipeline/priority.py", n)
@@ -192,38 +227,66 @@ def main() -> int:
 
     log("Writing report.json")
     sev_counts = d.severity_class_cfs.value_counts().to_dict()
+    an = clim["anomaly_by_year_mm"]
+    dry_rank = sorted(an, key=lambda k: an[k]).index(2025) + 1
+    cell25 = m.gs_cmi_anom_2025_mm.to_numpy(float)
     report = {
+        "framing": {"id": "RETRO-J24", "name": "Retrospective reconstruction of the 2024 Jasper fire",
+                    "plain": "The main model is rebuilt after the fact. Some of its inputs were published after the fire, so it shows what could be learned from this fire, not a warning that could have been issued in fall 2024.",
+                    "input_releases": C.INPUT_RELEASES},
         "label": {"column": C.LABEL, "share": C.LABEL_SHARE,
-                  "definition": "Bottom 25% of the 2026 NBR recovery ratio within each burn-severity class"},
+                  "definition": "Bottom 25% of the 2026 NBR recovery ratio within each burn-severity class (cut-offs from all burned cells)"},
         "target": {"column": C.TARGET,
                    "definition": "(NBR 2026 - NBR 2024) / (NBR 2023 - NBR 2024): share of the fire's NBR drop regained by 2026"},
         "cells": {"total": n, "modelled": int(len(m)), "lagging": int(m.y_lag.sum()),
-                  "blocks": int(d.block_2km_merged.nunique()), "severity": sev_counts},
+                  "blocks": int(d.block_2km_merged.nunique()), "severity": sev_counts,
+                  "missing_filled_by_model": {f: int(m[f].isna().sum()) for f in C.FEATURES_JASPER if m[f].isna().any()}},
         "severity_codes": C.SEVERITY_ORDER,
         "models": {"main": "Gradient boosting (scikit-learn HistGradientBoosting)", "rf": "Random forest",
                    "lr": "Logistic regression", "linear": "Linear regression", "mean": "Training-fold mean"},
-        "first_version": {"features": C.FEATURES_FIRST_VERSION, "rf_auc": 0.873, "rf_r2": 0.6098,
-                          "note": "Random forest with 17 predictors, pipeline run of 2026-12-08 (commit c9a311a)"},
+        "quoted_from_earlier_runs": {
+            "first_version": {"features": C.FEATURES_FIRST_VERSION, "rf_auc": 0.873, "rf_r2": 0.6098,
+                              "source": "pipeline run of 2026-12-08, commit c9a311a (random forest, 17 predictors)"},
+            "pilot": {"rf_r2": 0.56, "linear_r2": 0.43,
+                      "source": "data-package pilot of 2026-12-07 (scripts outside this repo)"},
+            "note": "Quoted for history; not rebuilt by this pipeline."},
         "one_summer_comparison": one_summer,
-        "fall_2024_only": fall_2024,
+        "as_of_fall_2024": as_of,
+        "without_2025_weather": no_2025,
         "classifier": {"features": C.FEATURES_JASPER, "main": cls["metrics_main"], "rf": cls["metrics_rf"],
-                       "lr": cls["metrics_lr"],
-                       "sensitivity": {k: cls[f"sensitivity_{k}"] for k in ("lagging_q20", "lagging_q33")}},
-        "regressor": {k: reg[f"metrics_{k}"] for k in ("main", "rf", "linear", "mean")},
-        "pilot": {"rf_r2": 0.56, "linear_r2": 0.43},
+                       "lr": cls["metrics_lr"], "intervals": ci_cls,
+                       "sensitivity": {k: cls[f"sensitivity_{k}"] for k in ("lagging_q20", "lagging_q33")},
+                       "label_cutoffs_from_training_folds": lab_fold,
+                       "by_severity": sev_auc},
+        "regressor": {k: reg[f"metrics_{k}"] for k in ("main", "rf", "linear", "mean")} | {"intervals": ci_reg},
+        "benchmarks": ladder,
+        "spatial": {"buffered": buffered, "neighbour_in_other_fold_share": nb_share,
+                    "note": "Unbuffered folds let cells next to a test cell train the model; buffered scores drop the training cells within the buffer."},
         "importance": imp,
         "shap": {"top_features": top, "labels": {f: C.FEATURE_LABELS[f] for f in top},
                  "units": {f: C.FEATURE_UNITS[f] for f in top},
                  "fold_base": cls["shap_base"].tolist(),
-                 "note": "TreeSHAP from the cross-validation model that predicted each cell, computed in log-odds and rescaled so each cell's contributions add up to its probability minus the baseline (that model's average prediction)."},
+                 "mean_predicted_risk": float(np.mean(cls["p_main"])),
+                 "other_abs_median": float(np.median(np.abs(cls["p_main"] - cls["shap_base_cell"] - cls["shap"][:, [C.FEATURES_JASPER.index(f) for f in top]].sum(1)))),
+                 "note": "TreeSHAP from the cross-validation model that predicted each cell, exact in log-odds, then rescaled per cell so the contributions add up to its probability minus the model's starting point (the probability at the average log-odds, lower than the average predicted risk). The rescaling is an approximation. The app shows the 8 strongest factors overall plus one bar for all other factors, so the bars add up exactly."},
         "forecast": {"years": C.FORECAST_YEARS, "features": forecast.STEP_FEATURES,
-                     "training_rows": fc["training_rows"], "backtest_jasper": fc["backtest_jasper"],
-                     "backtest_chetamon": fc["backtest_chetamon"],
-                     "median_by_year": {str(y): float(np.median(fc["q50"][:, k])) for k, y in enumerate(C.FORECAST_YEARS)},
+                     "training_rows": fc["training_rows"], "chetamon_cells_used": fc["chetamon_cells_used"],
+                     "backtests": fc["backtests"], "coverage_by_horizon": fc["coverage_by_horizon"],
+                     "untested_horizons": fc["untested_horizons"],
+                     "median_by_year": {str(y): float(np.nanmedian(fc["q50"][:, k])) for k, y in enumerate(C.FORECAST_YEARS)},
                      "observed_median": {str(y): float(d[f"ndvi_{y}"].median()) for y in range(2023, 2027)}},
-        "scenarios": {"cases": scen["cases"], "reference": scen["reference"], "climate": clim},
-        "priority": pr["info"] | {"default_weights": {"risk": 1, "seed": 1, "access": 1}},
-        "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features"))},
+        "scenarios": {"cases": scen["cases"], "reference": scen["reference"], "climate": clim,
+                      "moisture": scen["climate"],
+                      "summer_2025": {"area_anomaly_mm": an[2025], "rank_driest_of": [dry_rank, len(an)],
+                                      "cell_anomaly_range_mm": [float(np.nanmin(cell25)), float(np.nanmax(cell25))],
+                                      "cell_anomaly_mean_mm": float(np.nanmean(cell25)),
+                                      "cells_below_normal_share": float(np.nanmean(cell25 < 0)),
+                                      "corr_with_elevation": float(np.corrcoef(m.gs_cmi_anom_2025_mm, m.elevation_m)[0, 1]),
+                                      "era5_jja_precip_pct": clim["era5_jja_precip_pct_of_mean"].get(2025)}},
+        "priority": pr["info"] | {"default_weights": {"risk": 1, "seed": 1, "access": 1},
+                                  "ties_at_one": {k: int((pr[k] >= 1 - 1e-9).sum()) for k in ("risk_s", "seed_s", "access_s")},
+                                  "min_separation_m": 500},
+        "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features", "median_"))},
         "hillshade": hs,
         "grid": grid, "grid_chetamon": cgrid,
         "gap_adj_median": {str(y): float(d[f"gap_adj_{y}"].median()) for y in C.YEARS_POST},

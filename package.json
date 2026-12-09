@@ -1,0 +1,14 @@
+{
+  "name": "jasper-recovery-forecaster-site-checks",
+  "private": true,
+  "description": "Browser checks for the static site in site/ (the site itself has no build step).",
+  "type": "module",
+  "scripts": {
+    "serve": "python tests/site/serve_gzip.py 8000",
+    "checks": "node tests/site/checks.mjs http://localhost:8000/ tests/check-output"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "playwright": "1.63.0"
+  }
+}

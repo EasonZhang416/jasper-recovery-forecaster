@@ -74,21 +74,31 @@ export function trajectory({ years, obs, fcYears, q10, q50, q90, pre, ctrl }) {
   return s;
 }
 
-// Contributions to one cell's risk, in percentage points, from the baseline
+// Probability as text, without claiming certainty: "<1%" and ">99%" at the ends
+export function pctTxt(v) {
+  if (!Number.isFinite(v)) return "–";
+  if (v < 0.005) return "<1%";
+  if (v > 0.995) return ">99%";
+  return `${Math.round(v * 100)}%`;
+}
+
+// Contributions to one cell's risk, in percentage points, from the model's starting point.
+// The last item can be "all other factors", so the bars add up exactly to the prediction.
 export function contributions(items, base, p) {
   const W = 360, rowH = 26, L = 150, R = 44, T = 22;
   const H = T + rowH * items.length + 24;
   const m = Math.max(0.05, ...items.map(d => Math.abs(d.v)));
   const xs = scale(-m, m, L, W - R);
-  const s = svg(W, H, `Starting from the average risk of ${Math.round(base * 100)}%, these factors move this cell to ${Math.round(p * 100)}%. ` +
+  const s = svg(W, H, `Starting from the model's starting point of ${pctTxt(base)}, these factors move this cell to ${pctTxt(p)}. ` +
     items.map(d => `${d.label}: ${d.v >= 0 ? "+" : "−"}${Math.abs(d.v * 100).toFixed(1)} points`).join("; "));
-  el(s, "text", { x: xs(0), y: 12, "text-anchor": "middle" }, `average cell ${Math.round(base * 100)}%`);
+  el(s, "text", { x: xs(0), y: 12, "text-anchor": "middle" }, `starting point ${pctTxt(base)}`);
   el(s, "line", { x1: xs(0), x2: xs(0), y1: 16, y2: H - 20, class: "axis" });
   items.forEach((d, i) => {
     const y = T + i * rowH;
     el(s, "text", { x: L - 8, y: y + 15, "text-anchor": "end", style: "fill:var(--ink)" }, d.label);
     const x0 = xs(Math.min(0, d.v)), w = Math.max(2, Math.abs(xs(d.v) - xs(0)));
-    tip(el(s, "rect", { x: x0, y: y + 4, width: w, height: 16, rx: 3, fill: d.v >= 0 ? "var(--pos)" : "var(--neg)" }),
+    tip(el(s, "rect", { x: x0, y: y + 4, width: w, height: 16, rx: 3, fill: d.v >= 0 ? "var(--pos)" : "var(--neg)",
+      ...(d.other ? { "fill-opacity": 0.55, stroke: d.v >= 0 ? "var(--pos)" : "var(--neg)", "stroke-dasharray": "3 2" } : {}) }),
       `${d.label}: ${d.v >= 0 ? "raised" : "lowered"} risk by ${Math.abs(d.v * 100).toFixed(1)} points`);
     el(s, "text", { x: d.v >= 0 ? xs(d.v) + 4 : xs(d.v) - 4, y: y + 16, "text-anchor": d.v >= 0 ? "start" : "end" },
       `${d.v >= 0 ? "+" : "−"}${Math.abs(d.v * 100).toFixed(1)}`);

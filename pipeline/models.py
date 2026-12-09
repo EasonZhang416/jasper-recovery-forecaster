@@ -10,6 +10,7 @@ from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoosti
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import (brier_score_loss, f1_score, mean_squared_error, precision_score,
                              r2_score, recall_score, roc_auc_score, roc_curve)
+from sklearn.impute import SimpleImputer
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -18,16 +19,18 @@ from . import config as C
 
 
 # Main models since 2026-12-08: gradient boosting beat the random forest under the same block CV
-# (experiments/feature_tests.py, experiments/gbm_tuning.py). Settings are the untuned defaults
-# from those tests; the small tuning grid found nothing better.
+# (experiments/feature_tests.py). Settings are fixed defaults chosen before tuning; the full
+# tuning grid and its results are in experiments/gbm_tuning.py and gbm_tuning.csv. Early stopping
+# is off: scikit-learn's automatic early stopping would hold out a random (not spatial) 10% of
+# each training fold.
 def gbm_classifier() -> HistGradientBoostingClassifier:
     return HistGradientBoostingClassifier(max_iter=500, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
-                                          l2_regularization=1.0, random_state=C.SEED)
+                                          l2_regularization=1.0, early_stopping=False, random_state=C.SEED)
 
 
 def gbm_regressor() -> HistGradientBoostingRegressor:
     return HistGradientBoostingRegressor(max_iter=600, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
-                                         l2_regularization=1.0, random_state=C.SEED)
+                                         l2_regularization=1.0, early_stopping=False, random_state=C.SEED)
 
 
 def rf_classifier() -> RandomForestClassifier:
@@ -37,7 +40,7 @@ def rf_classifier() -> RandomForestClassifier:
 
 
 def lr_classifier():
-    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000))
+    return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=3000))
 
 
 def rf_regressor() -> RandomForestRegressor:
@@ -46,7 +49,7 @@ def rf_regressor() -> RandomForestRegressor:
 
 
 def lin_regressor():
-    return make_pipeline(StandardScaler(), LinearRegression())
+    return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LinearRegression())
 
 
 def folds(groups: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -69,7 +72,10 @@ def tree_shap(ex, X: np.ndarray, n_jobs: int = -1) -> np.ndarray:
 def logit_shap_to_prob(s_logit: np.ndarray, b_logit: float, p: np.ndarray) -> np.ndarray:
     """Rescale log-odds SHAP values so each cell's contributions add up to p - baseline probability.
 
-    Contributions keep their sign and relative size; only the units change to probability.
+    TreeSHAP is exact in log-odds. This per-cell linear rescaling keeps each contribution's sign
+    and relative size and makes them sum exactly to p - sigmoid(baseline log-odds); it is an
+    approximation of probability-scale SHAP, not an exact one. The baseline sigmoid(mean
+    log-odds) is the model's starting point, which is lower than the average predicted risk.
     """
     total = s_logit.sum(1)
     pb = 1 / (1 + np.exp(-b_logit))
@@ -86,6 +92,8 @@ def class_metrics(y: np.ndarray, p: np.ndarray, cutoff: float) -> dict:
     bins = pd.qcut(p, 10, duplicates="drop")
     cal = pd.DataFrame({"p": p, "y": y}).groupby(bins, observed=True).agg(pred=("p", "mean"), obs=("y", "mean"), n=("y", "size"))
     fpr, tpr, _ = roc_curve(y, p)
+    lp = np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))
+    rc = LogisticRegression(C=1e6, max_iter=1000).fit(lp[:, None], y)
     keep = np.unique(np.linspace(0, len(fpr) - 1, 60).astype(int))
     return {
         "auc": roc_auc_score(y, p),
@@ -97,6 +105,8 @@ def class_metrics(y: np.ndarray, p: np.ndarray, cutoff: float) -> dict:
         "f1": f1_score(y, flag),
         "confusion": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
         "calibration": [{"pred": r.pred, "obs": r.obs, "n": int(r.n)} for r in cal.itertuples()],
+        "calibration_slope": float(rc.coef_[0, 0]), "calibration_intercept": float(rc.intercept_[0]),
+        "mean_p": float(np.mean(p)), "prevalence": float(np.mean(y)),
         "roc": [{"fpr": float(fpr[i]), "tpr": float(tpr[i])} for i in keep],
     }
 
@@ -132,7 +142,7 @@ def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True,
         out[f"metrics_{key}"] = class_metrics(y, p, cut)
         out[f"metrics_{key}"]["fold_auc"] = fold_spread(y, p, fl, roc_auc_score)
     if with_shap:
-        out["shap"] = sv; out["shap_base"] = base
+        out["shap"] = sv; out["shap_base"] = base; out["shap_base_cell"] = base[fold_id]
     return out
 
 
