@@ -11,7 +11,8 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: ["pipeline/**", "data/raw/**", "requirements.txt"]
+    types: [opened, synchronize, reopened, labeled]
+    paths: ["pipeline/**", "data/raw/**", "requirements.txt", "experiments/**"]
 
 permissions:
   contents: read
@@ -47,7 +48,8 @@ jobs:
           path: rebuilt
 
   experiments:
-    if: github.event_name == 'workflow_dispatch' && inputs.experiments
+    # On a pull request, add the label "run-experiments" to rerun them (dispatch only works from main).
+    if: (github.event_name == 'workflow_dispatch' && inputs.experiments) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-experiments'))
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
