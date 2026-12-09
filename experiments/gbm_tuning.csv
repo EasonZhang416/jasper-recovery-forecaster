@@ -1,0 +1,16 @@
+set,params,r2,auc
+A current,default,0.6444,0.9043
+B +site,default,0.6621,0.9064
+D +site+nb,default,0.6691,0.9091
+D +site+nb,"lr=0.03,leaves=15,leaf=20",0.6485,0.9017
+D +site+nb,"lr=0.03,leaves=15,leaf=60",0.6502,0.9017
+D +site+nb,"lr=0.03,leaves=31,leaf=20",0.666,0.9077
+D +site+nb,"lr=0.03,leaves=31,leaf=60",0.669,0.9084
+D +site+nb,"lr=0.03,leaves=63,leaf=20",0.677,0.9109
+D +site+nb,"lr=0.03,leaves=63,leaf=60",0.6803,0.9114
+D +site+nb,"lr=0.06,leaves=15,leaf=20",0.6498,0.9017
+D +site+nb,"lr=0.06,leaves=15,leaf=60",0.6525,0.9016
+D +site+nb,"lr=0.06,leaves=31,leaf=20",0.6656,0.9077
+D +site+nb,"lr=0.06,leaves=31,leaf=60",0.6675,0.9081
+D +site+nb,"lr=0.06,leaves=63,leaf=20",0.6719,0.9098
+D +site+nb,"lr=0.06,leaves=63,leaf=60",0.6766,0.9101

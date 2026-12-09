@@ -1,8 +1,16 @@
-{'set': 'A current', 'params': 'default', 'r2': 0.6462982423528689, 'auc': 0.9028488004662514}
-{'set': 'B +site', 'params': 'default', 'r2': 0.6641564792172914, 'auc': 0.9065035131033108}
-{'set': 'D +site+nb', 'params': 'default', 'r2': 0.6692473409503796, 'auc': 0.9094816985464801}
-{'set': 'B +site', 'params': 'lr=0.03,leaves=15,leaf=20', 'r2': 0.6476862850372842, 'auc': None}
-{'set': 'B +site', 'params': 'lr=0.03,leaves=15,leaf=60', 'r2': 0.6496819756708719, 'auc': None}
-{'set': 'B +site', 'params': 'lr=0.03,leaves=31,leaf=20', 'r2': 0.6631244814655364, 'auc': None}
-
-[exited with code 144]
+# Rerun on GitHub Actions, Full rebuild run 48230566952 (commit e3a1258, Python 3.11.18), 2026-12-09.
+{'set': 'A current', 'params': 'default', 'r2': 0.6444053677009433, 'auc': 0.904316833067205}
+{'set': 'B +site', 'params': 'default', 'r2': 0.6621073567783082, 'auc': 0.9063748320168872}
+{'set': 'D +site+nb', 'params': 'default', 'r2': 0.669085289091345, 'auc': 0.9091091459321692}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=15,leaf=20', 'r2': 0.6485327227300826, 'auc': 0.901673812687948}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=15,leaf=60', 'r2': 0.6502325012547869, 'auc': 0.9016831012127682}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=31,leaf=20', 'r2': 0.6659916470913614, 'auc': 0.9077243846378836}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=31,leaf=60', 'r2': 0.6690368904825205, 'auc': 0.9084087855013273}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=63,leaf=20', 'r2': 0.676994556029604, 'auc': 0.9109355755204995}
+{'set': 'D +site+nb', 'params': 'lr=0.03,leaves=63,leaf=60', 'r2': 0.6802637813859709, 'auc': 0.9114301381786561}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=15,leaf=20', 'r2': 0.6498011637022059, 'auc': 0.9016511537808665}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=15,leaf=60', 'r2': 0.6524583180840904, 'auc': 0.9015979905942545}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=31,leaf=20', 'r2': 0.6656475765442892, 'auc': 0.9077332062604657}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=31,leaf=60', 'r2': 0.6674514016188686, 'auc': 0.9081440236354402}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=63,leaf=20', 'r2': 0.6719075459076652, 'auc': 0.909803295148394}
+{'set': 'D +site+nb', 'params': 'lr=0.06,leaves=63,leaf=60', 'r2': 0.6765970188329538, 'auc': 0.9101329493510465}

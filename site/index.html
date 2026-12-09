@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jasper Recovery Forecaster</title>
-<meta name="description" content="How the forest is growing back after the 2024 Jasper wildfire: a map, a forecast to 2030 with its likely range, and where replanting would help most.">
+<meta name="description" content="How the forest is growing back after the 2024 Jasper wildfire: a map rebuilt from open satellite data, a forecast to 2030 with its likely range, and where a field visit would help most.">
 <script>
   // Apply the saved theme before first paint (the device setting is used otherwise)
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -25,7 +25,7 @@
   </a>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="#/map" data-view="map">Map</a>
-    <a href="#/replant" data-view="replant">Replanting</a>
+    <a href="#/replant" data-view="replant">Field visits</a>
     <a href="#/methods" data-view="methods">Methods</a>
     <a href="#/about" data-view="about">About</a>
     <a href="#" id="tour-link">Take the tour</a>
@@ -36,13 +36,14 @@
   </button>
 </header>
 
-<main id="main">
+<div class="error" id="error" role="alert" hidden><p></p><button type="button" class="btn" id="error-retry">Try again</button></div>
+<main id="main" tabindex="-1">
   <section class="view" id="view-map" aria-label="Recovery map">
     <div class="map-wrap">
       <div class="map" id="map"></div>
       <div class="loading" id="map-loading">Loading the map…</div>
       <button class="map-preview" id="map-preview" hidden>
-        <img src="img/map-preview.webp" alt="Still map of greenness in 2026." width="390" height="792">
+        <img data-src="img/map-preview.webp" alt="Still map of greenness in 2026." width="390" height="792">
         <span class="map-preview-cta">Tap to explore the map</span>
         <span class="map-preview-attr" aria-hidden="true">Satellite: Sentinel-2 cloudless 2023 by EOX IT Services GmbH</span>
       </button>
@@ -60,12 +61,12 @@
     </aside>
   </section>
 
-  <section class="view" id="view-replant" aria-label="Replanting priority">
+  <section class="view" id="view-replant" aria-label="Field visit priority">
     <div class="map-wrap">
       <div class="map" id="map-replant"></div>
       <div class="legend" id="legend-replant"></div>
     </div>
-    <aside class="panel collapsed" id="panel-replant" aria-label="Replanting controls">
+    <aside class="panel collapsed" id="panel-replant" aria-label="Field visit controls">
       <button class="handle" aria-label="Show or hide the panel" aria-expanded="false"></button>
       <div id="replant-body"></div>
     </aside>
@@ -86,7 +87,7 @@
     </div>
   </div>
 </div>
-<div class="pop" id="pop" role="dialog" hidden></div>
+<div class="pop" id="pop" role="region" aria-labelledby="pop-title" aria-live="polite" hidden></div>
 
 <script type="module" src="js/app.js"></script>
 </body>

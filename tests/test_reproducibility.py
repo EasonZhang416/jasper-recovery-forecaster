@@ -1,6 +1,10 @@
-"""Reproducibility: a clean run rebuilds every data file to the rounding in the manifest.
+"""Reproducibility: a clean run rebuilds every data file byte for byte.
 
-Slow (about 15 minutes). Run with: python -m pytest -q -m slow tests/test_reproducibility.py
+The pipeline is deterministic (fixed seeds, pinned libraries), so every file must have the same
+SHA-256 as the committed one. If a file differs, the test then reports how large the
+differences are, to help tell a real change from a library or platform rounding difference.
+Slow (about 30 minutes). Run with: python -m pytest -q -m slow tests/test_reproducibility.py
+(GitHub runs it in .github/workflows/rebuild.yml.)
 """
 from __future__ import annotations
 
@@ -24,6 +28,10 @@ def test_clean_run_matches(tmp_path):
     subprocess.run([sys.executable, "-m", "pipeline.run"], cwd=ROOT, env=env, check=True)
     old, new = manifest(DATA), manifest(tmp_path)
     assert [e["file"] for e in old["files"]] == [e["file"] for e in new["files"]]
+    differ = [eo["file"] for eo, en in zip(old["files"], new["files"]) if eo["sha256"] != en["sha256"]]
+    if not differ:
+        return
+    # Not identical: say by how much, then fail either way.
     for eo, en in zip(old["files"], new["files"]):
         if eo["format"] == "pack":
             a, b = read_pack(eo, DATA), read_pack(en, tmp_path)
@@ -39,6 +47,7 @@ def test_clean_run_matches(tmp_path):
                 assert ja == jb
             else:
                 _close(json.loads(ja), json.loads(jb), 10 ** -(eo.get("rounding_decimals") or 4), eo["file"])
+    pytest.fail(f"Rebuilt files are within rounding but not byte-identical: {differ}")
 
 
 def _close(a, b, tol, where):

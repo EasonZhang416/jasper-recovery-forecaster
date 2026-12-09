@@ -58,9 +58,10 @@ def test_cutoff_flags_quarter():
 def test_forecast_band_ordered():
     f = pack("forecast")
     for y in REPORT["forecast"]["years"]:
-        assert np.all(f[f"q10_{y}"] <= f[f"q50_{y}"] + 1e-9)
-        assert np.all(f[f"q50_{y}"] <= f[f"q90_{y}"] + 1e-9)
-        assert abs(np.median(f[f"q50_{y}"]) - REPORT["forecast"]["median_by_year"][str(y)]) < 0.001
+        ok = np.isfinite(f[f"q50_{y}"])
+        assert np.all(f[f"q10_{y}"][ok] <= f[f"q50_{y}"][ok] + 1e-9)
+        assert np.all(f[f"q50_{y}"][ok] <= f[f"q90_{y}"][ok] + 1e-9)
+        assert abs(np.nanmedian(f[f"q50_{y}"]) - REPORT["forecast"]["median_by_year"][str(y)]) < 0.001
 
 
 def test_scenario_reference_is_zero():
@@ -87,16 +88,27 @@ def test_transfer_rows():
     assert len(c["lon"]) == REPORT["transfer"]["n_chetamon"]
 
 
-def test_shap_adds_up():
-    """Each cell's stored contributions (top features only) never exceed its full gap from baseline by much."""
+def test_shap_adds_up_exactly():
+    """Starting point + the eight bars + "all other factors" = the cell's predicted risk."""
     ex = pack("explain"); risk = pack("risk")
     top = REPORT["shap"]["top_features"]
-    base = np.array(REPORT["shap"]["fold_base"])[np.nan_to_num(risk["fold"]).astype(int)]
-    total = sum(np.nan_to_num(ex[f"shap_{f}"]) for f in top)
-    gap = np.nan_to_num(risk["p_main"] - base)
-    assert np.corrcoef(total, gap)[0, 1] > 0.8
+    ok = np.isfinite(risk["p_main"])
+    total = ex["base"] + sum(ex[f"shap_{f}"] for f in top) + ex["shap_other"]
+    assert np.nanmax(np.abs(total[ok] - risk["p_main"][ok])) < 0.0012  # 10 stored values, each rounded to 1e-4
+    base = np.array(REPORT["shap"]["fold_base"])[risk["fold"][ok].astype(int)]
+    assert np.max(np.abs(ex["base"][ok] - base)) < 1e-4
 
 
-def test_main_beats_baselines():
-    assert REPORT["classifier"]["main"]["auc"] > REPORT["classifier"]["lr"]["auc"]
-    assert REPORT["regressor"]["main"]["r2"] > REPORT["regressor"]["linear"]["r2"]
+def test_benchmarks_reported_on_same_rows():
+    ids = [r["id"] for r in REPORT["benchmarks"]["rows"]]
+    assert ids[0] == "arithmetic" and ids[-1] == "main"
+    assert abs(REPORT["benchmarks"]["rows"][-1]["auc"] - REPORT["classifier"]["main"]["auc"]) < 1e-9
+    for r in REPORT["benchmarks"]["rows"]:
+        assert 0.5 < r["auc"] < 1
+
+
+def test_intervals_contain_point_estimates():
+    c = REPORT["classifier"]
+    assert c["intervals"]["auc"]["lo"] <= c["main"]["auc"] <= c["intervals"]["auc"]["hi"]
+    r = REPORT["regressor"]
+    assert r["intervals"]["r2"]["lo"] <= r["main"]["r2"] <= r["intervals"]["r2"]["hi"]

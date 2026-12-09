@@ -17,7 +17,8 @@ JASPER_PERIMETER = RAW / "jasper_2024_perimeter_wgs84.geojson"
 CHETAMON_PERIMETER = RAW / "chetamon_2022_perimeter_wgs84.geojson"
 DAYMET_GRID = RAW / "daymet_grid_2km_summer_moisture_2000-2025.csv"
 ERA5_SUMMARY = RAW / "era5land_ee_jja_summary_2000-2026.csv"
-OSM_ROADS = RAW / "osm_roads_trails_jasper.geojson"
+ROADS = RAW / "canvec_roads_trails_jasper.geojson"
+CHETAMON_CELLS = RAW / "chetamon_100m_forest_cells_analysis.csv"
 
 # Headline label and recovery target (chosen by Eason, 2026-12-08; see DECISIONS.md)
 LABEL = "lagging_q25"
@@ -121,6 +122,31 @@ for _r in (300, 600):
 
 SEVERITY_ORDER = ["Unburned or unchanged", "Low", "Moderate", "High", "Extreme"]
 
-# Scenario controls (the app snaps to these and nothing else)
+# Scenario controls (the app snaps to these and nothing else). Climate cases move each cell's
+# summer-2025 moisture anomaly by one standard deviation of the values the model was trained on,
+# and stay inside that range (pipeline/scenarios.py), so the model is never asked to extrapolate.
 SEED_SHIFTS_M = [-200, -100, 0, 100]
-CLIMATE_SCENARIOS = ["dry", "average", "observed", "wet"]
+CLIMATE_SCENARIOS = ["drier", "observed", "wetter"]
+
+# Inputs and when they first became public (checked 2026-12-09; see DECISIONS.md, "Input dates").
+# The main model is a retrospective reconstruction: it uses some inputs published after the fire.
+# FEATURES_AS_OF_FALL_2024 keeps only inputs that existed by 31 Oct 2024.
+INPUT_RELEASES = {
+    "Sentinel-2 L2A 2019-2024 composites": "within days of each image (Copernicus)",
+    "Copernicus DEM GLO-30 (terrain, heat load, wetness)": "2021",
+    "ESA WorldCover 2021 (tree_frac_2021)": "Oct 2022",
+    "SCANFI v2, 2020 forest attributes": "released 12 Feb 2026 (open.canada.ca)",
+    "Daymet V4 R1, 2024 summer": "about Sep 2025 (ORNL DAAC forum, Earthdata)",
+    "Daymet V4 R1, 2025 summer": "2026",
+    "NBAC fire perimeter (version 20260513)": "13 May 2026",
+    "Cell eligibility (clear views every summer 2023-2026)": "needs the 2026 images",
+}
+POST_ORIGIN_FEATURES = [f for f in FEATURES_JASPER if f.startswith("scanfi2020_") or f.startswith("gs_cmi_anom_")]
+FEATURES_AS_OF_FALL_2024 = [f for f in FEATURES_JASPER if f not in POST_ORIGIN_FEATURES]
+FEATURES_TRANSFER_AS_OF = [f for f in FEATURES_TRANSFER if not f.startswith("scanfi2020_")]
+
+# Terms of the recovery ratio, used by the benchmark ladder (pipeline/benchmarks.py)
+RATIO_TERM_FEATURES = ["nbr_pre", "nbr_post", "dnbr_x1000"] + [f"nb{r}_{k}" for r in (300, 600)
+                                                               for k in ("dnbr_x1000", "nbr_post", "dnbr_contrast")]
+N_BOOT = 1000
+BUFFERS_M = [600, 1000]

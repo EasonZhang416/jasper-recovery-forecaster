@@ -5,7 +5,8 @@
 - access: closeness to the nearest road or trail (closer = easier to reach crews = higher)
 
 Distances are clipped at their 99th percentile before scaling so a few remote cells don't
-squash everything else. The app combines the three with weights the visitor picks
+squash everything else (so the top 1% share the value 1); risk is scaled without clipping.
+The app breaks ties by risk, then by cell number, and can keep picks at least 500 m apart. The app combines the three with weights the visitor picks
 (equal by default).
 
 Roads and trails: Natural Resources Canada CanVec 1:50,000 Transport (Alberta), Open
@@ -25,12 +26,12 @@ from shapely.ops import transform
 
 from . import config as C
 
-ROADS = C.RAW / "canvec_roads_trails_jasper.geojson"
+ROADS = C.ROADS
 
 
-def _scale(v: np.ndarray, invert: bool = False) -> np.ndarray:
+def _scale(v: np.ndarray, invert: bool = False, clip: bool = True) -> np.ndarray:
     v = np.asarray(v, float)
-    hi = np.nanpercentile(v, 99); lo = np.nanmin(v)
+    hi = np.nanpercentile(v, 99) if clip else np.nanmax(v); lo = np.nanmin(v)
     s = (np.clip(v, lo, hi) - lo) / (hi - lo) if hi > lo else np.zeros_like(v)
     return 1 - s if invert else s
 
@@ -53,7 +54,7 @@ def road_distance(d: pd.DataFrame) -> tuple[np.ndarray, dict]:
 def run(d: pd.DataFrame, p_risk: np.ndarray) -> dict:
     dist, info = road_distance(d)
     return {
-        "risk_s": _scale(p_risk),
+        "risk_s": _scale(p_risk, clip=False),
         "seed_s": _scale(d.seed_source_dist_m.to_numpy(float)),
         "access_s": _scale(dist, invert=True),
         "road_dist_m": dist,
