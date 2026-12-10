@@ -23,8 +23,8 @@ from .common import package_data, sha256
 TREE_GENERA = "Pinus Picea Abies Pseudotsuga Larix Populus Betula Thuja Tsuga Juniperus".split()
 
 
-def build():
-    from .build import DERIVED
+def records() -> tuple[pd.DataFrame, dict, pd.DataFrame]:
+    """Filtered, cell-joined record table (in memory only), filter counts and the GBIF table."""
     bd = package_data() / "biodiversity"
     i = pd.read_csv(bd / "inaturalist_plants_2018-2026_jasper.csv")
     gb = pd.read_csv(bd / "gbif_plants_2018-2026_jasper.csv", low_memory=False)
@@ -46,6 +46,13 @@ def build():
     out = q[["id", "observed_on", "taxon_name", "taxon_rank", "genus", "introduced_flag", "tree_taxon", "user_login",
              "license", "positional_accuracy", "cell_id"]].rename(columns={"id": "inat_id"})
     out["license"] = out.license.fillna("none (all rights reserved)")
+    return out.sort_values("inat_id").reset_index(drop=True), steps, gb
+
+
+def build():
+    from .build import DERIVED
+    bd = package_data() / "biodiversity"
+    out, steps, gb = records()
     DERIVED.mkdir(parents=True, exist_ok=True)
     out.sort_values("inat_id").to_csv(DERIVED / "inat_postfire_research_cells.csv", index=False)
     gid = gb.references.astype(str).str.extract(r"observations/(\d+)")[0].astype(float)

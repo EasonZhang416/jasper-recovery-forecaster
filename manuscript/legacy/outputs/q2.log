@@ -1,0 +1,61 @@
+n 27448
+                           ndvi_2023  dnbr_x1000  heat_load_index  elevation_m  slope_deg  topographic_wetness_index  log_seed  scanfi2020_pine_share  gs_cmi_anom_2025_mm  gs_cmi_2025_mm
+ndvi_2023                       1.00        0.66            -0.18         0.02      -0.06                       0.03      0.15                   0.01                 0.05            0.05
+dnbr_x1000                      0.66        1.00            -0.13         0.08      -0.09                       0.05      0.51                  -0.04                 0.17            0.11
+heat_load_index                -0.18       -0.13             1.00         0.34       0.29                      -0.14     -0.06                   0.05                 0.30            0.34
+elevation_m                     0.02        0.08             0.34         1.00       0.61                      -0.35     -0.07                  -0.29                 0.84            0.96
+slope_deg                      -0.06       -0.09             0.29         0.61       1.00                      -0.61     -0.09                  -0.04                 0.52            0.61
+topographic_wetness_index       0.03        0.05            -0.14        -0.35      -0.61                       1.00      0.04                  -0.08                -0.27           -0.30
+log_seed                        0.15        0.51            -0.06        -0.07      -0.09                       0.04      1.00                   0.07                 0.08           -0.05
+scanfi2020_pine_share           0.01       -0.04             0.05        -0.29      -0.04                      -0.08      0.07                   1.00                -0.22           -0.29
+gs_cmi_anom_2025_mm             0.05        0.17             0.30         0.84       0.52                      -0.27      0.08                  -0.22                 1.00            0.90
+gs_cmi_2025_mm                  0.05        0.11             0.34         0.96       0.61                      -0.30     -0.05                  -0.29                 0.90            1.00
+
+== nbr_recovery_ratio_2026 R2 0.197 adjR2 0.197 AIC -15655.5 Moran I resid 0.703
+                           beta_per_SD   ols_p  boot_lo  boot_hi
+ndvi_2023                      -0.0496  0.0000  -0.0680  -0.0324
+dnbr_x1000                     -0.0162  0.0000  -0.0363   0.0078
+heat_load_index                -0.0278  0.0000  -0.0421  -0.0125
+elevation_m                    -0.0114  0.0000  -0.0320   0.0082
+slope_deg                       0.0200  0.0000   0.0030   0.0378
+topographic_wetness_index       0.0060  0.0000  -0.0038   0.0154
+log_seed                        0.0787  0.0000   0.0627   0.0930
+scanfi2020_pine_share          -0.0030  0.0108  -0.0119   0.0064
+Q3 +CMI anom: adjR2 0.245 AIC -17364.3 dAIC -1708.8 beta 0.0868 CI [0.0554 0.1183]
+
+== deficit_2026_adj R2 0.219 adjR2 0.218 AIC -61220.3 Moran I resid 0.727
+                           beta_per_SD   ols_p  boot_lo  boot_hi
+ndvi_2023                       0.0058  0.0000   0.0002   0.0115
+dnbr_x1000                      0.0338  0.0000   0.0259   0.0417
+heat_load_index                 0.0118  0.0000   0.0030   0.0194
+elevation_m                    -0.0167  0.0000  -0.0283  -0.0057
+slope_deg                       0.0118  0.0000   0.0038   0.0203
+topographic_wetness_index      -0.0149  0.0000  -0.0192  -0.0107
+log_seed                        0.0009  0.1161  -0.0058   0.0074
+scanfi2020_pine_share           0.0054  0.0000   0.0002   0.0105
+Q3 +CMI anom: adjR2 0.247 AIC -62231.5 dAIC -1011.2 beta -0.0293 CI [-0.0448 -0.0104]
+
+sd of predictors (for unit conversion):
+ndvi_2023                      0.054
+dnbr_x1000                   178.663
+heat_load_index                0.152
+elevation_m                  255.973
+slope_deg                      8.338
+topographic_wetness_index      1.094
+log_seed                       1.209
+scanfi2020_pine_share          0.181
+gs_cmi_anom_2025_mm           11.679
+
+== aspect
+nbr_recovery_ratio_2026 {'median': {'E': 0.563, 'N': 0.593, 'S': 0.523, 'W': 0.552, 'flat': 0.484}, 'count': {'E': 4925, 'N': 4201, 'S': 4666, 'W': 8965, 'flat': 4691}}
+  High: N 0.595 (n=916) S 0.569 (n=1796) diff 0.025 CI -0.044..0.130 boot p 0.554; MWU p 1.1e-05
+  Extreme: N 0.601 (n=3084) S 0.495 (n=2550) diff 0.107 CI 0.054..0.166 boot p 0.000; MWU p 1.2e-111
+  All: N 0.593 (n=4201) S 0.523 (n=4666) diff 0.070 CI 0.025..0.131 boot p 0.006; MWU p 1.7e-77
+deficit_2026_adj {'median': {'E': 0.251, 'N': 0.247, 'S': 0.266, 'W': 0.25, 'flat': 0.259}, 'count': {'E': 4925, 'N': 4201, 'S': 4666, 'W': 8965, 'flat': 4691}}
+  High: N 0.240 (n=916) S 0.259 (n=1796) diff -0.018 CI -0.051..0.006 boot p 0.158; MWU p 1.1e-10
+  Extreme: N 0.253 (n=3084) S 0.286 (n=2550) diff -0.033 CI -0.072..0.005 boot p 0.096; MWU p 4.5e-48
+  All: N 0.247 (n=4201) S 0.266 (n=4666) diff -0.019 CI -0.049..0.009 boot p 0.188; MWU p 4.5e-31
+rebound_2026_adj {'median': {'E': 0.206, 'N': 0.223, 'S': 0.181, 'W': 0.191, 'flat': 0.188}, 'count': {'E': 4925, 'N': 4201, 'S': 4666, 'W': 8965, 'flat': 4691}}
+  High: N 0.167 (n=916) S 0.169 (n=1796) diff -0.001 CI -0.034..0.037 boot p 0.856; MWU p 0.075
+  Extreme: N 0.243 (n=3084) S 0.203 (n=2550) diff 0.040 CI 0.009..0.069 boot p 0.008; MWU p 1e-85
+  All: N 0.223 (n=4201) S 0.181 (n=4666) diff 0.041 CI 0.011..0.071 boot p 0.002; MWU p 8.8e-116

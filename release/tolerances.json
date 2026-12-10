@@ -1,0 +1,17 @@
+{
+ "canonical_environment": {
+  "note": "The committed site/data bytes come from this environment. A rebuild here must be byte-identical (python -m release.compare_build compare site/data rebuilt --strict).",
+  "python": "3.13.18",
+  "platform": "Linux x86_64 (glibc 2.39)",
+  "requirements": "requirements.txt (numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, rasterio 1.4.4 with GDAL 3.10.3 / PROJ 9.5.1)",
+  "ci": "GitHub ubuntu-latest with actions/setup-python 3.13 and the same requirements"
+ },
+ "other_environments": "On other platforms the comparison may only pass with the declared tolerances below. Anything not listed must match exactly, and stable IDs (cell_id) always must.",
+ "tolerated": {
+  "risk.bin:p_rf": {"max_abs": 0.0075, "why": "Random-forest comparator only (not a headline). A full macOS rebuild from pristine v2 changed 5,019 RF probabilities by up to .0075 while the main boosted scores and forecast packs matched (round 3 brief, WP3)."}
+ },
+ "upstream_tolerances": {
+  "heat_load_index": {"max_abs": 1e-05, "why": "Regenerating data/derived/v2 heat load changed five Jasper and two Chetamon cells by .00001 (GDAL/PROJ serialisation). This is an upstream file-serialisation tolerance, checked by upstream/build_v3 against v2, not a scientific tolerance on site/data."}
+ },
+ "boosted_models": "No tolerance is declared for the boosted model (p_main, ratio_pred, SHAP, forecast quantiles). Any difference fails until its downstream consequence (flags, AUC, R2, forecast medians) has been checked; only then may a tolerance be added here, with the reason."
+}

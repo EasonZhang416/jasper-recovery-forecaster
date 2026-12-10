@@ -1,4 +1,321 @@
-# Change ledger: release candidate rc2-2026-12-10
+# Change ledger
+
+- **Round 3 candidate `rc3-candidate`** (this section, 10 Dec 2026): branch `claude/project-thread-l1t07m`,
+  pull request for review. **Not merged, not deployed.**
+- **Published release `rc2-2026-12-10`**: public main `3a5fa8a6000943e49f1c2248f3651215034ef5dc` (squash of
+  PR #2, tree equal to `5444b3a`). Main had not moved when round 3 started. On 10 Dec the live site's manifest and the 12
+  data files it lists were fetched independently and are byte-identical to that commit's `site/data` (`python -m release.compare_build fetch …`
+  then `compare /tmp/live --target 3a5fa8a…`: identical).
+- The rc2 section further down is the second-audit ledger, written 10 Dec 2026 for rc2. It is kept unchanged.
+
+Kinds of change: **S** = scientific (numbers move because the science changed), **E** = engineering
+correction, **W** = wording, **N** = new experiment or check. "Before" values are from the published release
+3a5fa8a (reproduced from the Round 3 evidence scripts before any code changed; logs kept outside the repo);
+"after" values are from this branch's `site/data/report.json` and `experiments/results/`.
+
+## Round 3: environment and exact commands
+
+Canonical environment (produces the committed bytes): Python 3.13.18, Linux x86_64, `requirements.txt`
+(numpy 2.4.6, pandas 3.1.2, scikit-learn 1.9.1, rasterio 1.4.4 / GDAL 3.10.3 / PROJ 9.5.1), 4 cores. CI now
+uses Python 3.13. Other platforms: declared tolerances in `release/tolerances.json`.
+
+```bash
+pip install -r requirements.txt
+# 0. data version v3 (additive; needs the team's unzipped Jasper_Project_Package; about 2 minutes)
+JASPER_PACKAGE=/path/to/Jasper_Project_Package python -m upstream.build_v3
+# 1. full pipeline (about 20 minutes alone on 4 cores; also runs the sealed eight-visit replay)
+python -m pipeline.run
+# 2. challengers and ecology checks (about 30 minutes; run it alone, not beside step 1)
+python -m experiments.challengers experiments/results
+python -m experiments.dated_replay audit > experiments/results/dated_audit.json
+# 3. claim register and README block, then all tests
+python -m release.claims build && python -m release.claims check
+python -m pytest -q                                   # 99 pass, 1 skipped (another-build comparison), slow rebuild deselected
+python -m release.compare_build verify site/data
+# 4. eight-visit replay by hand (issue never sees outcomes; score verifies the seal)
+python -m experiments.dated_replay prepare --issue-dir /tmp/r/issue --outcome-dir /tmp/r/outcome
+python -m experiments.dated_replay issue   --issue-dir /tmp/r/issue --run /tmp/r/run
+python -m experiments.dated_replay lock    --run /tmp/r/run --judge my_picks.json     # optional: {"name": ..., "picks": [patch IDs]}
+python -m experiments.dated_replay score   --run /tmp/r/run --outcome-dir /tmp/r/outcome
+python -m experiments.verify_eight_visits /tmp/r/run /tmp/r/outcome                  # independent; exit 1 on mismatch
+# 5. legacy manuscript scripts (need statsmodels)
+pip install -r manuscript/requirements-manuscript.txt
+JASPER_LEGACY_DATA=/path/to/Jasper_Project_Package/data python -I manuscript/legacy/q4.py   # likewise q1, q2, q45
+# 6. website (Node 22, Playwright 1.63; set CHROME_PATH to a Chromium if Playwright's is not installed)
+npm ci && python3 tests/site/serve_gzip.py 8000 &
+node tests/site/exports.test.mjs
+node tests/site/checks.mjs http://127.0.0.1:8000/ tests/check-output --no-links
+node tests/site/legacy62.mjs http://127.0.0.1:8000/
+# 7. compare a rebuild or a published site with an immutable commit
+JASPER_OUT=/tmp/rebuilt python -m pipeline.run && python -m release.compare_build compare site/data /tmp/rebuilt --strict --json /tmp/compare.json
+python -m release.compare_build fetch https://easonzhang416.github.io/jasper-recovery-forecaster/data/ /tmp/live
+python -m release.compare_build compare /tmp/live --target 3a5fa8a6000943e49f1c2248f3651215034ef5dc
+```
+
+## Round 3 summary of what moved
+
+| Claim | Published rc2 | Candidate | Kind |
+|---|---|---|---|
+| Main AUC (RETRO-J24) | 0.9086 | 0.9086 (risk, explain and forecast packs byte-identical) | none |
+| Fall-2024-inputs AUC (ASOF-J24) | 0.8948 | 0.8948 | none |
+| Chetamon transfer AUC (TRANSFER-C22) | 0.6994 | 0.6994 | none |
+| Chetamon flagged share: headline vs row C | 65.13% vs 63.80% (two cutoffs) | 65.13% everywhere, cutoff `jasper_oof_cutoff_main` = 0.3837 | E |
+| Row D (initial QA) AUC | 0.7054 (labels re-quantiled) | 0.7062 with row C's labels fixed; 0.7054 kept as a named sensitivity (17 labels switch) | E |
+| Locally adapted Brier | inside the transfer row | 0.1722 in its own experiment ADAPT-C22 (constant 0.1877, zero-shot 0.2811) | E/W |
+| What-if moisture | flags from 200 m bands over all cells | fold-specific clipping and band support; see WP2 | E |
+| Forecast challenger | none | saturating curve, k = 0.2354 (fall-2024 replay) / 0.2984 (all 70,600) | N |
+| First-summer AUC 0.9785 | called a warning | UPDATE-J25, "retrospective first-summer update; never issued" | W |
+| Eight-visit demo | not built | exploratory Chetamon replay: proposed rule 0 of 8 useful, severity-only 2 of 8, random 0.32 | N |
+
+## WP1: claim register, manuscripts and exports
+
+**Files:** `release/claims.py` (new), `release/claims.json` (generated), `release/crosswalk.csv` (new),
+`README.md` (generated block "Headline results"; licence row), `site/js/text.js`, `site/js/app.js`,
+`site/js/exports.js` (new), `tests/site/exports.test.mjs` (new), `manuscript/` (new: README,
+legacy scripts and outputs), `pipeline/config.py` (release id, experiment IDs).
+
+- **Register.** 24 current claims, each with experiment, fire, protocol, model/features, endpoint and units,
+  population, split, prediction vintage, issue status, uncertainty method and artifact pointer; 11 archived
+  legacy values with their own definitions (.881, .812, .863, .595, .873, .905, .908, .675, .9785, −.0278,
+  +.070). First-summer update (UPDATE-J25) and forecast backtests (FC-*) have distinct IDs.
+- **Retired wording** fails `python -m release.claims check` (run in CI): "only data available at the time",
+  "thick, healthy forest", "CC0, CC BY or CC BY-NC", "issued … warning", 0.881, 0.595.
+  *Before:* the site said the backtests used "only data available at the time", the NDVI glossary said
+  "thick, healthy forest", and the About page and README said the plant records were CC0/CC BY/CC BY-NC.
+  *After:* replay wording; NDVI described as greenness; mixed licences stated (174 kept records carry no
+  open licence) with the distribution decision left to the team.
+  *Independent check:* `tests/test_claims.py` plants a stale AUC, an artifact change without a rebuild, a
+  mismatched data version, a transfer row scored at a different cutoff (the rc2 63.80% case), a hand-edited
+  README number and five retired phrases; each fails `check`, and the clean tree passes.
+- **Legacy scripts.** q1, q2, q4 and q45 (8 Dec) rerun from the package unchanged except the data path.
+  *Result:* every printed number reproduced (RF .881 / LR .812; R² .577 / .403; heat −.0278 [−.0421, −.0125];
+  N−S +.070 [.025, .131]; no-NBR .863; transfer .595; 930 records in 311 cells). `q4_preds.csv` equal to 4e-16,
+  `shap_imp.csv` byte-identical. *Independent check:* outputs compared with the files archived on 8 Dec in the
+  project folder. Not reproduced: figure images of the 8 Dec PDF (not supplied), F19, F26, F27, F28 and the
+  14-item list (kept as unknown in `crosswalk.csv`).
+- **Crosswalk.** `release/crosswalk.csv` lists 20 legacy claims with the PDF location from the brief, the
+  replacement claim ID and the figure/section that uses it. The 8 Dec PDF itself was not available to round 3;
+  page references follow the brief.
+- **Exports.** CSV and GeoJSON carry stable ID (`jasper24-c{id}-E{x}N{y}`), CRS and axis order, release, data
+  version, model, retrospective status, eligibility, component scores, weights, spacing, requested/selected
+  counts, ties and insufficient-candidate flags. *Independent check:* `exports.test.mjs` builds both files for
+  four settings (incl. 100,000 requested → 997 selected, ties), parses them and compares IDs, order and metadata.
+- **Plant data statement.** The public v2 record table remains in history (not claimed removed). v3 adds
+  per-clustering count tables with opaque observer keys; *check:* block, observer and cell bootstraps from the
+  counts equal the record-level results exactly (only the source string differs). The tables cannot support
+  joint (observer within block) resampling; that needs a governed record table.
+- **Team decides:** final wording, which conclusions to submit, plant-record distribution and credits, AI disclosure.
+
+## WP2: transfer threshold, outcome QA and scenario support
+
+**Files:** `upstream/outcome_support.py` (new), `upstream/build_v3.py` (new), `data/derived/v3/` (new),
+`pipeline/load.py`, `pipeline/cohorts.py`, `pipeline/transfer.py`, `pipeline/scenarios.py`, `pipeline/run.py`,
+`site/js/app.js`, `tests/test_round3.py`.
+
+Reproduced on 3a5fa8a before changing anything (evidence scripts `transfer.py`, `boundaries.py`):
+AUC .69940, Brier .28106, constant .18772, adapted .17219; flags 63.80% (row C, in-sample cutoff) vs 65.13%
+(headline, out-of-fold .3837); 3,179 seed changes; 393 low-support rows in 3,917; 17 switched labels and
+AUC .70623 with old labels fixed; old scenario flags disagreeing with training-fold bands on 618 drier and
+116 wetter cells.
+
+- **One declared threshold (E).** Every transfer row stores the threshold name, origin and value beside its
+  confusion matrix: `jasper_oof_cutoff_main` 0.3837 (out-of-fold 75th percentile of Jasper block-CV
+  probabilities); rows A/B use their own legacy-heat fit's out-of-fold cutoff 0.3807. In-sample cutoffs
+  (0.3971 / 0.4000) are printed as diagnostics only. Top-25% budget ranking is reported separately.
+  *After:* headline, row C, the map pack and the UI flag the same 2,551 cells (65.13%); flagged-ID SHA-256
+  `b4385c18…` stored once. *Independent check:* `test_transfer_threshold_is_one_named_value_everywhere`
+  recomputes the hash from `chetamon.bin` (new `flag` and `cell_id` arrays) and compares with the report.
+- **Outcome support split (E).** v3 counts finite NBR pixels per Chetamon cell for each summer. The five
+  "missing" v2 outcomes have 11/12/16/17/16 valid NBR pixels for 2024 (below 20), so the 3,917 denominator
+  stands on NBR support, not on the NDVI gate; initial-image QA (393 rows) is a separate filter used only by
+  row D. All 3,922 eligible IDs stay in the issue registry. Exclusion cascade and QA-by-severity/aspect table
+  are in `report.transfer.exclusion_cascade`, plus which rows enter each fit. *Independent check:* v3 lattice
+  check (cell NBR means equal the package to 5e-6) and `load_chetamon` requires the support IDs to equal the
+  eligible set.
+- **Fixed endpoint (E).** Row D keeps row C's severity cut-offs: AUC 0.7062, 0 labels switched. The
+  re-quantiled version is `D_sensitivity_recomputed_cutoffs`: AUC 0.7054, 17 labels switched (matches .70543
+  / .70623 in the evidence). Rows A and B share one Jasper fit (legacy heat); C and D share the corrected fit.
+  Each row carries threshold, recall, precision, flag share, ratio R², Brier, constant Brier and prevalence.
+- **Adaptation experiment (N).** ADAPT-C22: Platt recalibration on half of Chetamon's blocks, scored on the
+  other half both ways: Brier 0.1722 (zero-shot 0.2811, constant 0.1877). Labelled as using Chetamon labels.
+- **Scenario fold support (E).** For each held-out fold, moisture is clipped to that fold's training range and
+  band support comes from the fold's training cells in the same 200 m band (an unseen band counts as
+  unsupported). Requested shift 11.678 mm and applied 11.7 mm (rounded to 0.1) are both reported, with the
+  source of the common shift. *After:* drier case: 13,978 of 27,456 cells hit their fold's training bound (requested value below the
+  driest training value), 8,537 lack support in their band; wetter: 362 clipped, 3,210 unsupported. Against the
+  rc2 flags, 64 drier and 112 wetter cells change their "outside local range" flag; what-if probabilities are
+  byte-identical to rc2 (the applied values did not change). Clip bounds include each cell's own observed
+  value, so the observed case is exact (`zero_shift_exact: true`, seed zero-shift neighbour difference 0) and a
+  what-if never moves a cell opposite to the requested direction; unseen bands: 0 cells; empty-band fallback =
+  unsupported. Seed shifts still update the full 300/600 m neighbour means.
+  *Independent check:* `test_fold_support_unseen_band_and_zero_shift` (unseen band, zero shift, out-of-range
+  both directions); the card sequence below.
+- **Card sequence (independent):** `node tests/site/legacy62.mjs` on the candidate, array index 62 (cell ID 88):
+  `risk 38% not flagged → drier 57% flagged (as it happened 38%) → forecast 38% not flagged → back to risk 38%
+  not flagged`, legend 25% / 28% / none / 25%. Same as the deployed rc2 sequence (the reset holds).
+
+## WP3: release gates on the real data path
+
+**Files:** `release/compare_build.py` (new), `release/tolerances.json` (new), `tests/test_release_gates.py`
+(new), `tests/test_manifest_schema.py`, `tests/test_reproducibility.py`, `pipeline/load.py`,
+`.github/workflows/rebuild.yml`, `.github/workflows/checks.yml`, `notebooks/rebuild_forecaster_data.ipynb`,
+`experiments/README.md`.
+
+- *Before:* the rebuild job compared manifests by checksum; the layout test compared a manifest with itself;
+  a missing declared parent was skipped; rebuild triggers ignored `upstream/`, `data/derived/`, tests and the
+  notebook; CI used Python 3.11 while the committed bytes came from 3.13.
+- *After:* `compare_build verify` checks every listed file's size, SHA-256, array bounds, overlaps, alignment
+  and stable-ID uniqueness; `compare` adds layout (file list, feature order, counts, key/dtype/scale/offset/
+  nodata/length/unit), decoded values, NaN pattern and stable IDs, classifies each difference as identical,
+  tolerated (declared) or failed, and writes JSON. `--target <40-char SHA>` reads an immutable commit with
+  `git archive`; `fetch` downloads a published site. Missing declared parents (v1 for v2, v2 for v3, v3 files)
+  fail. CI triggers include upstream, data/derived, release, tests and the notebook; checks.yml runs
+  `verify`, `claims check` and the export test. The notebook keeps 8cf26f2 as the pinned example and lists
+  3a5fa8a as a selectable published release.
+- *Independent check:* `tests/test_release_gates.py` (11 tests) makes a scale-only manifest edit, a unit-only
+  edit, a flipped byte, a truncated pack, a reversed feature order, a missing v1 parent, a changed v1 parent,
+  a changed v2 source and a missing v3 file: each fails its gate; a pristine copy passes; a one-step change to
+  the RF comparator is reported as tolerated while the same change to the boosted model fails. Against
+  3a5fa8a the candidate reports exactly the intended differences (scenario flags, Chetamon pack, report,
+  two new files); risk, explain, forecast, core, recovery and priority packs are byte-identical.
+- **Tolerances.** Canonical bytes from Python 3.13.18/Linux. RF comparator ≤ .0075 (macOS evidence: 5,019
+  probabilities moved); boosted models: none until downstream effects are checked. Heat-load serialisation
+  1e-5 is an upstream tolerance. Heat threshold counts are computed at full precision on the forest subset in
+  `data/derived/v2/heat_load_summary.json` (Jasper 6,883 > .001 and 3,117 > .01; the 5-decimal CSV over all
+  29,121 rows gives 7,195 / 3,190, which is where the audit's 3,190 came from).
+- **Historical logs.** `feature_tests` and `gbm_tuning` outputs are labelled historical in
+  `experiments/README.md` (run at e3a1258 before v2; tuned on the reporting folds). Round 3 tunes nothing.
+- **Fixtures.** The two optical fixtures are unchanged; no third fixture was added (no specific failure case
+  needed one).
+- **Browser:** Chromium only (Firefox and WebKit are not installed here). `checks.mjs`: axe serious/critical 0,
+  console errors 0, all behaviour checks pass, including the new eight-visit flow.
+
+## WP4: issue-date boundary
+
+**Files:** `experiments/issue_time.py` (new; the brief names `upstream/issue_time.py`, placed with the
+experiment driver because it needs no package data), `experiments/dated_replay.py` (new), `pipeline/cohorts.py`.
+
+- Availability inventory for every Chetamon column (product and earliest public date). Late or undated inputs
+  raise `LateInputError`; the 2 km block ID is grouping-only (never a predictor or selector).
+- Cross-fire time boundary: a transition from another fire enters only if its target summer was public by the
+  issue date; the test fire's own transitions never enter. Positive and negative tests in `test_round3.py`
+  (incl. an older fire whose 2025 outcome became known after the issue, and the day-before boundary).
+- `prepare` splits the archive into an issue directory and an outcome directory with a QA reason for every
+  eligible ID; `issue` reads only the issue directory and the road map and writes a sealed manifest (input
+  hashes, protocol, patches, picks, random seeds, pick hash); `score` refuses a changed seal.
+  *Independent check:* `test_issue_runs_with_outcomes_physically_absent`,
+  `test_changed_or_deleted_outcomes_leave_issue_outputs_unchanged` (issue files byte-identical),
+  `test_score_refuses_a_tampered_seal`.
+- **Portable seal (E, after the PR opened).** The first CI rebuild on PR 3 matched every pack but not the
+  eight-visit seal: the sealed CSV/GeoJSON/manifest bytes carried full float precision, and the last digits of
+  road distances differ between machines. The sealed files now store floats at 10 significant digits
+  (`SEAL_DIGITS` in `dated_replay.py`; `issue_time.py` prepare does the same). Picks, hits, scores and random
+  draws are unchanged; mean travel distances move by under 0.001 mm. *Independent check:* the CI rebuild job
+  (`compare_build compare --strict`) on the pushed commit, plus `verify_eight_visits.py` (0 mismatches).
+- **Historical diagnostic reproduced:** 22 Jasper cells knowable at a fall-2024 issue were omitted; 156
+  labelled cells lie within 300 m and 507 within 600 m. All 22 belong in a dated universe (forest 2021, pass
+  the 2023/2024 image rule) and in neighbourhood counts, and would carry a missing-outcome reason at scoring
+  (no clear 2025/2026 view). The perimeter defining the universe (NBAC 20260513) is itself a later product.
+- **What can run today:** only the exploratory Chetamon replay (issue 31 Oct 2023). A confirmatory run needs
+  an unopened fire, an archived issue-date perimeter, mature outcomes and the team's locked protocol.
+
+## WP5: eight-visit experiment (EXPLORATORY)
+
+**Files:** `experiments/eight_visits.py`, `experiments/dated_replay.py`, `experiments/verify_eight_visits.py`
+(all new), `pipeline/run.py`, `site/js/visits.js` (new), `site/index.html`, `site/js/app.js`,
+`site/data/eight_visits_issue.json` and `eight_visits_reveal.json` (new), `tests/site/checks.mjs`.
+
+- Protocol (exploratory default, not approved): Chetamon, issue 31 Oct 2023; green signal = NDVI 2023 ≥ 75th
+  percentile within initial severity; 4-connected patches (8-connected as sensitivity); visit at the patch
+  medoid; budget 8; 500 m spacing between visit points; endpoint = control-adjusted 2026 NDVI deficit in the
+  top quarter within severity (a proxy); useful visit = majority of verified cells; 1,000 seeded random draws.
+- Patch audit reproduced: 3,917 cells / 981 early / 38 early-and-later in 11 blocks; 4-connectivity 195
+  patches, 21 with any later deficit, 7 majority; 8-connectivity 128 / 17 / 5. Issue universe 3,922 cells,
+  2 without a verified outcome (low 2026 support).
+- **Result (honest negative):** proposed rule 0 useful visits of 8 (tour 11.2 km); risk-only 0 of 8;
+  severity-only 2 of 8; random matched on access 0.32 on average (Monte Carlo SE 0.017; 95% of draws 0–2);
+  random stratified 0.29. Block-bootstrap precision interval for severity-only 0–0.6. Examples: one miss and
+  a case where a simple strategy won; no success and no abstention occurred, so none is shown. One fire: no
+  claim across fires.
+- *Independent check:* `verify_eight_visits.py` reconstructs the seal, the eight IDs per selector, random
+  draws from saved seeds, outcomes, hits, travel and random distributions without importing the selection
+  code: 0 mismatches. Browser: keyboard-only picking, outcomes not requested before the lock, "You" row equal
+  to the reveal file, GeoJSON export without outcomes, 1.5 s delayed data, rapid route changes, 390 px phone.
+- Not done: named landmarks, paired season-matched images and a north/south transect (no imagery in the site
+  data); 99 of 195 patches lie north of the road map's 53.1° N edge, so their travel distance is a lower bound.
+
+## WP6: challengers and ecology (development fire only)
+
+**Files:** `experiments/challengers.py` (new), `experiments/results/challengers.json`,
+`challengers_table.csv`, `folds.csv`, `upstream/biodiversity_counts.py`, `pipeline/biodiversity.py`.
+
+Identical rows (27,456) and the same 10 block folds; no tuning, so the CV score is the outer score.
+
+| Endpoint | Boosted | Logistic | No severity/ratio family | Pre/post only | Terrain/stand | Geography | Severity | Arithmetic |
+|---|---|---|---|---|---|---|---|---|
+| Ratio q25 (historical) | 0.909 | 0.837 | 0.854 | 0.790 | 0.780 | 0.740 | 0.611 | 0.727 / 0.732 |
+| Absolute NBR 2026 q25 | 0.889 | 0.797 | 0.849 | 0.732 | 0.802 | 0.730 | 0.564 | |
+| Adjusted deficit q75 | 0.912 | 0.834 | 0.830 | 0.810 | 0.774 | 0.735 | 0.617 | |
+
+Paired 91-block differences vs boosted all exclude zero (e.g. no-severity family −0.054 [−0.067, −0.042] on the
+ratio endpoint). AP, Brier, calibration, top-10/25% precision/recall/false positives in the CSV.
+
+- **Spatial:** median nearest-training distance 400 m; 98.9% of test cells have a training cell within 1,200 m
+  (shared neighbourhood covariates, not shared labels). Buffered AUC 600 m 0.887, 1,000 m 0.872, 1,200 m 0.868;
+  northing strips 0.835. Residual Moran's I (rook) 0.367 over 51,312 pairs (reproduced), falling to 0.19
+  (100–300 m), 0.08 (300–600 m), 0.03 (600–1,000 m).
+- **Ratio edge cases:** 269 negative and 377 above-one ratios kept as computed; no denominator below 0.05;
+  no ties at cut-offs.
+- **Heat load:** −0.02695 per SD [−0.0404, −0.0133] (200 draws, reproduced); 4,000 draws [−0.0414, −0.0109].
+  With moisture −0.029; within High and Extreme negative; pre-fire placebo −0.004 [−0.011, +0.001] (≈ 0, good).
+  **Weakened:** controlling clear-view days −0.016 [−0.031, +0.00004]; leaving declining stands out −0.015
+  [−0.032, +0.002].
+- **Aspect (matched, exploratory):** 1,044 pairs in 70 blocks, +0.0457 [+0.0127, +0.0773] (reproduced; example
+  16601/18665 −0.0207). Northern cells had 0.295 fewer clear-view days [−0.429, −0.174]; **matching them exactly
+  raises the contrast to +0.066 [+0.036, +0.094]** (708 pairs, imbalance 0). Half calipers +0.057, double +0.036,
+  reverse order +0.050; pre-fire placebo +0.004 [−0.0004, +0.008]. **Survived.** Unit: NBR recovery ratio.
+- **Seed distance:** far minus near is positive in every severity × pine stratum (e.g. High, pine above median
+  +0.137 [+0.101, +0.176]). **Reversed** relative to the seed-limitation hypothesis; likely confounded (far cells
+  are interior, uniformly burned stands); not a causal estimate.
+- **RBR instead of dNBR:** AUC 0.907 (no change).
+- **Plant records:** 930 records, 311 cells, 207 observers; recorded cells median 70 m from a road or trail vs
+  904 m for unrecorded. 207 records sit within their positional accuracy of a cell edge; without them the
+  introduced share is 16.4% (lagging) vs 8.3%, so edge assignment does not drive the difference. Cluster
+  intervals by block, observer and cell are in the report.
+- **Open (inputs not available):** late-only or per-scene windows (5 of 11 Jasper 2024 scenes at or before the
+  last hotspot; per-scene bands not in the package), season-matched Landsat, controls chosen only from
+  pre-fire information, plots or repeat surveys for regeneration/invasion/treatment claims.
+
+## WP7: forecast evidence and release
+
+**Files:** `pipeline/forecast.py`, `pipeline/run.py`, `site/js/charts.js`, `site/js/app.js`, `README.md`.
+
+- **Saturating curve (N):** next NDVI = current + k (pre-fire − current), one k in [0, 1] by least squares on
+  each origin's training transitions; fallback to the stage increment if fewer than 200 rows or no spread.
+  Fall-2024 Jasper replay: k 0.2354 on 7,844 Chetamon transitions; MAE 2025 forest 0.0913 / stage 0.0927 /
+  curve 0.0988; 2026 0.0776 / 0.0762 / 0.0646 (reproduced). Paired 4,000-draw block intervals: forest − stage
+  +0.00134 [−0.00271, +0.00539] (spans zero); curve − forest −0.01295 [−0.01588, −0.00997]. The curve beats
+  the forest on only that one of eight origin-target rows.
+- **Segments:** the cell chart shades 2029–2030 as extrapolation and labels 2027–2028 as tested at that stage
+  and horizon (Chetamon fall 2024 → 2025/2026, coverage 0.863 / 0.965). Bands are per-year, not joint.
+- **Wording (W):** "backtests trained only on recovery observed before each test's start date … replays, not
+  forecasts issued at the time".
+- **2030 refit:** 70,600 transitions, median q50 0.5338 (pack 0.534), reproduced.
+
+## Open team decisions (nothing here is decided by this candidate)
+
+1. Survey objective, visit/patch unit, budget, travel constraint, endpoint and an unopened test fire (needed
+   before any confirmatory eight-visit run; the current one stays exploratory).
+2. Plant-record distribution: keep the v2 record table public, replace it with the v3 count tables, or keep the
+   records privately; observer credits.
+3. Final manuscript wording and which conclusions to submit (e.g. how to report the weakened heat effect and
+   the reversed seed-distance contrast).
+4. AI-use disclosure (STEM Fellowship §6.2).
+5. Merge, deployment and a release tag (Claude cannot create tags here).
+
+---
+
+# Previous: release candidate rc2-2026-12-10 (ledger written 10 Dec 2026, before round 3)
 
 Corrects the audited release `8cf26f28471d640028a3a0ff09847e7bba3eb782` (public main, 9 Dec 2026) after the
 second independent audit. Branch `claude/project-thread-gy6e0i`. Not merged or deployed: the live site still

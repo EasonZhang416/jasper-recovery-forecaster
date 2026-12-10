@@ -1,0 +1,23 @@
+no NBR pre/post: RF AUC 0.863 LR 0.756
+J 27448 C 4797 C pos 0.2503648113404211
+Jasper CV RF {'auc': 0.854, 'recall': 0.698, 'precision': 0.579, 'f1': 0.633, 'flagged': np.float64(0.301)}
+Jasper CV LR {'auc': 0.716, 'recall': 0.663, 'precision': 0.391, 'f1': 0.492, 'flagged': np.float64(0.424)}
+Chetamon RF {'auc': 0.595, 'recall': 0.759, 'precision': 0.279, 'f1': 0.408, 'flagged': np.float64(0.681)}
+Chetamon LR {'auc': 0.568, 'recall': 0.828, 'precision': 0.272, 'f1': 0.41, 'flagged': np.float64(0.761)}
+deficit_y2_adj transfer R2 -0.197 r 0.569 mean bias -0.0621
+dnbr_x1000               589.453
+ndvi_pre                   0.720
+ndvi_post                  0.342
+ndvi_y2                    0.411
+deficit_y2_adj             0.289
+nbr_recovery_ratio_y2      0.227
+seed_source_dist_m       120.000
+scanfi2020_pine_share      0.409
+dtype: float64
+
+Q5
+cells with records 311 records 930
+False 221 records 726 tree share 0.044 introduced share 0.091 species/cell median 2.0
+True 90 records 204 tree share 0.025 introduced share 0.152 species/cell median 1.0
+inat_tree_records_postfire [[32, 694], [5, 199]] chi2 p 0.289
+inat_introduced_records_postfire [[66, 660], [31, 173]] chi2 p 0.017

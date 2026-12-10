@@ -57,6 +57,66 @@ def value_scale(v: np.ndarray) -> float:
     return float(10.0 ** np.ceil(np.log10(max(mx, 1e-9) / 32000)))
 
 
+def eight_visits(out) -> dict:
+    """Run experiments/dated_replay.py prepare -> issue -> score in separate processes and write
+    the site's two files: the issue file (no outcomes) and the reveal file (outcomes, scores)."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    res_dir = C.ROOT / "experiments" / "results" / "eight_visits"
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        py = [sys.executable, "-m", "experiments.dated_replay"]
+        kw = dict(cwd=C.ROOT, check=True, capture_output=True, text=True)
+        subprocess.run(py + ["prepare", "--issue-dir", str(t / "issue"), "--outcome-dir", str(t / "outcome")], **kw)
+        subprocess.run(py + ["issue", "--issue-dir", str(t / "issue"), "--run", str(t / "run")], **kw)  # outcome dir is not passed
+        subprocess.run(py + ["score", "--run", str(t / "run"), "--outcome-dir", str(t / "outcome")], **kw)
+        v = subprocess.run([sys.executable, "-m", "experiments.verify_eight_visits", str(t / "run"), str(t / "outcome")], cwd=C.ROOT,
+                           capture_output=True, text=True)
+        if v.returncode:
+            raise RuntimeError("eight-visit verification failed: " + v.stdout[-2000:])
+        res_dir.mkdir(parents=True, exist_ok=True)
+        for f in ("issue_manifest.json", "SEAL", "patches.csv", "patches.geojson", "issue_cells.csv", "scores.json", "patch_outcomes.csv"):
+            (res_dir / f).write_bytes((t / "run" / f).read_bytes())
+        (res_dir / "outcomes.csv").write_bytes((t / "outcome" / "outcomes.csv").read_bytes())
+        (res_dir / "verification.json").write_text(v.stdout)
+    man = json.loads((res_dir / "issue_manifest.json").read_text())
+    sc = json.loads((res_dir / "scores.json").read_text())
+    gj = json.loads((res_dir / "patches.geojson").read_text())
+    pt = pd.read_csv(res_dir / "patches.csv")
+    po = pd.read_csv(res_dir / "patch_outcomes.csv").set_index("patch_id")
+
+    def ring(geom):
+        g = shape(geom); g = g if g.geom_type == "Polygon" else max(g.geoms, key=lambda q: q.area)
+        return [[round(x, 5), round(y, 5)] for x, y in g.exterior.coords]
+    rings = {f["properties"]["patch_id"]: ring(f["geometry"]) for f in gj["features"]}
+    patches = [{"patch_id": r.patch_id, "label": f"{k + 1}. {int(r.area_ha)} ha at {r.visit_lat:.3f}° N, {abs(r.visit_lon):.3f}° W",
+                "area_ha": int(r.area_ha), "early_signal_pct": round(float(r.early_signal_pct), 3), "road_m": round(float(r.road_m)),
+                "road_covered": bool(r.road_covered), "visit_x": float(r.visit_x), "visit_y": float(r.visit_y), "ring": rings[r.patch_id]}
+               for k, r in enumerate(pt.sort_values(["visit_y", "visit_x"], ascending=[False, True]).itertuples())]
+    issue = {**{k: man[k] for k in ("status", "why", "protocol", "issue_date", "fire")}, "seal": (res_dir / "SEAL").read_text().strip(),
+             "patches": patches, "patches_outside_road_coverage": int((~pt.road_covered).sum())}
+    ex = sc["examples"]
+    ex_text = " ".join(x for x in [
+        f"Example success of the proposed rule: {ex['success']}." if ex["success"] else "The proposed rule had no useful visit, so there is no success to show.",
+        f"Example miss: {ex['miss']}." if ex["miss"] else "",
+        f"A simple strategy found a useful patch the proposed rule missed ({ex['simple_strategy_found']})." if ex["simple_strategy_found"] else "",
+        f"Simple strategies with more useful visits than the proposed rule: {', '.join(ex['simple_strategy_wins'])}." if ex["simple_strategy_wins"] else ""] if x)
+    reveal = {"status": sc["status"], "outcome_sha256": sc["outcome_file"], "seal": sc["seal"],
+              "patches": {pid: {"useful": bool(r.useful), "unverified": bool(r.unverified), "deficit_cells": int(r.deficit_cells),
+                                "verified_cells": int(r.verified_cells)} for pid, r in po.iterrows()},
+              "patches_summary": sc["patches"], "selectors": {k: {kk: v[kk] for kk in ("requested", "selected", "hits", "misses", "unverified", "travel_tour_km", "precision_at_budget")}
+                                                              for k, v in sc["selectors"].items()},
+              "random": {k: {kk: v[kk] for kk in ("hits_mean", "hits_mc_se", "hits_quantiles", "hits_distribution", "travel_tour_km_mean", "infeasible_draws")}
+                         for k, v in sc["random"].items()},
+              "reading": sc["reading"], "examples_text": ex_text}
+    ents = [E.write_json(out, "eight_visits_issue.json", issue, "experiments/dated_replay.py issue", len(patches), nd=5),
+            E.write_json(out, "eight_visits_reveal.json", reveal, "experiments/dated_replay.py score", len(patches), nd=5)]
+    return {"experiment": "EIGHT-VISIT-C22", "status": "exploratory", "seal": issue["seal"], "pick_hash": man["pick_hash"],
+            "patches": sc["patches"], "selectors": reveal["selectors"], "random": reveal["random"],
+            "examples": ex, "protocol": man["protocol"], "results_dir": "experiments/results/eight_visits", "entries": ents}
+
+
 def main() -> int:
     out = C.OUT
     out.mkdir(parents=True, exist_ok=True)
@@ -105,7 +165,8 @@ def main() -> int:
     log("Methods-only comparison: adding first-summer (2025) images")
     c1 = models.run_classifier(m, C.FEATURES_ONE_SUMMER, with_shap=False, with_rf=False)
     r1 = models.run_regressor(m, C.FEATURES_ONE_SUMMER, C.TARGET, with_rf=False)
-    one_summer = {"features_added": ["ndvi_2025", "nbr_2025"], "auc": c1["metrics_main"]["auc"],
+    one_summer = {"experiment": "UPDATE-J25", "issue_status": "retrospective first-summer update; never issued; not a historical warning",
+                  "features_added": ["ndvi_2025", "nbr_2025"], "auc": c1["metrics_main"]["auc"],
                   "r2": r1["metrics_main"]["r2"], "rmse": r1["metrics_main"]["rmse"],
                   "note": "Needs a year of regrowth images, so it warns a year later than the main model."}
 
@@ -244,12 +305,18 @@ def main() -> int:
     ch.add("ratio_obs", K.nbr_recovery_ratio_y2, "int16", 1e-3, "ratio")
     ch.add("ratio_pred", tf["chetamon_ratio_pred"], "int16", 1e-3, "ratio")
     ch.add("ratio_err", tf["chetamon_ratio_pred"] - K.nbr_recovery_ratio_y2.to_numpy(), "int16", 1e-3, "ratio")
+    ch.add("flag", tf["chetamon_flag"], "uint8")  # declared Jasper out-of-fold cutoff (round 3, WP2)
+    ch.add("cell_id", K.cell_id, "int32", 1.0, "package cell_id")
     entries.append(ch.write(out))
 
     entries.append(perimeter(C.JASPER_PERIMETER, "perimeter_jasper.geojson", out))
     entries.append(perimeter(C.CHETAMON_PERIMETER, "perimeter_chetamon.geojson", out))
     hs = terrain.run(out)
     entries.append(E._entry(out / "hillshade.png", "pipeline/terrain.py", None) | {"format": "png"})
+
+    log("Eight-visit exploratory demo (sealed issue step, separate scoring process)")
+    ev8 = eight_visits(out)
+    entries.extend(ev8.pop("entries"))
 
     log("Writing report.json")
     sev_counts = d.severity_class_cfs.value_counts().to_dict()
@@ -306,6 +373,8 @@ def main() -> int:
                      "untested_horizons": fc["untested_horizons"], "horizon_support": fc["horizon_support"],
                      "stage_median_increment": fc["stage_median_increment"], "chetamon_cohort": fc["chetamon_cohort"],
                      "training_rows_used": fc["training_rows_used"], "experiment": "FORECAST-BACKTEST",
+                     "curve_full_fit": fc["curve_full_fit"], "segments": fc["segments"],
+                     "curve_note": "Saturating curve: next = current + k x (pre-fire - current), one k in [0, 1] fitted by least squares on each origin's training transitions; fallback stage increment if unidentifiable.",
                      "extrapolation_note": "2029 and 2030 are recursive extrapolations: no history tests Jasper's stages 5-6 and the band's calibration there is unknown.",
                      "median_by_year": {str(y): float(np.nanmedian(fc["q50"][:, k])) for k, y in enumerate(C.FORECAST_YEARS)},
                      "observed_median": {str(y): float(d[f"ndvi_{y}"].median()) for y in range(2023, 2027)}},
@@ -326,12 +395,14 @@ def main() -> int:
                                   "ties_at_one": {k: int((pr[k] >= 1 - 1e-9).sum()) for k in ("risk_s", "seed_s", "access_s")},
                                   "min_separation_m": 500},
         "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features", "median_", "controlled",
-                                                                  "experiment", "cohort", "seed_parent"))},
+                                                                  "experiment", "cohort", "seed_parent", "adaptation", "exclusion",
+                                                                  "label_cutoffs", "chetamon_flagged", "threshold"))},
         "biodiversity": bio,
         "arithmetic_benchmarks": arith,
         "stress_tests": stress,
         "terrain_heat_load": terr,
         "dated_replay": dated,
+        "eight_visits": ev8,
         "hillshade": hs,
         "grid": grid, "grid_chetamon": cgrid,
         "gap_adj_median": {str(y): float(d[f"gap_adj_{y}"].median()) for y in C.YEARS_POST},

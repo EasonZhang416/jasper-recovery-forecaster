@@ -50,48 +50,95 @@ def _released_rows(c: pd.DataFrame) -> pd.DataFrame:
     return cohorts.label_y2(k)
 
 
-def _budget_metrics(y, p, cut, share=C.LABEL_SHARE) -> dict:
+THRESHOLD_ORIGIN = ("out-of-fold development cutoff: the 75th percentile of Jasper's 10-fold spatial "
+                    "block-CV probabilities for this model (25% flagged in development)")
+
+
+def declared_threshold(name: str, value: float, model: str) -> dict:
+    return {"name": name, "value": float(value), "origin": THRESHOLD_ORIGIN, "model": model}
+
+
+def _budget_metrics(y, p, thr: dict, share=C.LABEL_SHARE) -> dict:
+    cut = thr["value"]
     flag = p >= cut
     top = np.argsort(-p, kind="stable")[: int(round(share * len(p)))]
-    return {"cells": int(len(y)), "positives": int(y.sum()), "auc": float(roc_auc_score(y, p)),
+    tp = int((flag & (y == 1)).sum()); fp = int((flag & (y == 0)).sum())
+    fn = int((~flag & (y == 1)).sum()); tn = int((~flag & (y == 0)).sum())
+    return {"cells": int(len(y)), "positives": int(y.sum()), "prevalence": float(y.mean()), "auc": float(roc_auc_score(y, p)),
             "brier": float(brier_score_loss(y, p)), "brier_constant": float(brier_score_loss(y, np.full(len(y), y.mean()))),
-            "flagged_share_at_jasper_cutoff": float(flag.mean()),
-            "precision_at_jasper_cutoff": float(y[flag].mean()) if flag.any() else None,
-            "recall_at_jasper_cutoff": float(y[flag].sum() / max(1, y.sum())),
-            "precision_at_25pct_budget": float(y[top].mean()), "recall_at_25pct_budget": float(y[top].sum() / max(1, y.sum()))}
+            "threshold": thr, "flagged_share": float(flag.mean()),
+            "precision": float(y[flag].mean()) if flag.any() else None,
+            "recall": float(y[flag].sum() / max(1, y.sum())),
+            "confusion": {"tn": tn, "fp": fp, "fn": fn, "tp": tp, "threshold": thr["name"], "threshold_value": thr["value"]},
+            "precision_at_25pct_budget": float(y[top].mean()), "recall_at_25pct_budget": float(y[top].sum() / max(1, y.sum())),
+            "budget_ranking": "top 25% of cells by probability (rank-based; independent of the threshold)"}
 
 
 def controlled_comparison(t: pd.DataFrame, c: pd.DataFrame) -> dict:
-    """Ticket 3: one change at a time. Rows A and B share one Jasper fit (legacy heat load)."""
+    """Ticket 3 / round 3 WP2: one change at a time, one declared threshold per Jasper fit.
+
+    Rows A and B share one Jasper fit (legacy heat load); rows C and D share the corrected fit,
+    which is the same fit TRANSFER-C22's headline uses, so row C reproduces the headline exactly.
+    Every row's flags use the fit's out-of-fold development cutoff. The in-sample cutoff the
+    2026-12-10 release used here (which flagged 63.80% of row C against 65.13% in the headline)
+    is printed as a named diagnostic only. Row D keeps row C's label cut-offs (fixed endpoint);
+    the re-quantiled version is a separately named sensitivity row."""
     F = C.FEATURES_TRANSFER
-    J = t[(t.fire == "jasper_2024") & t.lagging_q25.notna()].copy()
-    yj = J.lagging_q25.astype(bool).astype(int).to_numpy()
+    J = t[(t.fire == "jasper_2024") & t.lagging_q25.notna()].copy().reset_index(drop=True)
+    J["y_lag"] = J.lagging_q25.astype(bool).astype(int)
+    yj = J.y_lag.to_numpy()
     JL = J.assign(heat_load_index=J.heat_load_index_legacy)
-    clf_l = M.gbm_classifier().fit(JL[F].to_numpy(float), yj)
-    reg_l = M.gbm_regressor().fit(JL[F].to_numpy(float), J.nbr_recovery_ratio_y2.to_numpy(float))
-    clf_v = M.gbm_classifier().fit(J[F].to_numpy(float), yj)
-    reg_v = M.gbm_regressor().fit(J[F].to_numpy(float), J.nbr_recovery_ratio_y2.to_numpy(float))
-    cut_l = float(np.quantile(clf_l.predict_proba(JL[F].to_numpy(float))[:, 1], 1 - C.LABEL_SHARE))
-    cut_v = float(np.quantile(clf_v.predict_proba(J[F].to_numpy(float))[:, 1], 1 - C.LABEL_SHARE))
+    fits = {}
+    for key, frame in (("legacy_heat", JL), ("corrected_heat", J)):
+        X = frame[F].to_numpy(float)
+        clf = M.gbm_classifier().fit(X, yj)
+        reg = M.gbm_regressor().fit(X, frame.nbr_recovery_ratio_y2.to_numpy(float))
+        oof = M.run_classifier(frame, F, with_shap=False, with_rf=False)["metrics_main"]["cutoff"]
+        insample = float(np.quantile(clf.predict_proba(X)[:, 1], 1 - C.LABEL_SHARE))
+        fits[key] = {"clf": clf, "reg": reg,
+                     "threshold": declared_threshold(f"jasper_oof_cutoff_{key}", oof, f"GBM on {len(F)} transfer factors, {key.replace('_', ' ')}"),
+                     "diagnostic_in_sample_cutoff": insample}
     A = _released_rows(c)
     B = A.copy(); B["seed_source_dist_m"] = B.seed_source_dist_initial_m
     Cc, logc = chetamon_stage_matched(c)
-    Dq, logd = chetamon_stage_matched(c, qa=True)
+    cut_c = Cc.attrs["label_cutoffs"]
+    Dq0, logd = cohorts.chetamon_initial(c, qa=True)
+    Dq0 = Dq0[Dq0.sev != "Unburned or unchanged"]
+    Dfix = cohorts.label_y2(Dq0, cutoffs=cut_c)
+    Dre = cohorts.label_y2(Dq0)
+    switched = int((Dfix.set_index("cell_id").y_lag != Dre.set_index("cell_id").y_lag.reindex(Dfix.cell_id)).sum())
     rows = []
-    for rid, name, K, clf, reg, cut in [
-        ("A_released", "Released cohort and features (extended seed distance, legacy heat load)", A, clf_l, reg_l, cut_l),
-        ("B_seed_only", "Same rows, only seed distance corrected to the initial assessment", B, clf_l, reg_l, cut_l),
-        ("C_initial_cohort", "Initial cohort (burn mask applied first), initial seed, corrected heat load (Jasper refit)", Cc, clf_v, reg_v, cut_v),
-        ("D_initial_qa", "C plus >= 20 of 25 valid NDVI and NBR pixels in the October 2022 image", Dq, clf_v, reg_v, cut_v)]:
+    for rid, name, K, fk in [
+        ("A_released", "Released cohort and features (extended seed distance, legacy heat load)", A, "legacy_heat"),
+        ("B_seed_only", "Same rows, only seed distance corrected to the initial assessment", B, "legacy_heat"),
+        ("C_initial_cohort", "Initial cohort (burn mask applied first), initial seed, corrected heat load (Jasper refit)", Cc, "corrected_heat"),
+        ("D_initial_qa", "C restricted to >= 20 of 25 valid NDVI and NBR pixels in the October 2022 image; labels keep C's cut-offs", Dfix, "corrected_heat"),
+        ("D_sensitivity_recomputed_cutoffs", "Sensitivity: D with label cut-offs re-estimated on the retained rows (endpoint changes)", Dre, "corrected_heat")]:
+        f = fits[fk]
         X = K[F].to_numpy(float); y = K.y_lag.to_numpy()
-        p = clf.predict_proba(X)[:, 1]
-        r = reg.predict(X)
-        rows.append({"id": rid, "name": name, **_budget_metrics(y, p, cut),
-                     "ratio_r2": float(r2_score(K.ratio, r)), "blocks": int(K.block_2km_merged.nunique()),
-                     "seed_changed_vs_A": int((K.seed_source_dist_initial_m != K.seed_source_dist_extended_m).sum()) if rid == "B_seed_only" else None})
+        p = f["clf"].predict_proba(X)[:, 1]
+        r = f["reg"].predict(X)
+        row = {"id": rid, "name": name, "jasper_fit": fk, **_budget_metrics(y, p, f["threshold"]),
+               "ratio_r2": float(r2_score(K.ratio, r)), "blocks": int(K.block_2km_merged.nunique()),
+               "seed_changed_vs_A": int((K.seed_source_dist_initial_m != K.seed_source_dist_extended_m).sum()) if rid == "B_seed_only" else None,
+               "flagged_share_at_diagnostic_in_sample_cutoff": float((p >= f["diagnostic_in_sample_cutoff"]).mean())}
+        if rid.startswith("D"):
+            row["labels_switched_vs_fixed_endpoint"] = switched if rid == "D_sensitivity_recomputed_cutoffs" else 0
+        rows.append(row)
+        if rid == "C_initial_cohort":
+            row["flagged_cell_ids_sha256"] = _ids_hash(K.cell_id.to_numpy()[p >= f["threshold"]["value"]])
     return {"rows": rows, "cohort_log": logc, "cohort_log_qa": logd,
+            "label_cutoffs_row_C": cut_c,
+            "thresholds": {k: v["threshold"] | {"diagnostic_in_sample_cutoff": v["diagnostic_in_sample_cutoff"]} for k, v in fits.items()},
             "note": "A and B use one Jasper fit with the package heat load, so B differs from A only in seed distance. "
-                    "C and D refit on Jasper with the corrected heat load. Counts and scores belong to their own row."}
+                    "C and D use the corrected fit, identical to the headline transfer model. Each fit's flags use its own "
+                    "out-of-fold development cutoff; the in-sample cutoff is a diagnostic. D keeps C's endpoint; the "
+                    "recomputed-cutoff row is a sensitivity. Counts and scores belong to their own row."}
+
+
+def _ids_hash(ids) -> str:
+    import hashlib
+    return hashlib.sha256(",".join(str(int(i)) for i in sorted(ids)).encode()).hexdigest()
 
 
 def _recalibrated_brier(y, p, blocks) -> dict:
@@ -105,11 +152,11 @@ def _recalibrated_brier(y, p, blocks) -> dict:
     return {"brier": float(brier_score_loss(y, q)), "auc": float(roc_auc_score(y, q))}
 
 
-def _score(y, p, cut, blocks) -> dict:
-    mk = M.class_metrics(y, p, cut)
-    out = _slim(mk)
+def _score(y, p, thr: dict, blocks) -> dict:
+    mk = M.class_metrics(y, p, thr["value"])
+    out = _slim(mk, thr)
     out["brier_constant"] = float(brier_score_loss(y, np.full(len(y), y.mean())))
-    out["recalibrated"] = _recalibrated_brier(y, p, blocks)
+    out["prevalence"] = float(y.mean())
     out["auc_ci"] = EV.block_bootstrap(blocks, {"auc": lambda i: roc_auc_score(y[i], p[i])})["auc"]
     out["blocks"] = int(len(np.unique(blocks)))
     return out
@@ -127,19 +174,29 @@ def run(t: pd.DataFrame, c: pd.DataFrame) -> dict:
     rj = M.run_regressor(J, F, "nbr_recovery_ratio_y2")
     XJ = J[F].to_numpy(float)
     out = {"features": F, "n_jasper": len(J), "n_chetamon": len(K), "n_chetamon_first_version": len(K0),
-           "experiment": "TRANSFER-C22", "cohort_log": klog,
+           "experiment": "TRANSFER-C22", "cohort_log": klog, "exclusion_cascade": cohorts.exclusion_cascade(c),
            "seed_parent": klog["seed_parent"]}
     gb = M.gbm_classifier().fit(XJ, J.y_lag); rf = M.rf_classifier().fit(XJ, J.y_lag); lr = M.lr_classifier().fit(XJ, J.y_lag)
     for key, mdl in (("main", gb), ("rf", rf), ("lr", lr)):
-        cut = cj[f"metrics_{key}"]["cutoff"]  # Jasper's cutoff, as a manager would use it
+        # One declared Jasper threshold per model: its out-of-fold development cutoff
+        thr = declared_threshold(f"jasper_oof_cutoff_{key}", cj[f"metrics_{key}"]["cutoff"], f"{key} on {len(F)} transfer factors")
         p = mdl.predict_proba(K[F].to_numpy(float))[:, 1]
-        res = {"jasper_cv": _slim(cj[f"metrics_{key}"]),
-               "chetamon": _score(K.y_lag.to_numpy(), p, cut, K.block_2km_merged.to_numpy())}
+        res = {"threshold": thr, "jasper_cv": _slim(cj[f"metrics_{key}"], thr),
+               "chetamon": _score(K.y_lag.to_numpy(), p, thr, K.block_2km_merged.to_numpy())}
         p0 = mdl.predict_proba(K0[F].to_numpy(float))[:, 1]
-        res["chetamon_first_version"] = _slim(M.class_metrics(K0.y_lag.to_numpy(), p0, cut))
+        res["chetamon_first_version"] = _slim(M.class_metrics(K0.y_lag.to_numpy(), p0, thr["value"]), thr)
         out[f"class_{key}"] = res
         if key == "main":
             out["chetamon_p"] = p
+            out["chetamon_flag"] = (p >= thr["value"]).astype(int)
+            out["chetamon_flagged_ids_sha256"] = _ids_hash(K.cell_id.to_numpy()[p >= thr["value"]])
+            out["adaptation_experiment"] = {
+                "experiment": "ADAPT-C22",
+                "name": "Labelled-data adaptation: Platt recalibration on half of Chetamon's blocks, scored on the other half (both ways)",
+                "uses_chetamon_labels": True, "not_zero_shot": True,
+                **_recalibrated_brier(K.y_lag.to_numpy(), p, K.block_2km_merged.to_numpy()),
+                "brier_zero_shot": float(brier_score_loss(K.y_lag, p)),
+                "brier_constant": float(brier_score_loss(K.y_lag, np.full(len(K), K.y_lag.mean())))}
     gbr = M.gbm_regressor().fit(XJ, J.nbr_recovery_ratio_y2)
     rfr = M.rf_regressor().fit(XJ, J.nbr_recovery_ratio_y2); lin = M.lin_regressor().fit(XJ, J.nbr_recovery_ratio_y2)
     yr = K.ratio.to_numpy()
@@ -153,10 +210,15 @@ def run(t: pd.DataFrame, c: pd.DataFrame) -> dict:
             out["chetamon_ratio_pred"] = p
     out["median_ndvi_post"] = {"jasper": float(J.ndvi_post.median()), "chetamon": float(K.ndvi_post.median()),
                                "chetamon_first_version": float(K0.ndvi_post.median())}
+    out["label_cutoffs"] = K.attrs["label_cutoffs"]
     out["chetamon_cells"] = K.rename(columns={"ratio": "nbr_recovery_ratio_y2"})[
         ["cell_id", "lon", "lat", "x_utm", "y_utm", "y_lag", "nbr_recovery_ratio_y2"]]
     return out
 
 
-def _slim(m: dict) -> dict:
-    return {k: m[k] for k in ("auc", "brier", "cutoff", "flagged_share", "precision", "recall", "f1", "confusion")}
+def _slim(m: dict, thr: dict | None = None) -> dict:
+    out = {k: m[k] for k in ("auc", "brier", "cutoff", "flagged_share", "precision", "recall", "f1", "confusion")}
+    if thr is not None:
+        out["threshold"] = thr["name"]
+        out["confusion"] = dict(out["confusion"]) | {"threshold": thr["name"], "threshold_value": thr["value"]}
+    return out

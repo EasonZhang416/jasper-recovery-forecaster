@@ -42,7 +42,7 @@ export function table(head, rows) {
 }
 
 // Greenness through time for one cell: observed line, forecast median and 10-90% band
-export function trajectory({ years, obs, fcYears, q10, q50, q90, pre, ctrl }) {
+export function trajectory({ years, obs, fcYears, q10, q50, q90, pre, ctrl, segs }) {
   const W = 360, H = 200, L = 46, R = 12, T = 12, B = 30;
   const all = [...obs, ...q10, ...q90, pre, ...(ctrl || [])].filter(Number.isFinite);
   const y0 = Math.max(-0.1, Math.floor((Math.min(...all) - 0.05) * 10) / 10), y1 = Math.min(1, Math.ceil((Math.max(...all) + 0.05) * 10) / 10);
@@ -62,6 +62,13 @@ export function trajectory({ years, obs, fcYears, q10, q50, q90, pre, ctrl }) {
   // pre-fire reference
   el(s, "line", { x1: L, x2: W - R, y1: ys(pre), y2: ys(pre), stroke: "var(--ink-2)", "stroke-dasharray": "1 3" });
   el(s, "text", { x: W - R, y: ys(pre) - 4, "text-anchor": "end" }, "before the fire");
+  // evidence per forecast year: shade extrapolated years and label them (round 3, WP7)
+  const ext = (segs || []).filter(g => g.status === "extrapolation").map(g => g.year);
+  if (ext.length) {
+    const xa = xs(Math.min(...ext)) - (xs(fcYears[1] ?? fcYears[0]) - xs(fcYears[0])) / 2, xb = W - R;
+    el(s, "rect", { x: xa, y: T, width: xb - xa, height: H - B - T, fill: "var(--line)", opacity: 0.35 });
+    el(s, "text", { x: (xa + xb) / 2, y: T + 10, "text-anchor": "middle" }, "extrapolated");
+  }
   // band
   const last = years.length - 1;
   const bx = [years[last], ...fcYears], bl = [obs[last], ...q10], bh = [obs[last], ...q90], bm = [obs[last], ...q50];
@@ -70,8 +77,18 @@ export function trajectory({ years, obs, fcYears, q10, q50, q90, pre, ctrl }) {
   el(s, "polyline", { points: bx.map((y, i) => `${xs(y)},${ys(bm[i])}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-dasharray": "5 3" });
   el(s, "polyline", { points: years.map((y, i) => Number.isFinite(obs[i]) ? `${xs(y)},${ys(obs[i])}` : "").join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 2 });
   years.forEach((y, i) => { if (Number.isFinite(obs[i])) tip(el(s, "circle", { cx: xs(y), cy: ys(obs[i]), r: 4, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 }), `${y}: ${fmt(obs[i])} (measured)`); });
-  fcYears.forEach((y, i) => tip(el(s, "circle", { cx: xs(y), cy: ys(q50[i]), r: 4, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 2 }), `${y}: ${fmt(q50[i])} forecast, likely ${fmt(q10[i])} to ${fmt(q90[i])}`));
+  fcYears.forEach((y, i) => {
+    const seg = (segs || []).find(g => g.year === y), x = seg && seg.status === "extrapolation";
+    tip(el(s, "circle", { cx: xs(y), cy: ys(q50[i]), r: 4, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 2, ...(x ? { "stroke-dasharray": "2 2" } : {}) }),
+      `${y}: ${fmt(q50[i])} forecast, likely ${fmt(q10[i])} to ${fmt(q90[i])}${seg ? ` (${segWords(seg)})` : ""}`);
+  });
   return s;
+}
+
+export function segWords(seg) {
+  if (seg.status === "extrapolation") return "extrapolation: no past test reaches this stage of recovery";
+  const t = seg.tested_by[0];
+  return t ? `tested at this stage, ${seg.years_ahead} year${seg.years_ahead > 1 ? "s" : ""} ahead, on ${t.backtest.replace("chetamon", "Chetamon")}: the range held ${Math.round(t.coverage_10_90 * 100)}% of ${t.cells.toLocaleString()} squares` : "stage analogue only";
 }
 
 // Probability as text, without claiming certainty: "<1%" and ">99%" at the ends

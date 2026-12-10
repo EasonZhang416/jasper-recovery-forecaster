@@ -26,18 +26,27 @@ CHETAMON_CELLS = RAW / "chetamon_100m_forest_cells_analysis.csv"
 # distance (ticket 3). The pipeline applies v2 on top of v1 and checks v2's recorded parents.
 DATA_VERSION = "v2"
 DERIVED = Path(os.environ.get("JASPER_DERIVED", ROOT / "data" / "derived" / DATA_VERSION))
+# v3 (2026-12-10, round 3) is additive: it extends v2 with band-specific outcome support and
+# plant-record count tables (upstream/build_v3.py) and leaves every v1/v2 byte unchanged.
+DERIVED_V3 = Path(os.environ.get("JASPER_DERIVED_V3", ROOT / "data" / "derived" / "v3"))
 JASPER_HLI = DERIVED / "jasper_heat_load_cells.csv"
 CHETAMON_HLI = DERIVED / "chetamon_heat_load_cells.csv"
 CHETAMON_V2 = DERIVED / "chetamon_100m_cells_v2.csv"
 # Release identity written into report.json, manifest.json and every export.
-RELEASE = "rc2-2026-12-10"
-REFERENCE_SHA = "8cf26f28471d640028a3a0ff09847e7bba3eb782"  # audited release this candidate corrects
+RELEASE = "rc3-candidate"  # set by the team when a release is cut; rc2-2026-12-10 is the live release
+REFERENCE_SHA = "3a5fa8a6000943e49f1c2248f3651215034ef5dc"  # audited release this candidate corrects (rc2-2026-12-10)
+PREVIOUS_REFERENCES = {"rc2-2026-12-10": "3a5fa8a6000943e49f1c2248f3651215034ef5dc", "8cf26f2": "8cf26f28471d640028a3a0ff09847e7bba3eb782"}
 # Experiment designations (ticket 1): every score in report.json names one of these.
 EXPERIMENTS = {
     "RETRO-J24": "Within-Jasper retrospective reconstruction: labels from summer 2026, inputs partly published after the fire, spatial block CV.",
     "ASOF-J24": "Same rows and folds as RETRO-J24 with only inputs public by 31 Oct 2024; still uses the 2026 perimeter and 2023-2026 clear-view rule, so it is not a dated replay.",
     "TRANSFER-C22": "Trained on all of Jasper 2024 (retrospective), applied zero-shot to Chetamon 2022 described at its initial assessment (Oct 2022), outcome summer 2024.",
     "FORECAST-BACKTEST": "Rolling-origin NDVI backtests: training rows have target summers no later than the issue date, from either fire; the forecast fire's own test blocks are excluded.",
+    "UPDATE-J25": "First-summer update: RETRO-J24 plus NDVI/NBR 2025. Needs a year of regrowth images; retrospective, never issued, not a historical warning.",
+    "ADAPT-C22": "Labelled-data adaptation on Chetamon: Platt recalibration fitted on half of Chetamon's blocks and scored on the other half. Uses Chetamon labels, so it is not a zero-shot transfer.",
+    "FORECAST-2030": "NDVI forecast 2027-2030 for Jasper from one fit on every available transition; 2029-2030 are extrapolations.",
+    "ECOLOGY-J24": "Associations on Jasper (heat-load OLS, matched north/south contrast): retrospective, exploratory, development data (experiments/challengers.py).",
+    "EIGHT-VISIT-C22": "Exploratory eight-visit demonstration on Chetamon 2022 issued 31 Oct 2023 (experiments/dated_replay.py); protocol not approved, development fire, not blinded.",
 }
 
 # Headline label and recovery target (chosen by Eason, 2026-12-08; see DECISIONS.md)

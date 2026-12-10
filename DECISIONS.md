@@ -71,3 +71,16 @@ Full before/after numbers are in `release/CHANGELEDGER.md`; the reference releas
 - **Plant records (ticket 5).** Only iNaturalist research-grade, unobscured, ≤ 100 m, post-fire records are joined; GBIF is used only to deduplicate. The "introduced" flag is described as iNaturalist's, not a local invasive-species finding.
 - **Forecast (ticket 10).** Site-value medians come from the training rows at each origin. A stage-increment baseline and the interval score are reported beside persistence; the model is kept even where the simple rule wins (Jasper fall 2024, two years ahead).
 - **Not decided here (team's call):** the endpoint (ratio, absolute NBR or a control-adjusted deficit), the survey objective and patch unit, an untouched test fire, whether plot data can support ecological claims, and the AI-use disclosure wording. The dated replay (ticket 7) and the eight-visit replay (ticket 11) wait on these.
+
+## 2026-12-10: Round 3 brief, release candidate rc3-candidate (not merged, not deployed)
+
+Before/after numbers, independent checks and commands are in `release/CHANGELEDGER.md → Round 3`.
+
+- **Data version v3 (additive).** `data/derived/v3/` adds Chetamon outcome support (finite NBR 2024 with ≥ 20/25 valid pixels, kept separate from the initial QA and the old NDVI gate) and plant-record count tables. v1 and v2 are unchanged and checked by hash; a missing declared parent now fails.
+- **One transfer threshold.** Every Chetamon table uses the Jasper out-of-fold cutoff (named, with its value, beside each confusion matrix). The in-sample cutoff is printed as a diagnostic only; local calibration is a separate, labelled adaptation experiment (ADAPT-C22).
+- **What-ifs.** Moisture is clipped to each held-out fold's training range, and band support comes from that fold's training cells. The requested shift (11.678 mm) and the applied value (11.7 mm, rounded to 0.1) are both reported.
+- **Forecast.** A one-parameter saturating curve is compared with persistence, stage gain and the forest on the same rows, with paired block intervals. The cell chart marks which years are tested (2027–28, Chetamon stage analogues) and which are extrapolations (2029–30).
+- **Dated replay and eight visits.** Built as an exploratory demonstration on Chetamon (issue 31 Oct 2023), with a sealed issue step that never sees outcomes, a lock, a later scoring step and an independent verifier. It is not confirmatory: both fires influenced development, and the survey objective, patch unit and test fire still need the team's approval.
+- **Claims.** Every headline is generated from `release/claims.py` and checked in CI; superseded numbers are archived with their own definitions; retired wording fails the check.
+- **Plant records.** The public v2 record table stays in history (we do not claim it has gone). v3 offers count tables with opaque observer keys that reproduce every published plant-record number. Which form to distribute, keep private and credit is the team's decision.
+- **Canonical environment.** Python 3.13.18 on Linux x86_64 with `requirements.txt` produces the committed bytes; CI now uses Python 3.13. Declared tolerances for other platforms are in `release/tolerances.json` (RF comparator only; none for the boosted model).
