@@ -20,6 +20,7 @@ Every number the manuscript should cite is in `release/claims.json` (generated b
 | Table 4: exploratory eight-visit comparison | `python -m pipeline.run` (runs the sealed replay) | `experiments/results/eight_visits/scores.json` |
 | Ecology checks (heat load, aspect matching, Moran's I, seed contrasts) | `python -m experiments.challengers experiments/results` | `experiments/results/challengers.json` |
 | Plant records (cluster intervals, edge sensitivity) | `JASPER_PACKAGE=... python -m upstream.build_v3`, then `python -m pipeline.run` | `report.json` → `biodiversity` |
+| Follow-ups: confirmation of Q2/Q3/Q4/transfer, one more summer (2025 NBR, CMI), lag-risk map, Q2 specification curve, seed-distance sign, within-fire severity transfer, heat-load SHAP dependence (exploratory) | `python -m experiments.followups all` or `notebooks/manuscript_followups.ipynb` | `experiments/results/followups/` (README there has the findings) |
 | Map and chart figures (light/dark, phone/laptop) | `python3 tests/site/serve_gzip.py 8000 & node tests/site/screens.mjs http://127.0.0.1:8000/ figures/` | PNG screenshots |
 
 ## Legacy scripts (8 Dec 2026)

@@ -302,6 +302,30 @@ ratio endpoint). AP, Brier, calibration, top-10/25% precision/recall/false posit
   forecasts issued at the time".
 - **2030 refit:** 70,600 transitions, median q50 0.5338 (pack 0.534), reproduced.
 
+## Manuscript follow-ups (N, 10 Dec 2026; branch `claude/project-thread-07mcoh`, on top of rc3-candidate)
+
+New experiments only: no shipped number, site file or existing claim changed. Command: `python -m experiments.followups all`
+(about 12 minutes); details and tables in `experiments/results/followups/README.md`; Colab:
+`notebooks/manuscript_followups.ipynb`. All exploratory except the confirmation.
+
+- **Confirmation:** RETRO-J24 .9086, ASOF-J24 .8948, TRANSFER-C22 .6994, HEAT-OLS-J24 (both), ASPECT-MATCH-J24 (both)
+  and the Q3 moisture control re-derived from raw data: 9 of 9 identical to the register. Q3 moisture coefficient
+  +0.087 per SD (0.056 to 0.118), vs +0.0868 on 8 Dec with the old heat load.
+- **One more summer (UPDATE-F25-AUC, PERSIST-F25-AUC):** fall-2024 warning .895 → fall-2025 update with 2025 NBR and
+  CMI .973 (+.078, +.065 to +.092). No-model 2025 ratio .942; the model adds +.031 over it. CMI alone +.005.
+  Issue time: fall 2025, one summer later; Daymet 2025 was not public then.
+- **Lag-risk map:** figure from the registered out-of-fold probabilities (4,800 hits, 2,064 false alarms, 2,065 misses).
+- **Q2 robustness (HEAT-OLS-J24-BLOCKFE):** 31 specifications, all negative, 26 with intervals excluding zero; within
+  2 km blocks −0.0178 (−0.0335 to −0.0019); with block effects and clear views the interval crosses zero.
+- **Seed-distance sign (SEED-OLS-J24, SEED-OLS-J24-ADJDEFICIT):** +0.079 per SD on the NBR ratio, halved by
+  controlling post-fire NBR, −0.001 (−0.008 to +0.005) on the control-adjusted NDVI deficit. Far cells were darker
+  after the fire and regained more; no evidence for or against seed limitation at two summers.
+- **Transfer, severity standardized within fire (TRANSFER-C22-SEVZ-AUC):** .699 → .687 (−.012, −.019 to −.008).
+  Negative result. Standardizing all 10 factors keeps AUC .699 but brings the flagged share from 65% to 24% and
+  Brier from .281 to .181 without Chetamon labels (exploratory, not pre-declared).
+- **SHAP dependence for heat load:** threshold-shaped in the risk model (protective below about 0.5, flat above 0.6);
+  U-shaped and small in the recovery-ratio model.
+
 ## Open team decisions (nothing here is decided by this candidate)
 
 1. Survey objective, visit/patch unit, budget, travel constraint, endpoint and an unopened test fire (needed

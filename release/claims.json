@@ -1,6 +1,6 @@
 {
  "generated_by": "python -m release.claims build",
- "generated_from_commit": "9274f3a4c26c787f15ea3d4e5262e039302503a0",
+ "generated_from_commit": "54b7c1440b9dbf8aeecd250e836c83ea292aecf3",
  "note": "generated_from_commit is the commit checked out when the register was built; the register itself is verified against its artifacts in CI.",
  "claims": [
   {
@@ -681,6 +681,176 @@
    "lo": null,
    "hi": null,
    "headline": "Severity-only selection found 2 of 8"
+  },
+  {
+   "id": "UPDATE-F25-AUC",
+   "experiment": "UPDATE-F25 (exploratory)",
+   "fire": "Jasper 2024",
+   "population": "27,456 labelled burned forest cells (100 m)",
+   "split": "10-fold spatial block CV, 91 merged 2 km blocks",
+   "model": "HistGradientBoosting",
+   "features": "ASOF-J24 factors + summer-2025 NBR + summer-2025 CMI anomaly",
+   "endpoint": "lagging_q25",
+   "units": "AUC",
+   "vintage": "out-of-fold; a fall-2025 update (needs summer-2025 images and moisture), not a fall-2024 warning",
+   "issue_status": "exploratory retrospective update issued one summer after ASOF-J24; Daymet 2025 itself was released in 2026",
+   "uncertainty": "1,000 block-bootstrap resamples",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/early_warning.json",
+   "pointer": [
+    "rows",
+    {
+     "id": "F25-NBR-CMI"
+    },
+    "auc"
+   ],
+   "value": 0.97268424537085,
+   "lo": 0.9677624436580078,
+   "hi": 0.9770006680371806,
+   "headline": "Fall-2025 update (adds 2025 NBR and CMI) AUC 0.973 (0.968-0.977); exploratory, one summer later than the fall-2024 warning"
+  },
+  {
+   "id": "PERSIST-F25-AUC",
+   "experiment": "UPDATE-F25 (exploratory)",
+   "fire": "Jasper 2024",
+   "population": "27,456 labelled burned forest cells (100 m)",
+   "split": "10-fold spatial block CV, 91 merged 2 km blocks",
+   "model": "no model: 2025 NBR recovery ratio",
+   "features": "nbr_pre, nbr_post, nbr_2025",
+   "endpoint": "lagging_q25",
+   "units": "AUC",
+   "vintage": "fall 2025",
+   "issue_status": "exploratory benchmark for UPDATE-F25",
+   "uncertainty": "1,000 block-bootstrap resamples",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/early_warning.json",
+   "pointer": [
+    "rows",
+    {
+     "id": "PERSIST-2025"
+    },
+    "auc"
+   ],
+   "value": 0.9419374702593002,
+   "lo": 0.9296656929740595,
+   "hi": 0.9525991588666204,
+   "headline": "No-model 2025 recovery ratio AUC 0.942 (0.930-0.953): most of the fall-2025 gain is persistence"
+  },
+  {
+   "id": "TRANSFER-C22-SEVZ-AUC",
+   "experiment": "TRANSFER-C22 (exploratory variant)",
+   "fire": "Chetamon 2022 (trained on Jasper 2024)",
+   "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support",
+   "split": "zero-shot: one fit on all Jasper transfer cells",
+   "model": "HistGradientBoosting",
+   "features": "10 transfer factors, dNBR z-scored within each fire",
+   "endpoint": "bottom 25% of 2024 NBR recovery ratio within severity",
+   "units": "AUC",
+   "vintage": "initial assessment (Oct 2022)",
+   "issue_status": "exploratory retrospective cross-fire test",
+   "uncertainty": "1,000 block-bootstrap resamples (18 blocks)",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/transfer_std.json",
+   "pointer": [
+    "rows",
+    {
+     "id": "dnbr_z"
+    },
+    "auc"
+   ],
+   "value": 0.68714290872629,
+   "lo": 0.6155975995596812,
+   "hi": 0.7390438139561373,
+   "headline": "Transfer with severity standardized within each fire AUC 0.687 (0.616-0.739); no gain over raw dNBR"
+  },
+  {
+   "id": "HEAT-OLS-J24-BLOCKFE",
+   "experiment": "ECOLOGY-J24",
+   "fire": "Jasper 2024",
+   "population": "27,448 labelled cells with pine share",
+   "split": "OLS within 2 km blocks",
+   "model": "OLS, 8 standardized predictors, block fixed effects",
+   "features": "as HEAT-OLS-J24",
+   "endpoint": "nbr_recovery_ratio_2026",
+   "units": "ratio per SD of heat load",
+   "vintage": "retrospective",
+   "issue_status": "exploratory robustness check (Q2 specification curve)",
+   "uncertainty": "1,000 block-bootstrap draws",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/q2_robust.json",
+   "pointer": [
+    "specs",
+    {
+     "id": "fe_block"
+    },
+    "per_sd"
+   ],
+   "value": -0.017800882129614944,
+   "lo": -0.033487038470543184,
+   "hi": -0.0018672723555080246,
+   "headline": "Heat-load coefficient within 2 km blocks -0.0178 per SD (-0.0335 to -0.0019)"
+  },
+  {
+   "id": "SEED-OLS-J24",
+   "experiment": "ECOLOGY-J24",
+   "fire": "Jasper 2024",
+   "population": "27,448 labelled cells with pine share",
+   "split": "OLS on all rows",
+   "model": "OLS, 8 standardized predictors (Q2 model)",
+   "features": "as HEAT-OLS-J24",
+   "endpoint": "nbr_recovery_ratio_2026",
+   "units": "ratio per SD of log(1 + seed distance)",
+   "vintage": "retrospective",
+   "issue_status": "exploratory association",
+   "uncertainty": "1,000 block-bootstrap draws",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/seed_distance.json",
+   "pointer": [
+    "ols_log_seed",
+    "ratio_2026",
+    "per_sd"
+   ],
+   "value": 0.07877929314282842,
+   "lo": 0.0627144220828301,
+   "hi": 0.09302536239979095,
+   "headline": "Seed-distance coefficient on the NBR ratio +0.0788 per SD (+0.0627 to +0.0930): farther cells regained more"
+  },
+  {
+   "id": "SEED-OLS-J24-ADJDEFICIT",
+   "experiment": "ECOLOGY-J24",
+   "fire": "Jasper 2024",
+   "population": "27,448 labelled cells with pine share",
+   "split": "OLS on all rows",
+   "model": "OLS, 8 standardized predictors (Q2 model)",
+   "features": "as HEAT-OLS-J24",
+   "endpoint": "minus control-adjusted NDVI deficit 2026",
+   "units": "NDVI per SD of log(1 + seed distance)",
+   "vintage": "retrospective",
+   "issue_status": "exploratory association",
+   "uncertainty": "1,000 block-bootstrap draws",
+   "status": "current",
+   "release": "rc3-candidate",
+   "data_version": "v3",
+   "artifact": "experiments/results/followups/seed_distance.json",
+   "pointer": [
+    "ols_log_seed",
+    "neg_deficit_2026_adj",
+    "per_sd"
+   ],
+   "value": -0.0008945987629783107,
+   "lo": -0.007681497352106585,
+   "hi": 0.005168830848359184,
+   "headline": "Seed-distance coefficient on the control-adjusted NDVI deficit -0.0009 per SD (-0.0077 to +0.0052): no difference"
   }
  ],
  "archived": [
