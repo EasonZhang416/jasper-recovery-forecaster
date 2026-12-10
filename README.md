@@ -72,7 +72,7 @@ On phones the map first shows a still picture of the default view, and the live 
 | ERA5-Land | `data/raw/era5land_ee_jja_summary_2000-2026.csv` | Copernicus Climate Change Service; contains modified C3S information |
 | ESA WorldCover 2021 | `tree_frac_2021` | ESA, CC BY 4.0 |
 | CanVec 1:50,000 Transport (2018) | `data/raw/canvec_roads_trails_jasper.geojson` | Natural Resources Canada, Open Government Licence – Canada |
-| iNaturalist / GBIF plant records | `inat_*` columns in the Jasper cell table | per record: CC0, CC BY or CC BY-NC, as set by each observer |
+| iNaturalist / GBIF plant records | `inat_*` columns in the Jasper cell table; per-block, per-cell and per-observer counts in `data/derived/v3/inat_counts_*` (observers numbered, not named) | per record, as set by each observer: mixed CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-ND and no licence (all rights reserved; 174 of the 930 records kept). `data/derived/v2/inat_postfire_research_cells.csv` (one row per record with observer, date, taxon, licence and cell) was published in rc2-2026-12-10 and remains in its history; whether to keep distributing it is a team decision. |
 | Sentinel-2 cloudless 2023 basemap | live map tiles and **`site/img/map-preview.webp`** | EOX IT Services GmbH, **CC BY-NC-SA 4.0**. The preview image is a derivative and is shared under CC BY-NC-SA 4.0, not MIT. |
 | MapLibre GL JS 5.24.1 | `site/vendor/` | BSD-3-Clause (`site/vendor/maplibre-LICENSE.txt`), byte-identical to the npm release |
 

@@ -23,6 +23,15 @@ Method (see DECISIONS.md for why):
   Jasper can be tested 1-2 years ahead (stages 1-2); Chetamon from fall 2023 up to 3 years
   ahead (stages 2-4). Jasper's 2029-2030 forecasts (stages 5-6, treated as stage 4) have no
   matching history and are extrapolations.
+- Round 3 (WP7): a third benchmark, a one-parameter saturating curve
+  next NDVI = current NDVI + k x (pre-fire NDVI - current NDVI), with one k in [0, 1] fitted by
+  least squares on the same training transitions as the forest at each origin and fold
+  (k = sum(gap x delta) / sum(gap^2), gap = pre - current). If the training gaps cannot
+  identify k (fewer than MIN_CURVE_ROWS rows or sum(gap^2) ~ 0) the predefined fallback is the
+  stage-increment benchmark and the row says so. Every backtest row reports, for forest,
+  curve, stage increment and persistence, MAE, RMSE and bias defined as mean(observed -
+  predicted), plus the forest's 10-90 coverage, width and interval score, and paired spatial
+  block bootstrap intervals for forest minus stage and curve minus forest.
 """
 from __future__ import annotations
 
@@ -42,6 +51,8 @@ SITE = ["dnbr_x1000", "heat_load_index", "topographic_wetness_index", "slope_deg
 Q = [0.1, 0.5, 0.9]
 ALPHA = 0.2  # 10-90 central interval
 MAX_STAGE = 4
+MIN_CURVE_ROWS = 200
+N_PAIR_BOOT = 4000
 
 
 def qrf() -> RandomForestQuantileRegressor:
@@ -84,6 +95,7 @@ class StepModel:
         self.n_rows = int(len(rows))
         self.med = rows[SITE].median()
         self.stage_median = rows.groupby("stage").delta.median()
+        self.curve = fit_curve(rows)
         self.model = qrf().fit(self._X(rows), rows.delta.to_numpy(float))
 
     def _X(self, X: pd.DataFrame) -> np.ndarray:
@@ -96,6 +108,19 @@ class StepModel:
     def increment(self, stage: int) -> float:
         st = min(stage, MAX_STAGE)
         return float(self.stage_median.get(st, self.stage_median.iloc[-1]))
+
+
+def fit_curve(rows: pd.DataFrame) -> dict:
+    """Least-squares k for next = cur + k (pre - cur), pinned to [0, 1]; training rows only."""
+    gap = (rows.ndvi_pre - rows.ndvi_prev).to_numpy(float); dl = rows.delta.to_numpy(float)
+    ok = np.isfinite(gap) & np.isfinite(dl)
+    gg = float(gap[ok] @ gap[ok])
+    identified = int(ok.sum()) >= MIN_CURVE_ROWS and gg > 1e-9
+    k_raw = float(gap[ok] @ dl[ok] / gg) if gg > 0 else float("nan")
+    return {"k": float(np.clip(k_raw, 0, 1)) if identified else None, "k_unclipped": k_raw, "rows": int(ok.sum()),
+            "identified": bool(identified), "pinned": bool(identified and not 0 <= k_raw <= 1),
+            "gap_sd": float(np.std(gap[ok])) if ok.any() else None,
+            "fallback": None if identified else "stage_increment"}
 
 
 def step_paths(model: StepModel, start: pd.DataFrame, start_stage: int, n_years: int) -> dict:
@@ -118,6 +143,13 @@ def step_paths(model: StepModel, start: pd.DataFrame, start_stage: int, n_years:
     for k in range(n_years):
         cur = np.clip(cur + model.increment(start_stage + 1 + k), -0.2, 1.0); vals.append(cur.copy())
     paths["inc"] = np.column_stack(vals)
+    if model.curve["identified"]:
+        cur = start.ndvi_prev.to_numpy(float).copy(); pre = start.ndvi_pre.to_numpy(float); vals = []
+        for k in range(n_years):
+            cur = cur + model.curve["k"] * (pre - cur); vals.append(cur.copy())
+        paths["curve"] = np.column_stack(vals)
+    else:
+        paths["curve"] = paths["inc"].copy()
     return paths
 
 
@@ -130,16 +162,35 @@ def interval_score(obs, lo, hi, alpha=ALPHA) -> float:
     return float(np.mean((hi - lo) + (2 / alpha) * (lo - obs) * (obs < lo) + (2 / alpha) * (obs - hi) * (obs > hi)))
 
 
-def _score(obs, paths, k, persist) -> dict:
+def paired_block_ci(err_a, err_b, blocks, seed: int = C.SEED) -> dict:
+    """Mean of |err_a| - |err_b| with a 95% interval from resampling whole spatial blocks."""
+    dif = np.abs(err_a) - np.abs(err_b)
+    tab = pd.DataFrame({"b": blocks, "d": dif}).groupby("b").d.agg(["sum", "size"])
+    idx = np.random.default_rng(seed).integers(0, len(tab), (N_PAIR_BOOT, len(tab)))
+    est = tab["sum"].to_numpy()[idx].sum(1) / tab["size"].to_numpy()[idx].sum(1)
+    lo, hi = np.quantile(est, [0.025, 0.975])
+    return {"mae_difference": float(dif.mean()), "lo": float(lo), "hi": float(hi), "blocks": int(len(tab)),
+            "draws": N_PAIR_BOOT, "spans_zero": bool(lo <= 0 <= hi)}
+
+
+def _score(obs, paths, k, persist, blocks=None) -> dict:
     lo, med, hi = paths[0.1][:, k], paths[0.5][:, k], paths[0.9][:, k]
     ok = np.isfinite(obs)
     o = obs[ok]
-    return {"years_ahead": k + 1, "cells": int(ok.sum()), "missing_outcome": int((~ok).sum()),
-            "model": _err(o, med[ok]) | {"coverage_10_90": float(((o >= lo[ok]) & (o <= hi[ok])).mean()),
-                                          "mean_band_width": float((hi[ok] - lo[ok]).mean()),
-                                          "interval_score": interval_score(o, lo[ok], hi[ok])},
-            "stage_increment": _err(o, paths["inc"][ok, k]),
-            "persistence": _err(o, persist[ok])}
+    out = {"years_ahead": k + 1, "cells": int(ok.sum()), "missing_outcome": int((~ok).sum()),
+           "bias_definition": "mean(observed - predicted)",
+           "model": _err(o, med[ok]) | {"coverage_10_90": float(((o >= lo[ok]) & (o <= hi[ok])).mean()),
+                                         "mean_band_width": float((hi[ok] - lo[ok]).mean()),
+                                         "interval_score": interval_score(o, lo[ok], hi[ok])},
+           "stage_increment": _err(o, paths["inc"][ok, k]),
+           "saturating_curve": _err(o, paths["curve"][ok, k]),
+           "persistence": _err(o, persist[ok])}
+    if blocks is not None:
+        b = np.asarray(blocks)[ok]
+        out["paired"] = {"forest_minus_stage": paired_block_ci(o - med[ok], o - paths["inc"][ok, k], b),
+                         "curve_minus_forest": paired_block_ci(o - paths["curve"][ok, k], o - med[ok], b),
+                         "curve_minus_stage": paired_block_ci(o - paths["curve"][ok, k], o - paths["inc"][ok, k], b)}
+    return out
 
 
 def rolling_origin(fire: str, start_df: pd.DataFrame, pool: pd.DataFrame, origin: int, start_stage: int,
@@ -153,15 +204,18 @@ def rolling_origin(fire: str, start_df: pd.DataFrame, pool: pd.DataFrame, origin
     start = start_df[SITE].copy()
     start["ndvi_pre"] = start_df[pre_col].to_numpy(); start["ndvi_prev"] = start_df[prev_col].to_numpy()
     n = len(start_df); H = len(obs_years)
-    P = {q: np.full((n, H), np.nan) for q in Q + ["inc"]}
+    P = {q: np.full((n, H), np.nan) for q in Q + ["inc", "curve"]}
     blocks = start_df.block_2km_merged.to_numpy()
     within = bool((train_all.src == fire).any())
+    curves = []
     if not within:  # no history of this fire before the origin: one fit, new-fire use
-        P = step_paths(StepModel(train_all), start, start_stage, H)
+        sm = StepModel(train_all)
+        P = step_paths(sm, start, start_stage, H); curves.append(sm.curve)
     for tr, te in (folds(blocks) if within else []):
         test_blocks = set(blocks[te])
         rows = train_all[~((train_all.src == fire) & train_all.block.isin(test_blocks))]
-        p = step_paths(StepModel(rows), start.iloc[te], start_stage, H)
+        sm = StepModel(rows)
+        p = step_paths(sm, start.iloc[te], start_stage, H); curves.append(sm.curve)
         for q in P:
             P[q][te] = p[q]
     persist = start_df[prev_col].to_numpy(float)
@@ -169,11 +223,33 @@ def rolling_origin(fire: str, start_df: pd.DataFrame, pool: pd.DataFrame, origin
            "start_stage": start_stage, "test_blocks": int(len(np.unique(blocks))),
            "training_rows": {s: int((train_all.src == s).sum()) for s in ("jasper", "chetamon")},
            "training_target_years": sorted(int(y) for y in train_all.target_year.unique()),
-           "training_stages": sorted(int(s) for s in train_all.stage.unique())}
+           "training_stages": sorted(int(s) for s in train_all.stage.unique()),
+           "curve_fits": {"k": [c["k"] for c in curves], "rows": [c["rows"] for c in curves],
+                          "identified": all(c["identified"] for c in curves), "pinned_any": any(c["pinned"] for c in curves),
+                          "fallback": next((c["fallback"] for c in curves if c["fallback"]), None)}}
     for k, y in enumerate(obs_years):
-        res[str(y)] = _score(start_df[f"ndvi_{y}"].to_numpy(float), P, k, persist)
+        res[str(y)] = _score(start_df[f"ndvi_{y}"].to_numpy(float), P, k, persist, blocks)
         res[str(y)]["target_stage"] = start_stage + 1 + k
     return res
+
+
+def segments(backtests: list[dict]) -> list[dict]:
+    """Per chart segment (Jasper target year), which history tests that stage and horizon (WP7)."""
+    out = []
+    for i, y in enumerate(C.FORECAST_YEARS):
+        stage = 3 + i
+        tested = [{"backtest": f"{b['fire']} {b['origin']} -> {yy}", "years_ahead": r["years_ahead"],
+                   "coverage_10_90": r["model"]["coverage_10_90"], "cells": r["cells"]}
+                  for b in backtests for yy, r in b.items()
+                  if isinstance(r, dict) and r.get("target_stage") == min(stage, 99) and r.get("years_ahead") == i + 1]
+        stage_any = [f"{b['fire']} {b['origin']} -> {yy}" for b in backtests for yy, r in b.items()
+                     if isinstance(r, dict) and r.get("target_stage") == stage]
+        out.append({"year": y, "jasper_stage": stage, "years_ahead": i + 1,
+                    "status": "tested at this stage and horizon" if tested else (
+                        "stage analogue only (Chetamon reached this stage, not at this horizon)" if stage_any else "extrapolation"),
+                    "tested_by": tested, "stage_analogues": stage_any,
+                    "joint_coverage": "not guaranteed: each quantile path is stepped on its own, so a cell's 10-90 band is not a joint interval over years"})
+    return out
 
 
 def run(d: pd.DataFrame, c: pd.DataFrame) -> dict:
@@ -216,4 +292,6 @@ def run(d: pd.DataFrame, c: pd.DataFrame) -> dict:
         "chetamon_cells_used": int(len(k)),
         "chetamon_cohort": klog,
         "stage_median_increment": {str(int(s)): float(v) for s, v in model.stage_median.items()},
+        "curve_full_fit": model.curve,
+        "segments": segments(backtests),
     }

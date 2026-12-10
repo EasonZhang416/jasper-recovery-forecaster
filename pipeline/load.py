@@ -42,8 +42,25 @@ def check_derived() -> dict:
     for name, h in v["files"].items():
         _need((C.DERIVED / name).exists() and _sha(C.DERIVED / name) == h, f"{name} in {C.DERIVED} does not match VERSION.json")
     for name, h in v["parents_v1"].items():
-        if (C.RAW / name).exists():
-            _need(_sha(C.RAW / name) == h, f"data/raw/{name} changed since data version {v['version']} was built")
+        # A declared parent that is missing fails, like a changed one (round 3, WP3).
+        _need((C.RAW / name).exists(), f"data/raw/{name} is a declared parent of data version {v['version']} but is missing")
+        _need(_sha(C.RAW / name) == h, f"data/raw/{name} changed since data version {v['version']} was built")
+    v3 = check_v3()
+    return {**v, "version": v3["version"], "extends": v3["extends"], "files_v3": v3["files"]}
+
+
+def check_v3() -> dict:
+    """v3 files exist and match VERSION.json, and the v2 files they extend are unchanged."""
+    import json
+    vf = C.DERIVED_V3 / "VERSION.json"
+    _need(vf.exists(), f"Missing {vf}. Build it with: JASPER_PACKAGE=... python -m upstream.build_v3")
+    v = json.loads(vf.read_text())
+    for name, h in v["files"].items():
+        _need((C.DERIVED_V3 / name).exists(), f"{name} is declared in {vf} but is missing")
+        _need(_sha(C.DERIVED_V3 / name) == h, f"{name} in {C.DERIVED_V3} does not match VERSION.json")
+    for name, h in v["parents_v2"].items():
+        _need((C.DERIVED / name).exists(), f"v2 parent {name} is missing")
+        _need(_sha(C.DERIVED / name) == h, f"v2 parent {name} changed since v3 was built")
     return v
 
 
@@ -147,6 +164,14 @@ def load_chetamon() -> pd.DataFrame:
                        "in_package_forest_table"], C.CHETAMON_V2.name)
     released = pd.read_csv(C.CHETAMON_CELLS, usecols=["cell_id", "seed_source_dist_m"])
     _need(set(released.cell_id) == set(c.cell_id[c.in_package_forest_table]), "v2 Chetamon table does not contain the released forest cells")
+    # v3: band-specific outcome support for every eligible-at-issue cell (round 3, WP2)
+    sup = pd.read_csv(C.DERIVED_V3 / "chetamon_outcome_support.csv")
+    _need(set(sup.cell_id) == set(c.cell_id[c.eligible_at_issue.astype(bool)]), "v3 outcome support must list every eligible-at-issue cell")
+    keep = ["cell_id", "valid_px_nbr_2023", "valid_px_nbr_2024", "valid_px_nbr_2025", "valid_px_nbr_2026",
+            "valid_px_ndvi_2026", "support_nbr_ratio_y2", "support_ndvi_gate_v2", "support_ndvi_deficit_y4"]
+    c = c.merge(sup[keep], on="cell_id", how="left")
+    for k in ("support_nbr_ratio_y2", "support_ndvi_gate_v2", "support_ndvi_deficit_y4"):
+        c[k] = c[k].astype("boolean").fillna(False).astype(bool)
     return apply_heat_load(c, C.CHETAMON_HLI)
 
 

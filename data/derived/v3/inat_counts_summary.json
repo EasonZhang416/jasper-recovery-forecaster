@@ -1,0 +1,84 @@
+{
+ "records": 930,
+ "cells": 311,
+ "blocks": 45,
+ "observers": 207,
+ "taxa": 160,
+ "filter_steps": {
+  "inat_rows": 16102,
+  "research_grade": 11516,
+  "not_obscured": 11457,
+  "accuracy_le_100m": 7710,
+  "post_fire": 3840,
+  "unique_ids": 3840,
+  "in_forest_cells": 931
+ },
+ "gbif": {
+  "gbif_rows": 9310,
+  "gbif_from_inaturalist": 9206,
+  "gbif_not_inaturalist": 104,
+  "kept_records_also_in_gbif": 728
+ },
+ "licences_records_in_forest_cells": {
+  "cc-by-nc": 471,
+  "none (all rights reserved)": 174,
+  "cc-by": 153,
+  "cc0": 123,
+  "cc-by-nc-nd": 9,
+  "cc-by-sa": 1
+ },
+ "licences_records_in_labelled_cells": {
+  "cc-by-nc": 471,
+  "none (all rights reserved)": 174,
+  "cc-by": 153,
+  "cc0": 122,
+  "cc-by-nc-nd": 9,
+  "cc-by-sa": 1
+ },
+ "introduced_taxa_counts": {
+  "Achillea millefolium": 25,
+  "Trifolium pratense": 10,
+  "Linaria dalmatica": 7,
+  "Leucanthemum vulgare": 6,
+  "Trifolium repens": 6,
+  "Cirsium arvense": 5,
+  "Taraxacum officinale": 4,
+  "Crepis tectorum": 4,
+  "Lappula squarrosa": 3,
+  "Centaurea stoebe": 3,
+  "Plantago major": 3,
+  "Ranunculus acris": 2,
+  "Sisymbrium loeselii": 2,
+  "Clematis tangutica": 2,
+  "Agropyron cristatum": 2,
+  "Astragalus cicer": 1,
+  "Potentilla argentea": 1,
+  "Phleum pratense": 1,
+  "Erucastrum gallicum": 1,
+  "Descurainia sophia": 1,
+  "Tragopogon dubius": 1,
+  "Bromus inermis": 1,
+  "Vicia cracca": 1,
+  "Linaria vulgaris": 1,
+  "Melilotus officinalis": 1,
+  "Fallopia convolvulus": 1,
+  "Melilotus albus": 1,
+  "Tanacetum vulgare": 1
+ },
+ "introduced_flag_source": "iNaturalist taxon 'introduced' attribute for the place queried (not a local invasive-species determination)",
+ "supports": [
+  "record shares by label",
+  "block, observer and cell cluster bootstraps (one clustering at a time)",
+  "leave-top-observer-out shares (top_observer)",
+  "recorded-cell sets for effort bias"
+ ],
+ "does_not_support": [
+  "resampling two clusterings jointly (observers within blocks)",
+  "re-filtering by date, accuracy or licence",
+  "crediting individual observers (needs the governed record table)"
+ ],
+ "inputs": {
+  "inaturalist_plants_2018-2026_jasper.csv": "21d354991e2c1ffab71363ad35c18519c05b2b28e17763bb9d93175e9a9de4a5",
+  "gbif_plants_2018-2026_jasper.csv": "0291ce1184ef6d6764041cc4a899f626ee6af4393c54da4ff7400a26ce0e3728"
+ }
+}
