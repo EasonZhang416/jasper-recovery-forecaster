@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = "site/data/report.json"
 CHAL = "experiments/results/challengers.json"
 EIGHT = "experiments/results/eight_visits/scores.json"
+FU = "experiments/results/followups/"
+FOLLOWUPS = [FU + f for f in ("early_warning.json", "transfer_std.json", "q2_robust.json", "seed_distance.json")]
 
 COMMON_J = {"fire": "Jasper 2024", "population": "27,456 labelled burned forest cells (100 m)",
             "split": "10-fold spatial block CV, 91 merged 2 km blocks"}
@@ -134,6 +136,44 @@ CLAIMS: list[dict] = [
      "model": "severity only", "features": "initial dNBR", "endpoint": "useful visits (proxy)", "units": "useful visits out of 8", "vintage": "fall 2023",
      "issue_status": "exploratory demonstration", "uncertainty": "1,000 random draws per random selector", "value": [EIGHT, "selectors", "severity_only", "hits"],
      "text": "Severity-only selection found {v:.0f} of 8"},
+    # Manuscript follow-ups (10 Dec 2026, experiments/followups.py): exploratory, retrospective
+    {"id": "UPDATE-F25-AUC", "experiment": "UPDATE-F25 (exploratory)", **COMMON_J, "model": "HistGradientBoosting",
+     "features": "ASOF-J24 factors + summer-2025 NBR + summer-2025 CMI anomaly", "endpoint": "lagging_q25", "units": "AUC",
+     "vintage": "out-of-fold; a fall-2025 update (needs summer-2025 images and moisture), not a fall-2024 warning",
+     "issue_status": "exploratory retrospective update issued one summer after ASOF-J24; Daymet 2025 itself was released in 2026",
+     "uncertainty": "1,000 block-bootstrap resamples", "value": [FU + "early_warning.json", "rows", {"id": "F25-NBR-CMI"}, "auc"],
+     "interval": [FU + "early_warning.json", "rows", {"id": "F25-NBR-CMI"}, "auc_ci"],
+     "text": "Fall-2025 update (adds 2025 NBR and CMI) AUC {v:.3f} ({lo:.3f}-{hi:.3f}); exploratory, one summer later than the fall-2024 warning"},
+    {"id": "PERSIST-F25-AUC", "experiment": "UPDATE-F25 (exploratory)", **COMMON_J, "model": "no model: 2025 NBR recovery ratio",
+     "features": "nbr_pre, nbr_post, nbr_2025", "endpoint": "lagging_q25", "units": "AUC", "vintage": "fall 2025",
+     "issue_status": "exploratory benchmark for UPDATE-F25", "uncertainty": "1,000 block-bootstrap resamples",
+     "value": [FU + "early_warning.json", "rows", {"id": "PERSIST-2025"}, "auc"], "interval": [FU + "early_warning.json", "rows", {"id": "PERSIST-2025"}, "auc_ci"],
+     "text": "No-model 2025 recovery ratio AUC {v:.3f} ({lo:.3f}-{hi:.3f}): most of the fall-2025 gain is persistence"},
+    {"id": "TRANSFER-C22-SEVZ-AUC", "experiment": "TRANSFER-C22 (exploratory variant)", "fire": "Chetamon 2022 (trained on Jasper 2024)",
+     "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support", "split": "zero-shot: one fit on all Jasper transfer cells",
+     "model": "HistGradientBoosting", "features": "10 transfer factors, dNBR z-scored within each fire", "endpoint": "bottom 25% of 2024 NBR recovery ratio within severity",
+     "units": "AUC", "vintage": "initial assessment (Oct 2022)", "issue_status": "exploratory retrospective cross-fire test",
+     "uncertainty": "1,000 block-bootstrap resamples (18 blocks)", "value": [FU + "transfer_std.json", "rows", {"id": "dnbr_z"}, "auc"],
+     "interval": [FU + "transfer_std.json", "rows", {"id": "dnbr_z"}, "auc_ci"],
+     "text": "Transfer with severity standardized within each fire AUC {v:.3f} ({lo:.3f}-{hi:.3f}); no gain over raw dNBR"},
+    {"id": "HEAT-OLS-J24-BLOCKFE", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "27,448 labelled cells with pine share", "split": "OLS within 2 km blocks",
+     "model": "OLS, 8 standardized predictors, block fixed effects", "features": "as HEAT-OLS-J24", "endpoint": "nbr_recovery_ratio_2026",
+     "units": "ratio per SD of heat load", "vintage": "retrospective", "issue_status": "exploratory robustness check (Q2 specification curve)",
+     "uncertainty": "1,000 block-bootstrap draws", "value": [FU + "q2_robust.json", "specs", {"id": "fe_block"}, "per_sd"],
+     "interval": [FU + "q2_robust.json", "specs", {"id": "fe_block"}],
+     "text": "Heat-load coefficient within 2 km blocks {v:+.4f} per SD ({lo:+.4f} to {hi:+.4f})"},
+    {"id": "SEED-OLS-J24", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "27,448 labelled cells with pine share", "split": "OLS on all rows",
+     "model": "OLS, 8 standardized predictors (Q2 model)", "features": "as HEAT-OLS-J24", "endpoint": "nbr_recovery_ratio_2026",
+     "units": "ratio per SD of log(1 + seed distance)", "vintage": "retrospective", "issue_status": "exploratory association",
+     "uncertainty": "1,000 block-bootstrap draws", "value": [FU + "seed_distance.json", "ols_log_seed", "ratio_2026", "per_sd"],
+     "interval": [FU + "seed_distance.json", "ols_log_seed", "ratio_2026"],
+     "text": "Seed-distance coefficient on the NBR ratio {v:+.4f} per SD ({lo:+.4f} to {hi:+.4f}): farther cells regained more"},
+    {"id": "SEED-OLS-J24-ADJDEFICIT", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "27,448 labelled cells with pine share", "split": "OLS on all rows",
+     "model": "OLS, 8 standardized predictors (Q2 model)", "features": "as HEAT-OLS-J24", "endpoint": "minus control-adjusted NDVI deficit 2026",
+     "units": "NDVI per SD of log(1 + seed distance)", "vintage": "retrospective", "issue_status": "exploratory association",
+     "uncertainty": "1,000 block-bootstrap draws", "value": [FU + "seed_distance.json", "ols_log_seed", "neg_deficit_2026_adj", "per_sd"],
+     "interval": [FU + "seed_distance.json", "ols_log_seed", "neg_deficit_2026_adj"],
+     "text": "Seed-distance coefficient on the control-adjusted NDVI deficit {v:+.4f} per SD ({lo:+.4f} to {hi:+.4f}): no difference"},
 ]
 
 ARCHIVED = [

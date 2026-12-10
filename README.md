@@ -43,6 +43,12 @@ Every number below is read from the named artifact; `tests/test_claims.py` fails
 | `EIGHT-C22-PROPOSED` | Exploratory eight-visit demo: the proposed rule found 0 useful visits of 8 | EIGHT-VISIT-C22 (exploratory) | exploratory demonstration; protocol not approved; not blinded | `experiments/results/eight_visits/scores.json` |
 | `EIGHT-C22-RANDOM` | Accessibility-matched random selection averaged 0.32 useful visits of 8 | EIGHT-VISIT-C22 (exploratory) | exploratory demonstration | `experiments/results/eight_visits/scores.json` |
 | `EIGHT-C22-SEVERITY` | Severity-only selection found 2 of 8 | EIGHT-VISIT-C22 (exploratory) | exploratory demonstration | `experiments/results/eight_visits/scores.json` |
+| `UPDATE-F25-AUC` | Fall-2025 update (adds 2025 NBR and CMI) AUC 0.973 (0.968-0.977); exploratory, one summer later than the fall-2024 warning | UPDATE-F25 (exploratory) | exploratory retrospective update issued one summer after ASOF-J24; Daymet 2025 itself was released in 2026 | `experiments/results/followups/early_warning.json` |
+| `PERSIST-F25-AUC` | No-model 2025 recovery ratio AUC 0.942 (0.930-0.953): most of the fall-2025 gain is persistence | UPDATE-F25 (exploratory) | exploratory benchmark for UPDATE-F25 | `experiments/results/followups/early_warning.json` |
+| `TRANSFER-C22-SEVZ-AUC` | Transfer with severity standardized within each fire AUC 0.687 (0.616-0.739); no gain over raw dNBR | TRANSFER-C22 (exploratory variant) | exploratory retrospective cross-fire test | `experiments/results/followups/transfer_std.json` |
+| `HEAT-OLS-J24-BLOCKFE` | Heat-load coefficient within 2 km blocks -0.0178 per SD (-0.0335 to -0.0019) | ECOLOGY-J24 | exploratory robustness check (Q2 specification curve) | `experiments/results/followups/q2_robust.json` |
+| `SEED-OLS-J24` | Seed-distance coefficient on the NBR ratio +0.0788 per SD (+0.0627 to +0.0930): farther cells regained more | ECOLOGY-J24 | exploratory association | `experiments/results/followups/seed_distance.json` |
+| `SEED-OLS-J24-ADJDEFICIT` | Seed-distance coefficient on the control-adjusted NDVI deficit -0.0009 per SD (-0.0077 to +0.0052): no difference | ECOLOGY-J24 | exploratory association | `experiments/results/followups/seed_distance.json` |
 <!-- claims:end -->
 
 ## Rebuild the data

@@ -1,0 +1,198 @@
+{
+ "status": "exploratory, retrospective, development data (Jasper 2024; Chetamon 2022 for transfer); not confirmatory",
+ "question": "Does one more summer of data (2025 NBR and 2025 CMI anomaly) improve the early warning?",
+ "endpoint": "lagging_q25 (bottom 25% of the 2026 NBR recovery ratio within severity class); 27,456 cells; 10-fold spatial block CV; 1,000 block draws",
+ "issue_time_rule": "ASOF-J24 is the fall-2024 warning (inputs public by 31 Oct 2024; still uses the 2026 perimeter and the 2023-2026 clear-view rule). Any row with a 2025 input is a fall-2025 update: it can only be issued after summer 2025 and warns one summer ahead of the 2026 outcome, not two. The CMI anomaly comes from Daymet 2025 (released 2026); a real fall-2025 issue would need a near-real-time source such as ERA5-Land.",
+ "label_coupling": "The label uses NBR 2026 relative to NBR 2023 and 2024. NBR 2025 is one year closer to the outcome, so most of its gain is persistence; the PERSIST-2025 row measures how much the model adds beyond it.",
+ "ratio_2025_missing": 0,
+ "rows": [
+  {
+   "id": "ASOF-J24",
+   "issue_time": "fall 2024 (31 Oct 2024)",
+   "name": "Fall-2024 inputs only (registered ASOF-J24)",
+   "n_features": 32,
+   "auc": 0.8948408823702418,
+   "auc_ci": {
+    "lo": 0.8770920559371568,
+    "hi": 0.9110794717015964,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.6800699300699301,
+    "recall": 0.6799708667152221
+   }
+  },
+  {
+   "id": "F25-CMI",
+   "issue_time": "fall 2025 update",
+   "name": "+ summer-2025 CMI anomaly",
+   "n_features": 33,
+   "auc": 0.8997377035194136,
+   "auc_ci": {
+    "lo": 0.8837272110310905,
+    "hi": 0.9144346767022717,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.6848776223776224,
+    "recall": 0.6847778587035688
+   },
+   "minus_asof": {
+    "difference": 0.004896821149171782,
+    "lo": 0.0014909536082319014,
+    "hi": 0.008468602238881054,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "F25-NBR",
+   "issue_time": "fall 2025 update",
+   "name": "+ summer-2025 NBR",
+   "n_features": 33,
+   "auc": 0.9723528438219444,
+   "auc_ci": {
+    "lo": 0.9670779125870297,
+    "hi": 0.9767582027515495,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.8412004662004662,
+    "recall": 0.8410779315367808
+   },
+   "minus_asof": {
+    "difference": 0.07751196145170258,
+    "lo": 0.06459905028763352,
+    "hi": 0.0918596218867097,
+    "draws": 1000
+   },
+   "minus_persistence": {
+    "difference": 0.030415373562644232,
+    "lo": 0.023694747079716683,
+    "hi": 0.037844714490092655,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "F25-NBR-CMI",
+   "issue_time": "fall 2025 update",
+   "name": "+ summer-2025 NBR and CMI anomaly (the test asked for)",
+   "n_features": 34,
+   "auc": 0.97268424537085,
+   "auc_ci": {
+    "lo": 0.9677624436580078,
+    "hi": 0.9770006680371806,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.8401806526806527,
+    "recall": 0.8400582665695557
+   },
+   "minus_asof": {
+    "difference": 0.07784336300060812,
+    "lo": 0.06523133159131683,
+    "hi": 0.09229237151897804,
+    "draws": 1000
+   },
+   "minus_persistence": {
+    "difference": 0.030746775111549773,
+    "lo": 0.02348292144988668,
+    "hi": 0.038752098288692596,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "F25-NBR-NDVI-CMI",
+   "issue_time": "fall 2025 update",
+   "name": "+ summer-2025 NBR, NDVI and CMI anomaly",
+   "n_features": 35,
+   "auc": 0.9778821830919632,
+   "auc_ci": {
+    "lo": 0.9734172252292093,
+    "hi": 0.9818271328287419,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.8559149184149184,
+    "recall": 0.8557902403495994
+   },
+   "minus_asof": {
+    "difference": 0.08304130072172133,
+    "lo": 0.06986179002433968,
+    "hi": 0.09836726387575215,
+    "draws": 1000
+   },
+   "minus_persistence": {
+    "difference": 0.035944712832662984,
+    "lo": 0.02825473635854322,
+    "hi": 0.044581316489853015,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "RETRO-J24",
+   "issue_time": "retrospective (inputs to May 2026)",
+   "name": "RETRO-J24, 43 factors (includes 2025 CMI)",
+   "n_features": 43,
+   "auc": 0.9085724135128157,
+   "auc_ci": {
+    "lo": 0.8931823619846497,
+    "hi": 0.922353972292635,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.6993006993006993,
+    "recall": 0.6991988346686089
+   },
+   "minus_asof": {
+    "difference": 0.01373153114257386,
+    "lo": 0.008900048582469861,
+    "hi": 0.018875894186861333,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "UPDATE-J25",
+   "issue_time": "retrospective first-summer update",
+   "name": "RETRO-J24 + 2025 NBR and NDVI (registered UPDATE-J25)",
+   "n_features": 45,
+   "auc": 0.9785046345175942,
+   "auc_ci": {
+    "lo": 0.9743607395435253,
+    "hi": 0.9823620901013527,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.8572261072261073,
+    "recall": 0.857101238164603
+   },
+   "minus_asof": {
+    "difference": 0.08366375214735233,
+    "lo": 0.0704739649395478,
+    "hi": 0.0987582671556257,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "PERSIST-2025",
+   "issue_time": "fall 2025 update",
+   "name": "No model: 2025 NBR recovery ratio alone (lower = flagged)",
+   "n_features": 3,
+   "auc": 0.9419374702593002,
+   "auc_ci": {
+    "lo": 0.9296656929740595,
+    "hi": 0.9525991588666204,
+    "n": 1000
+   },
+   "top25": {
+    "precision": 0.7768065268065268,
+    "recall": 0.7766933721777131
+   },
+   "minus_asof": {
+    "difference": 0.04709658788905835,
+    "lo": 0.0349376176374226,
+    "hi": 0.06051263544493737,
+    "draws": 1000
+   }
+  }
+ ]
+}
