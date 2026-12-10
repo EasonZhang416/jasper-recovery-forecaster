@@ -4,6 +4,54 @@
  "cells": 27465,
  "label": "lagging_q25",
  "target": "nbr_recovery_ratio_2026",
+ "release": "rc2-2026-12-10",
+ "data_version": "v2",
+ "corrects": "8cf26f28471d640028a3a0ff09847e7bba3eb782",
+ "features": [
+  "dnbr_x1000",
+  "ndvi_pre",
+  "ndvi_post",
+  "heat_load_index",
+  "topographic_wetness_index",
+  "slope_deg",
+  "elevation_m",
+  "seed_source_dist_m",
+  "scanfi2020_pine_share",
+  "scanfi2020_age_years",
+  "nbr_pre",
+  "nbr_post",
+  "scanfi2020_biomass_t_ha",
+  "scanfi2020_height_m",
+  "prefire_ndvi_trend_per_yr",
+  "gs_cmi_anom_2024_mm",
+  "gs_cmi_anom_2025_mm",
+  "northness",
+  "eastness",
+  "tree_frac_2021",
+  "scanfi2020_lodgepolePine_cc_pct",
+  "scanfi2020_otherConiferous_cc_pct",
+  "scanfi2020_broadleaf_cc_pct",
+  "scanfi2020_douglasFir_cc_pct",
+  "scanfi2020_total_closure_pct",
+  "clear_obs_2023",
+  "clear_obs_2024",
+  "nb300_dnbr_x1000",
+  "nb300_ndvi_post",
+  "nb300_nbr_post",
+  "nb300_ndvi_pre",
+  "nb300_seed_source_dist_m",
+  "nb300_hi",
+  "nb300_count",
+  "nb600_dnbr_x1000",
+  "nb600_ndvi_post",
+  "nb600_nbr_post",
+  "nb600_ndvi_pre",
+  "nb600_seed_source_dist_m",
+  "nb600_hi",
+  "nb600_count",
+  "nb300_dnbr_contrast",
+  "nb600_dnbr_contrast"
+ ],
  "files": [
   {
    "file": "core.bin",
@@ -330,7 +378,7 @@
    "script": "pipeline/models.py",
    "rows": 27465,
    "bytes": 357064,
-   "sha256": "ab5e0ba399d4ed0d7d637330b5c1459b54801c4cea4fb30cf82bb2da84f8a3bd",
+   "sha256": "a72aacc11207bba704e27c5537bf51a57ab0950959c487fea41c870b3d6d432f",
    "format": "pack",
    "arrays": [
     {
@@ -420,7 +468,7 @@
    "script": "pipeline/models.py",
    "rows": 27465,
    "bytes": 988776,
-   "sha256": "4baa2af1b744dac912fee24242e12582bb48ddbce065845e60aa87664aa6573a",
+   "sha256": "d6967ee62fc8e989ffe6f191793908664c89755c35c1fd96d3702147c16d1c21",
    "format": "pack",
    "arrays": [
     {
@@ -474,7 +522,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_gs_cmi_anom_2025_mm",
+     "key": "shap_prefire_ndvi_trend_per_yr",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -484,7 +532,7 @@
      "rounding_decimals": 4
     },
     {
-     "key": "shap_prefire_ndvi_trend_per_yr",
+     "key": "shap_gs_cmi_anom_2025_mm",
      "dtype": "int16",
      "scale": 0.0001,
      "nodata": -32768,
@@ -574,24 +622,24 @@
      "rounding_decimals": 1
     },
     {
-     "key": "value_gs_cmi_anom_2025_mm",
-     "dtype": "int16",
-     "scale": 0.01,
-     "nodata": -32768,
-     "offset": 823980,
-     "length": 27465,
-     "unit": "mm vs 2000-2023",
-     "rounding_decimals": 2
-    },
-    {
      "key": "value_prefire_ndvi_trend_per_yr",
      "dtype": "int16",
      "scale": 1e-05,
      "nodata": -32768,
-     "offset": 878912,
+     "offset": 823980,
      "length": 27465,
      "unit": "NDVI per year",
      "rounding_decimals": 5
+    },
+    {
+     "key": "value_gs_cmi_anom_2025_mm",
+     "dtype": "int16",
+     "scale": 0.01,
+     "nodata": -32768,
+     "offset": 878912,
+     "length": 27465,
+     "unit": "mm vs 2000-2023",
+     "rounding_decimals": 2
     },
     {
      "key": "value_scanfi2020_age_years",
@@ -610,7 +658,7 @@
    "script": "pipeline/forecast.py",
    "rows": 27465,
    "bytes": 659184,
-   "sha256": "dcc70853a4ea88f2439714fa591d50135e1dcd2b2ff7ed3cd9ef75cf4bcfc011",
+   "sha256": "3d21e8a71fa28d28a6f7557fa5c82bcd1357df11c2547cfa301841098303ab92",
    "format": "pack",
    "arrays": [
     {
@@ -739,8 +787,8 @@
    "file": "scenarios.bin",
    "script": "pipeline/scenarios.py",
    "rows": 27465,
-   "bytes": 164796,
-   "sha256": "200c7d191150ec9c569b72d87686c9a6d5f5e2fb834f29d124634938db1001ca",
+   "bytes": 219732,
+   "sha256": "468f2f795b36a825c61da47492c53d70e82910b4766c47c072ba7de9297a083b",
    "format": "pack",
    "arrays": [
     {
@@ -772,6 +820,26 @@
      "length": 27465,
      "unit": "probability",
      "rounding_decimals": 4
+    },
+    {
+     "key": "outside_local_drier",
+     "dtype": "uint8",
+     "scale": 1.0,
+     "nodata": 255,
+     "offset": 164796,
+     "length": 27465,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
+     "key": "outside_local_wetter",
+     "dtype": "uint8",
+     "scale": 1.0,
+     "nodata": 255,
+     "offset": 192264,
+     "length": 27465,
+     "unit": "",
+     "rounding_decimals": 0
     }
    ]
   },
@@ -779,8 +847,8 @@
    "file": "priority.bin",
    "script": "pipeline/priority.py",
    "rows": 27465,
-   "bytes": 274660,
-   "sha256": "75ddac9a6b4250ca88b27cb3c0fb82da86e47fb6f4422e942c01134445bfc92d",
+   "bytes": 384520,
+   "sha256": "3e8e6269120bf7c4c448f21128e5f795212f32a6f20d54e19f9c12a2b9f1a3c7",
    "format": "pack",
    "arrays": [
     {
@@ -832,6 +900,16 @@
      "length": 27465,
      "unit": "m",
      "rounding_decimals": 0
+    },
+    {
+     "key": "cell_id",
+     "dtype": "int32",
+     "scale": 1.0,
+     "nodata": -2147483648,
+     "offset": 274660,
+     "length": 27465,
+     "unit": "package cell_id",
+     "rounding_decimals": 0
     }
    ]
   },
@@ -840,7 +918,7 @@
    "script": "pipeline/transfer.py",
    "rows": 3917,
    "bytes": 82272,
-   "sha256": "fe0ba97c3fa5e8dd7d6bce0745641c65231c860f6d7b3fd817cf9b61552d14cb",
+   "sha256": "07cb0199e81587de95a8f74b4c1d22bc35e083fa7f4b0141b4f632868df3515b",
    "format": "pack",
    "arrays": [
     {
@@ -965,8 +1043,8 @@
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 29845,
-   "sha256": "3e3d78a7e41c07f6080dd454cca727a613042d9651160372d9f9df8781dafaba",
+   "bytes": 46049,
+   "sha256": "ee0c6172b5747f2e2e053452b589ede06a3a07213b7eb10773da603ea0fd1345",
    "format": "json",
    "rounding_decimals": 4
   }

@@ -427,7 +427,8 @@ function fmtVal(f, x) {
 
 function bindControls() {
   const p = $("#panel-body");
-  p.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => { state.layer = b.dataset.layer; redraw(); });
+  // Leaving the risk layer ends any what-if, so coming back starts from what actually happened.
+  p.querySelectorAll("[data-layer]").forEach(b => b.onclick = () => { state.layer = b.dataset.layer; if (state.layer !== "risk") state.summer = "observed"; redraw(); });
   p.querySelectorAll("[data-gapyear]").forEach(b => b.onclick = () => { state.gapYear = +b.dataset.gapyear; redraw(); });
   p.querySelectorAll("[data-fcq]").forEach(b => b.onclick = () => { state.fcQ = b.dataset.fcq; redraw(); });
   // Sliders update in place, so dragging and arrow keys keep working

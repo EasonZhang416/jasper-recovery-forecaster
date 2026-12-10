@@ -122,7 +122,7 @@ for (const summer of ["drier", "wetter"]) {
 // 1b. Cross-layer state (second audit, ticket 4). Legacy index 62 is the cell the audit used;
 // it is resolved to its stable package cell_id first. On Risk the card shows the baseline; with
 // a what-if it shows the what-if and names it; leaving Risk shows the baseline again, with no
-// what-if left on the card, legend, flag or explanation. Repeated for a second cell, with slow
+// what-if left on the card, legend, flag or explanation, and returning to Risk starts from the baseline. Repeated for a second cell, with slow
 // pack downloads and rapid changes, and after a deep-link reload.
 {
   const pri = await pack("priority");
