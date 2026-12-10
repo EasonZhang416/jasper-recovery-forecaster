@@ -1,7 +1,7 @@
 // Site checks, run before every deploy. Exits non-zero if any check fails.
 // - accessibility (axe, serious and critical), console errors, failed requests
 // - numbers on screen against report.json, read from the elements that show them
-// - behaviour: what-if card matches the map, keyboard focus survives controls, zero weights,
+// - behaviour: what-if card matches the map, cross-layer card state (Risk -> drier -> Forecast -> Risk), exports, keyboard focus survives controls, zero weights,
 //   phone buttons before the live map, bad links, skip link, tap lands on the drawn square,
 //   failed downloads retry or show an error, no WebGL
 // Usage: node tests/site/checks.mjs <base-url> <out-dir> [--no-links]
@@ -116,6 +116,64 @@ for (const summer of ["drier", "wetter"]) {
   if (!chip.startsWith(pctTxt(v))) fail("what-if card matches map", `${summer} cell ${cell}: card "${chip}", map ${pctTxt(v)}`);
   const flagged = (await page.textContent("#cell-detail")).includes("Flagged");
   if (flagged !== (v >= report.classifier.main.cutoff)) fail("what-if flag", `${summer} cell ${cell}`);
+  await ctx.close();
+}
+
+// 1b. Cross-layer state (second audit, ticket 4). Legacy index 62 is the cell the audit used;
+// it is resolved to its stable package cell_id first. On Risk the card shows the baseline; with
+// a what-if it shows the what-if and names it; leaving Risk shows the baseline again, with no
+// what-if left on the card, legend, flag or explanation. Repeated for a second cell, with slow
+// pack downloads and rapid changes, and after a deep-link reload.
+{
+  const pri = await pack("priority");
+  const legacy = 62, legacyCellId = Math.round(pri.cell_id[legacy]);
+  results.text.legacy_index_62_cell_id = String(legacyCellId);
+  const d = scen.dprob_drier_0;
+  let second = -1;
+  for (let i = 0; i < d.length; i++) if (i !== legacy && Math.abs(d[i]) > 0.05 && risk.p_main[i] > 0.2 && risk.p_main[i] < 0.8) { second = i; break; }
+  const chipText = page => page.locator("#cell-detail p").filter({ has: page.locator(".risk-chip") }).innerText();
+  const settle = async page => { await page.waitForSelector("#cell-detail .risk-chip"); await page.waitForTimeout(400); };
+  for (const [cell, slow] of [[legacy, false], [second, false], [second, true]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const page = await ctx.newPage(); watch(page, `cross-layer ${cell}${slow ? " slow" : ""}`);
+    if (slow) await page.route("**/data/*.bin", async r => { await new Promise(res => setTimeout(res, 700)); await r.continue(); });
+    await page.goto(base + `#/map?layer=risk&panel=open&cell=${cell}&notour`); await ready(page); await settle(page);
+    const p0 = risk.p_main[cell], pd = Math.min(1, Math.max(0, p0 + d[cell]));
+    const exp = (txt, want, what) => { if (!txt.startsWith(pctTxt(want))) fail("cross-layer card", `${what} cell ${cell}: "${txt.slice(0, 60)}" want ${pctTxt(want)}`); };
+    exp(await chipText(page), p0, "risk baseline");
+    await page.selectOption("#summer", "drier");
+    if (slow) { await page.click("[data-layer=forecast]"); await page.click("[data-layer=risk]"); await page.selectOption("#summer", "drier"); }
+    await page.waitForFunction(() => document.querySelector("#scen-qual")); await settle(page);
+    exp(await chipText(page), pd, "drier");
+    if (!(await page.textContent("#legend")).includes("What-if")) fail("cross-layer legend", `drier legend has no what-if, cell ${cell}`);
+    if (!(await page.$("#shap-baseline-note"))) fail("cross-layer explanation", `drier card does not say the explanation is the baseline, cell ${cell}`);
+    await page.click("[data-layer=forecast]"); await page.waitForSelector("#fcYear"); await settle(page);
+    const fc = await chipText(page);
+    exp(fc, p0, "forecast layer");
+    if (fc.includes("what-if") || await page.$("#shap-baseline-note") || (await page.textContent("#legend")).includes("What-if")) fail("cross-layer forecast", `what-if text left on Forecast, cell ${cell}`);
+    if (page.url().includes("summer=")) fail("cross-layer address", `summer kept in the address on Forecast: ${page.url()}`);
+    await page.click("[data-layer=risk]"); await settle(page);
+    exp(await chipText(page), p0, "back to risk");
+    await page.selectOption("#summer", "drier"); await page.waitForFunction(() => document.querySelector("#scen-qual")); await settle(page);
+    const url = page.url(); await page.reload(); await ready(page); await settle(page);
+    exp(await chipText(page), pd, "deep-link reload");
+    const flagShown = (await chipText(page)).includes("Flagged") && !(await chipText(page)).includes("Not flagged");
+    if (flagShown !== (pd >= report.classifier.main.cutoff)) fail("cross-layer flag", `cell ${cell} after reload ${url}`);
+    await ctx.close();
+  }
+}
+
+// 1c. Field-visit exports carry the stable ID, release, spacing and the actual selected count
+{
+  const { ctx, page } = await fresh("#/replant?panel=open&notour");
+  await page.waitForSelector("#rank .rank-btn");
+  const leg = await page.textContent("#legend-replant");
+  if (/Replanting/i.test(leg)) fail("field-visit wording", leg.slice(0, 60));
+  const dl = page.waitForEvent("download"); await page.click("#dl-csv");
+  const lines = fs.readFileSync(await (await dl).path(), "utf8").trim().split("\n");
+  const head = lines[0].split(","), row = lines[1].split(",");
+  for (const k of ["cell_id", "release", "status", "crs", "min_separation_m", "requested", "selected"]) if (!head.includes(k)) fail("export columns", k);
+  if (+row[head.indexOf("selected")] !== lines.length - 1) fail("export selected count", `${row[head.indexOf("selected")]} vs ${lines.length - 1}`);
   await ctx.close();
 }
 

@@ -54,7 +54,8 @@ let writing = false;
 function writeHash() {
   const s = state, p = new URLSearchParams();
   if (s.view === "map") {
-    for (const k of ["layer", "summer", "fcQ", "basemap"]) if (s[k] !== DEFAULTS[k]) p.set(k, s[k]);
+    for (const k of ["layer", "fcQ", "basemap"]) if (s[k] !== DEFAULTS[k]) p.set(k, s[k]);
+    if (s.layer === "risk" && s.summer !== DEFAULTS.summer) p.set("summer", s.summer); // what-ifs exist only on the risk layer
     for (const k of ["year", "gapYear", "fcYear"]) if (s[k] !== DEFAULTS[k]) p.set(k, s[k]);
     if (s.observed) p.set("observed", "1");
     if (Number.isFinite(s.cell)) p.set("cell", s.cell);
@@ -114,12 +115,17 @@ function updateThemeBtn() {
     : '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>';
 }
 
-/* ---------- one source for risk numbers: map, card, flag, picker and legend all use these ---------- */
-const scenarioCase = () => R.scenarios.cases.find(c => c.id === `${state.summer}_0`);
+/* ---------- one source for risk numbers: map, card, flag, picker and legend all use these ----------
+   A what-if is active only on the risk layer with "what actually happened" off. Everywhere else the
+   card, flag and explanation show the as-it-happened (baseline) risk, so they always agree. */
+const activeSummer = () => (state.layer === "risk" && !state.observed) ? state.summer : "observed";
+const scenarioCase = () => R.scenarios.cases.find(c => c.id === `${activeSummer()}_0`);
 async function riskValues() {
+  const summer = activeSummer();
   const r = await D.pack("risk");
-  if (state.summer === "observed") return r.p_main;
-  const d = (await D.pack("scenarios"))[`dprob_${state.summer}_0`];
+  if (summer === "observed") return r.p_main;
+  const d = (await D.pack("scenarios"))[`dprob_${summer}_0`];
+  // Baseline and what-if come from the same cross-validation model, so the sum is already a probability.
   return r.p_main.map((v, i) => Math.min(1, Math.max(0, v + d[i])));
 }
 const isFlagged = p => Number.isFinite(p) && p >= R.classifier.main.cutoff;
@@ -139,7 +145,7 @@ async function layerValues() {
 function layerStyle() {
   const s = state;
   if (s.layer === "greenness" || s.layer === "forecast")
-    return { fn: rampFn(VIRIDIS, 0, 0.9), ramp: VIRIDIS, lo: "0 bare", hi: "0.9 thick forest", mid: "0.45" };
+    return { fn: rampFn(VIRIDIS, 0, 0.9), ramp: VIRIDIS, lo: "0 NDVI (bare)", hi: "0.9 NDVI (very green)", mid: "0.45" };
   if (s.layer === "gap")
     return { fn: rampFn(CIVIDIS, 0, 0.6), ramp: CIVIDIS, lo: "0 caught up", hi: "0.6 far behind", mid: "0.3" };
   if (s.layer === "risk" && s.observed)
@@ -154,14 +160,15 @@ function legendHtml() {
   if (s.layer === "gap") { t = `How far behind unburned forest, ${s.gapYear}`; sub = `Drop in greenness since 2023, minus the change in matched ${term("control", "unburned forest")} over the same years.`; }
   if (s.layer === "risk") {
     t = s.observed ? "What actually happened by 2026" : "Chance of being slow to recover";
-    const share = s.summer === "observed" ? R.classifier.main.flagged_share : scenarioCase().flagged_share;
+    const share = activeSummer() === "observed" ? R.classifier.main.flagged_share : scenarioCase().flagged_share;
     sub = s.observed ? `${term("slow", "Slow to recover")} = bottom 25% of recovery among spots that burned as hard.`
       : `${term("slow", "Slow")} = bottom 25% within its burn severity. Squares at ${pctN(R.classifier.main.cutoff)} or more are flagged.`;
-    if (!s.observed) flag = `<div class="s scen">${pctN(share)} of squares flagged${s.summer !== "observed" ? `. What-if: <strong>${SUMMERS[s.summer]}</strong> summer 2025, model sensitivity only` : ""}.</div>`;
+    if (!s.observed) flag = `<div class="s scen">${pctN(share)} of squares flagged${activeSummer() !== "observed" ? `. What-if: <strong>${SUMMERS[s.summer]}</strong> summer 2025, model sensitivity only` : ""}.</div>`;
   }
   if (s.layer === "forecast") {
     t = `Forecast greenness, summer ${s.fcYear}`;
-    sub = `${{ q50: "Middle estimate", q10: "Low end of the likely range", q90: "High end of the likely range" }[s.fcQ]}.${s.fcYear >= 2029 ? " Untested this far ahead." : ""}`;
+    const sup = R.forecast.horizon_support?.[String(s.fcYear)];
+    sub = `${{ q50: "Middle estimate", q10: "Low end of the likely range", q90: "High end of the likely range" }[s.fcQ]}. Not measured: a forecast.${sup && !sup.tested_by.length ? " An extrapolation: no past test reaches this far at this stage of recovery." : ""}`;
   }
   const body = st.cats
     ? `<div class="cats">${st.cats.map(([c, l]) => `<div class="cat"><span class="sw" style="background:${c}"></span>${l}</div>`).join("")}</div>`
@@ -281,8 +288,10 @@ function controlsHtml() {
 }
 
 function fcCoverageText() {
-  const cv = R.forecast.coverage_by_horizon;
-  return `In tests that only used data available at the time, the likely range held ${pctN(cv["1"].min)} to ${pctN(cv["1"].max)} of real values one year ahead and ${pctN(cv["2"].min)} to ${pctN(cv["2"].max)} two years ahead, not a steady 80%. 2029 and 2030 could not be tested.`;
+  const cv = R.forecast.coverage_by_horizon, words = { 1: "one year", 2: "two years", 3: "three years" };
+  const parts = Object.keys(cv).sort().map(h => `${cv[h].min === cv[h].max ? pctN(cv[h].min) : `${pctN(cv[h].min)} to ${pctN(cv[h].max)}`} ${words[h] || `${h} years`} ahead`);
+  const untested = Object.entries(R.forecast.horizon_support || {}).filter(([, v]) => !v.tested_by.length).map(([y]) => y);
+  return `In tests that only used data available at the time, the likely range held ${parts.join(", ")} of real values, not a steady 80%.${untested.length ? ` ${untested.join(" and ")} are extrapolations: no past test covers that stage of recovery.` : ""}`;
 }
 
 async function renderPanel() {
@@ -304,10 +313,14 @@ async function renderPanel() {
   bindControls();
   await refreshCell();
 }
+let cellSeq = 0;
 async function refreshCell() {
   const old = $("#cell-detail"); if (!old || !Number.isFinite(state.cell)) return;
+  const seq = ++cellSeq;
   try {
     const fresh = await cellDetail(state.cell);
+    if (seq !== cellSeq) return; // a newer selection or layer change is rendering
+    fresh.dataset.state = `${state.cell}|${state.layer}|${activeSummer()}`;
     $("#cell-detail")?.replaceWith(fresh);
   } catch (e) {
     $("#cell-detail").innerHTML = `<p class="small" role="alert">This square's details didn't load. <button type="button" class="btn" id="cell-retry">Try again</button></p>`;
@@ -322,14 +335,16 @@ async function cellDetail(i) {
   const wrap = document.createElement("div");
   wrap.id = "cell-detail";
   const sev = SEV_WORDS[core.severity[i]];
-  const p0 = risk.p_main[i], p = vals[i], flagged = isFlagged(p), scen = state.summer !== "observed" && state.layer === "risk";
+  const summer = activeSummer(), p0 = risk.p_main[i], p = vals[i], flagged = isFlagged(p), scen = summer !== "observed";
+  const outside = scen ? (await D.pack("scenarios"))[`outside_local_${summer}`]?.[i] === 1 : false;
   wrap.innerHTML = `<hr style="border:0;border-top:1px solid var(--line);margin:20px 0 14px">
   <div class="cell-head"><div><h2 tabindex="-1" id="cell-title">This square</h2><p class="small" style="margin:0">${core.lat[i].toFixed(4)}° N, ${Math.abs(core.lon[i]).toFixed(4)}° W · ${sev} ${g("dnbr")}</p></div>
   <button type="button" class="icon-btn" id="close-cell" aria-label="Close this square's details"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2"/></svg></button></div>
   <div class="row small" style="margin-top:8px" role="group" aria-label="Move to a neighbouring square">Next square:
     <button type="button" class="icon-btn" data-move="0,1">North</button><button type="button" class="icon-btn" data-move="0,-1">South</button>
     <button type="button" class="icon-btn" data-move="-1,0">West</button><button type="button" class="icon-btn" data-move="1,0">East</button></div>
-  ${Number.isFinite(p) ? `<p style="margin:12px 0 4px"><span class="risk-chip">${pct(p)} chance of being slow</span> ${flagged ? "<strong>Flagged</strong>" : "Not flagged"}${scen ? ` <span class="small">(${SUMMERS[state.summer].toLowerCase()} what-if; as it happened: ${pct(p0)})</span>` : ""}</p>
+  ${Number.isFinite(p) ? `<p style="margin:12px 0 4px"><span class="risk-chip">${pct(p)} chance of being slow</span> ${flagged ? "<strong>Flagged</strong>" : "Not flagged"}${scen ? ` <span class="small" id="scen-qual">(${SUMMERS[summer].toLowerCase()} what-if; as it happened: ${pct(p0)})</span>` : ""}</p>
+  ${outside ? `<p class="small note" role="note">This square's what-if moisture is outside the range seen at its own elevation, so the model is guessing beyond its local experience.</p>` : ""}
   <p class="small" style="margin:0">What actually happened: ${risk.label[i] === 1 ? "<strong>slow to recover</strong>" : "recovering at a normal pace"} by 2026.</p>` : `<p class="small">No risk rating: this square counts as unburned.</p>`}
   <dl class="kv">
     <dt>Greenness before the fire (2023)</dt><dd>${f2(rec.ndvi_2023[i])}</dd>
@@ -351,8 +366,9 @@ async function cellDetail(i) {
     const bars = [...items, { f: "other", label: `All other ${nOther} factors`, v: ex.shap_other[i], other: true }];
     const h = document.createElement("div");
     h.innerHTML = `<h3>Why this rating?</h3><p style="margin:0 0 6px">${sentence}</p>
-    <p class="small">The bars start from the model's starting point (${pct(base)}, the risk at its average score, which is lower than the average square's risk of ${pctN(R.shap.mean_predicted_risk)}) and add up to this square's ${pct(p0)}${scen ? " as it happened" : ""}. The last bar sums the other ${nOther} factors. ${g("shap")}</p>`;
-    h.appendChild(K.figure({ title: `Factors moved the risk from ${pct(base)} to ${pct(p0)}`, chart: K.contributions(bars, base, p0),
+    <p class="small">The bars start from the model's starting point (${pct(base)}, the risk at its average score, which is lower than the average square's risk of ${pctN(R.shap.mean_predicted_risk)}) and add up to this square's ${pct(p0)}${scen ? " as it happened" : ""}. The last bar sums the other ${nOther} factors. ${g("shap")}</p>
+    ${scen ? `<p class="small note" role="note" id="shap-baseline-note">This explanation is for the as-it-happened rating (${pct(p0)}). The ${SUMMERS[summer].toLowerCase()} what-if (${pct(p)}) has no explanation of its own.</p>` : ""}`;
+    h.appendChild(K.figure({ title: `Factors moved the risk from ${pct(base)} to ${pct(p0)}${scen ? " (as it happened)" : ""}`, chart: K.contributions(bars, base, p0),
       source: "Source: gradient boosting model, spatial cross-validation; TreeSHAP, rescaled from log-odds to percentage points (approximate)." }));
     wrap.appendChild(h);
   }
@@ -463,7 +479,7 @@ function drawReplant() {
   if (!priority) return;
   const sc = scores();
   if (mapRep?.getSource("rep")) M.setValues(mapRep, "rep", GR, sc, rampFn(VIRIDIS, 0, 1));
-  $("#legend-replant").innerHTML = `<div class="t">Replanting priority</div><div class="s">${weightSum() ? `Your weights: slow risk ${state.weights.risk}, distance to surviving trees ${state.weights.seed}, closeness to a road or trail ${state.weights.access}.` : "Choose at least one weight to rank squares."}</div>
+  $("#legend-replant").innerHTML = `<div class="t">Field-visit ranking</div><div class="s">${weightSum() ? `Your weights: slow risk ${state.weights.risk}, distance to surviving trees ${state.weights.seed}, closeness to a road or trail ${state.weights.access}.` : "Choose at least one weight to rank squares."}</div>
   <div class="ramp" style="background:${gradientCss(VIRIDIS)}"></div><div class="scale"><span>0 lower</span><span>0.5</span><span>1 higher</span></div>`;
   renderRankList(sc);
 }
@@ -474,10 +490,10 @@ function renderReplantPanel() {
   <p class="lede">Three things matter, and you choose how much each counts. Each is scaled from 0 to 1 across the burn.</p>
   ${slider("risk", "Chance of slow recovery", "From the model on the map page.")}
   ${slider("seed", "Far from surviving trees", "Fewer seeds blow in from far away, so natural regrowth tends to be slower.")}
-  ${slider("access", "Close to a road or trail", "Crews can reach these spots more easily; roads and trails come from Natural Resources Canada's 2018 map.")}
+  ${slider("access", "Close to a road or trail", "A travel proxy: straight-line distance to the nearest road or trail on Natural Resources Canada's 2018 map, not travel time or permission to enter.")}
   <div class="field"><label class="switch"><input type="checkbox" id="spread" ${state.spread ? "checked" : ""}> Keep picks at least ${R.priority.min_separation_m} m apart</label></div>
   <div class="btns"><button type="button" class="btn primary" id="dl-csv">Download top 500 (CSV)</button><button type="button" class="btn" id="dl-geojson">Download top 500 (GeoJSON)</button></div>
-  <p class="small" id="dl-note">Files list the weights you chose. The ranking is a starting point for a field visit, not a planting plan. Ties are broken by risk, then by square number.</p>
+  <p class="small" id="dl-note">Files list the weights you chose, the spacing, the release and the stable square ID. The ranking is a starting point for a field visit, not a planting plan, and it comes from a retrospective model (built after the fire). Ties are broken by risk, then by square number.</p>
   <h2 class="h3">Top 25 squares</h2><p class="small" id="tie-note" role="status"></p><ol class="rank" id="rank"></ol>`;
   ["risk", "seed", "access"].forEach(k => $(`#w-${k}`).addEventListener("input", e => {
     state.weights[k] = +e.target.value; $(`#w-${k}-val`).textContent = state.weights[k]; updateDownloads(); drawReplant();
@@ -519,19 +535,25 @@ function renderRankList(sc) {
 }
 function exportTop(kind) {
   if (!weightSum()) return;
-  const sc = scores(), idx = topIdx(sc, 500), w = state.weights;
-  const meta = `weights risk=${w.risk} seed_distance=${w.seed} access=${w.access}; min_separation_m=${state.spread ? R.priority.min_separation_m : 0}; ties broken by risk then cell index; source: Jasper Recovery Forecaster`;
+  const REQ = 500, sc = scores(), idx = topIdx(sc, REQ), w = state.weights, sep = state.spread ? R.priority.min_separation_m : 0;
+  const meta = { release: R.release.id, data_version: R.release.data_version, model: "RETRO-J24 gradient boosting, spatial cross-validation",
+    status: "retrospective (built after the fire; not an issue-date forecast)", crs: "EPSG:4326 (WGS 84), longitude/latitude",
+    cell_id: "package cell_id of the 100 m UTM 11N square (stable across releases)", eligible: R.priority.eligible,
+    weights: { risk: w.risk, seed_distance: w.seed, access: w.access }, requested: REQ, selected: idx.length, min_separation_m: sep,
+    ties: "broken by risk, then by square index", access_is: R.priority.access_is };
   let blob;
+  const cid = i => priority.cell_id ? Math.round(priority.cell_id[i]) : "";
   if (kind === "csv") {
-    const rows = idx.map((i, k) => [k + 1, i, core.lat[i].toFixed(6), core.lon[i].toFixed(6), sc[i].toFixed(4), priority.risk_s[i].toFixed(4), priority.seed_s[i].toFixed(4), priority.access_s[i].toFixed(4), Math.round(priority.seed_dist_m[i]), Math.round(priority.road_dist_m[i]), w.risk, w.seed, w.access].join(","));
-    blob = new Blob([`rank,cell_index,lat,lon,score,risk_scaled,seed_scaled,access_scaled,seed_distance_m,road_trail_distance_m,weight_risk,weight_seed,weight_access\n${rows.join("\n")}\n`], { type: "text/csv" });
+    const head = "rank,cell_id,cell_index,lat,lon,score,risk_scaled,seed_scaled,access_scaled,seed_distance_m,road_trail_distance_m,weight_risk,weight_seed,weight_access,min_separation_m,requested,selected,release,status,crs";
+    const rows = idx.map((i, k) => [k + 1, cid(i), i, core.lat[i].toFixed(6), core.lon[i].toFixed(6), sc[i].toFixed(4), priority.risk_s[i].toFixed(4), priority.seed_s[i].toFixed(4), priority.access_s[i].toFixed(4), Math.round(priority.seed_dist_m[i]), Math.round(priority.road_dist_m[i]), w.risk, w.seed, w.access, sep, REQ, idx.length, meta.release, "retrospective", "EPSG:4326"].join(","));
+    blob = new Blob([`${head}\n${rows.join("\n")}\n`], { type: "text/csv" });
   } else {
-    const fcOut = { type: "FeatureCollection", crs_note: "WGS 84 (EPSG:4326), coordinates are [longitude, latitude] as RFC 7946 requires", weights: w, note: meta,
+    const fcOut = { type: "FeatureCollection", crs_note: "WGS 84 (EPSG:4326), coordinates are [longitude, latitude] as RFC 7946 requires", metadata: meta,
       features: idx.map((i, k) => ({ type: "Feature", geometry: { type: "Point", coordinates: [+core.lon[i].toFixed(6), +core.lat[i].toFixed(6)] },
-        properties: { rank: k + 1, cell_index: i, score: +sc[i].toFixed(4), risk_scaled: +priority.risk_s[i].toFixed(4), seed_scaled: +priority.seed_s[i].toFixed(4), access_scaled: +priority.access_s[i].toFixed(4), seed_distance_m: Math.round(priority.seed_dist_m[i]), road_trail_distance_m: Math.round(priority.road_dist_m[i]) } })) };
+        properties: { rank: k + 1, cell_id: cid(i), cell_index: i, score: +sc[i].toFixed(4), risk_scaled: +priority.risk_s[i].toFixed(4), seed_scaled: +priority.seed_s[i].toFixed(4), access_scaled: +priority.access_s[i].toFixed(4), seed_distance_m: Math.round(priority.seed_dist_m[i]), road_trail_distance_m: Math.round(priority.road_dist_m[i]) } })) };
     blob = new Blob([JSON.stringify(fcOut)], { type: "application/geo+json" });
   }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `jasper_field_visits_top500.${kind}`; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `jasper_field_visits_top${REQ}.${kind}`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
@@ -574,7 +596,7 @@ function renderMethods() {
     <ul>
       <li>Why a square is slow. The factors show what the model leaned on, not what caused the slow recovery.</li>
       <li>Whether it works on other fires. On the 2022 Chetamon fire its AUC fell to ${tr.class_main.chetamon.auc.toFixed(2)} (see "Another fire").</li>
-      <li>What happens after 2028. The forecast was tested only one and two years ahead.</li>
+      <li>What happens after 2028. Jasper's 2029 and 2030 values are extrapolations; no past test reaches that stage of recovery.</li>
       <li>Which plants are growing back. Greenness from space can't tell young pine from grass or shrubs.</li>
       <li>Exact spots on the ground. Each square is 100 m across, and roads and trails come from a 2018 map.</li>
     </ul>`;
@@ -603,11 +625,12 @@ function renderMethods() {
       source: `Mean absolute TreeSHAP value across all squares, gradient boosting model. 12 of ${R.importance.length} factors shown.` }));
     const bts = R.forecast.backtests;
     const rows = [];
-    bts.forEach(b => Object.entries(b).forEach(([y, r]) => { if (r && r.years_ahead) rows.push([`${b.fire === "jasper" ? "Jasper" : "Chetamon"} ${y}, from ${b.origin}`, r.years_ahead, r.model.mae.toFixed(3), r.persistence.mae.toFixed(3), pctN(r.model.coverage_10_90)]); }));
-    $("#fcbt").appendChild(K.figure({ title: "The forecast beat a \"no change\" guess in every test, but its range is not a steady 80%",
-      chart: K.bars(rows.flatMap(r => [{ label: `${r[0]}: model`, v: +r[2] }, { label: `${r[0]}: no change`, v: +r[3], colour: "var(--axis-strong)" }]), { digits: 3, valueLabel: "average error in greenness (NDVI)" }),
-      source: "Each test only trains on summers up to the date the forecast is made, from either fire, and never on the test squares' own blocks.",
-      table: K.table(["Test", "Years ahead", "Model error", "\"No change\" error", "Inside the likely range"], rows) }));
+    bts.forEach(b => Object.entries(b).forEach(([y, r]) => { if (r && r.years_ahead) rows.push([`${b.fire === "jasper" ? "Jasper" : "Chetamon"} ${y}, from ${b.origin} (${b.use})`, r.years_ahead, r.model.mae.toFixed(3), r.stage_increment.mae.toFixed(3), r.persistence.mae.toFixed(3), pctN(r.model.coverage_10_90), r.model.interval_score.toFixed(3)]); }));
+    const beatsInc = rows.filter(r => +r[2] < +r[3]).length;
+    $("#fcbt").appendChild(K.figure({ title: `The forecast beat the typical-yearly-gain rule in ${beatsInc} of ${rows.length} tests, and its range is not a steady 80%`,
+      chart: K.bars(rows.flatMap(r => [{ label: `${r[0]}: model`, v: +r[2] }, { label: `${r[0]}: typical yearly gain`, v: +r[3], colour: "var(--axis-strong)" }]), { digits: 3, valueLabel: "average error in greenness (NDVI)" }),
+      source: "Each test trains only on summers up to the date the forecast is made, from either fire, and never on the test squares' own blocks. \"Typical yearly gain\" adds the median one-year change of the training rows at each stage of recovery.",
+      table: K.table(["Test", "Years ahead", "Model error", "Typical yearly gain error", "\"No change\" error", "Inside the likely range", "Interval score"], rows) }));
     $("#fcbt").insertAdjacentHTML("beforeend", `<p>${fcCoverageText()} Typical forecast greenness for 2030 is ${f2(R.forecast.median_by_year["2030"])}, against ${f2(R.forecast.observed_median["2023"])} before the fire.</p>`);
   }
   if (tab === "checks") {
@@ -622,6 +645,8 @@ function renderMethods() {
     <div id="releases"></div>
     <h2>The label doesn't leak much</h2>
     <p>The slow-to-recover cut-offs were set from all burned squares. Setting them from the training blocks only changes ${pctN(1 - lf.label_agreement_with_published)} of labels and gives AUC ${lf.auc.toFixed(3)}. Missing values (pine share in ${R.cells.missing_filled_by_model.scanfi2020_pine_share ?? 0} squares) are handled inside each training fold, never filled from test squares.</p>
+    <h2>Harder tests</h2>
+    <p>Holding out five contiguous south-to-north strips, with a ${(R.stress_tests.northing_holdouts_main.exclusion_m / 1000).toLocaleString()} km gap, the main model scores AUC ${R.stress_tests.northing_holdouts_main.auc.toFixed(3)} and the fall-2024-inputs version ${R.stress_tests.northing_holdouts_as_of.auc.toFixed(3)}. The neighbourhood factors reach 600 m, so gaps smaller than that still let test-square information into training. Judging squares by their absolute 2026 burn index instead of the recovery ratio changes ${pctN(R.stress_tests.absolute_nbr_target.labels_changed_share)} of labels; the published model scores ${R.stress_tests.absolute_nbr_target.original_model_auc_on_new_target.toFixed(3)} on that target and a model retrained for it ${R.stress_tests.absolute_nbr_target.retrained_auc.toFixed(3)}. A second no-model rule, which ranks each square only against training squares of the same severity, scores ${R.arithmetic_benchmarks.rank_within_class.auc.toFixed(3)} (the published rule ${R.arithmetic_benchmarks.published.auc.toFixed(3)}).</p>
     <h2>Skill by burn severity</h2><div id="bysev"></div>`;
     $("#ladder").appendChild(K.figure({ title: "A rule with no model reaches most of the way; the full model adds the rest",
       chart: K.bars(B.map(b => ({ label: b.name, v: b.auc, colour: b.id === "main" ? "var(--accent)" : "var(--axis-strong)" })), { max: 1, digits: 3, valueLabel: "AUC (0.5 = coin flip)" }),
@@ -640,6 +665,8 @@ function renderMethods() {
     <div class="grid-2"><div id="tr-bars"></div><div><h3 style="margin-top:14px">Where it went wrong at Chetamon</h3><div class="mini-map" id="map-chet"></div><div class="legend legend-static" id="legend-chet"></div></div></div>
     <h2>How the two fires were matched</h2>
     <p>Chetamon burned in September and October 2022. Both fires are described the same way: the first image after the fire (October 2022 for Chetamon), the first severity assessment, and recovery to the second summer (2024 for Chetamon, 2026 for Jasper), with the same severity thresholds. ${tr.n_chetamon.toLocaleString()} Chetamon squares had that first image. An earlier version used Chetamon's summer-2023 image and later severity map, which mixed up the stages and gave AUC ${fv.toFixed(2)}.</p>
+    <h2>One change at a time</h2>
+    <p>The first release described Chetamon's distance to surviving trees from its summer-2023 burn map, a later stage than its October 2022 image. The table changes one thing per row. Rows A and B share one Jasper model, so B differs from A only in that distance.</p><div id="tr-ladder"></div>
     <p>At Jasper's cutoff the model flagged ${pctN(cm.flagged_share)} of Chetamon squares instead of 25%. Its probabilities are off for the new fire: Brier score ${cm.brier.toFixed(3)}, against ${cm.brier_constant.toFixed(3)} for guessing 25% everywhere. Adjusting the probabilities on half of Chetamon's blocks and testing on the other half brings the Brier score to ${cm.recalibrated.brier.toFixed(3)}, but can't improve the ranking. The recovery-ratio model transfers worse still (R² ${tr.reg_main.chetamon.r2.toFixed(2)}, where 0 means no better than guessing the average).</p>`;
     $("#tr-bars").appendChild(K.figure({ title: "Skill fell on the second fire, but stayed above chance",
       chart: K.bars([
@@ -648,6 +675,9 @@ function renderMethods() {
         { label: "Logistic, Jasper", v: tr.class_lr.jasper_cv.auc }, { label: "Logistic, Chetamon", v: tr.class_lr.chetamon.auc, colour: "var(--pos)" },
       ], { max: 1, digits: 2, valueLabel: "AUC (0.5 = coin flip)" }),
       source: `Jasper: spatial cross-validation with the ${tr.features.length} factors known right after a fire. Chetamon: trained on all of Jasper, ${tr.n_chetamon.toLocaleString()} squares tested.` }));
+    const cc = tr.controlled_comparison;
+    if (cc) $("#tr-ladder").appendChild(K.table(["Row", "Squares", "AUC", "Brier (constant guess)", "Precision, top 25%", "R² (ratio)"],
+      cc.rows.map(r => [r.name, r.cells.toLocaleString(), r.auc.toFixed(3), `${r.brier.toFixed(3)} (${r.brier_constant.toFixed(3)})`, r.precision_at_25pct_budget.toFixed(2), r.ratio_r2.toFixed(2)])));
     initChetamon();
   }
   if (tab === "more") {
@@ -659,13 +689,13 @@ function renderMethods() {
     <h2>Summer 2025 was close to normal for the area</h2>
     <p>Across the area, the 2025 summer moisture index was ${Math.round(sm.area_anomaly_mm)} mm against the 2000–2023 normal, the ${ordinal(sm.rank_driest_of[0])} driest of ${sm.rank_driest_of[1]} summers, and ERA5-Land counted ${Math.round(sm.era5_jja_precip_pct)}% of normal June–August rain. Square by square the index ran from ${Math.round(sm.cell_anomaly_range_mm[0])} to ${Math.round(sm.cell_anomaly_range_mm[1])} mm, mostly because of elevation (correlation ${sm.corr_with_elevation.toFixed(2)}). Without this factor the model scores AUC ${w25.auc.toFixed(3)}.</p>
     <h2>The summer what-if measures the model, not the weather</h2>
-    <p>The what-if moves every square ${Math.round(mo.sd_mm)} mm drier or wetter (one standard deviation of the values the model saw), kept inside the ${Math.round(mo.train_min_mm)} to ${Math.round(mo.train_max_mm)} mm range it was trained on. Average change in risk: ${clim.map(s => `${SUMMERS[s.climate].toLowerCase()} ${s.mean_risk_change >= 0 ? "+" : "−"}${Math.abs(s.mean_risk_change * 100).toFixed(1)} points (${pctN(s.flagged_share)} flagged)`).join("; ")}.</p>
+    <p>The what-if moves every square ${Math.round(mo.sd_mm)} mm drier or wetter (one standard deviation of the values the model saw), kept inside the ${Math.round(mo.train_min_mm)} to ${Math.round(mo.train_max_mm)} mm range it was trained on. Each square is scored by the same cross-validation model as its map value, so "as it happened" equals the map. Average change in risk: ${clim.map(s => `${SUMMERS[s.climate].toLowerCase()} ${s.mean_risk_change >= 0 ? "+" : "−"}${Math.abs(s.mean_risk_change * 100).toFixed(1)} points (${pctN(s.flagged_share)} flagged)`).join("; ")}. That overall range is wide only because moisture tracks elevation: ${clim.map(s => `${pctN(s.outside_local_support_share)} of squares in the ${SUMMERS[s.climate].toLowerCase()} case`).join(" and ")} end up outside the range seen at their own elevation, and the card says so.</p>
     <h2>Moving surviving trees closer gives a result we don't trust</h2>
     <p>Each case moves the square's distance to surviving trees, and its neighbours' average distances, by the same amount. In the model, shrinking the distance tends to <em>raise</em> the chance of slow recovery, the opposite of what foresters expect. Squares far from surviving trees sit in the hardest-burned patches, where the burn index fell the most, so the recovery ratio can climb faster there. We think this reflects how the ratio is calculated, not how seeds spread, so this control is kept off the main map.</p>
     <div id="seed-bars"></div>`;
     $("#seed-bars").appendChild(K.figure({ title: "Closer trees raised predicted risk, which points the wrong way",
       chart: K.divergingBars(seed.filter(s => s.seed_shift_m !== 0).map(s => ({ label: `Trees ${Math.abs(s.seed_shift_m)} m ${s.seed_shift_m < 0 ? "closer" : "farther"}`, v: s.mean_risk_change * 100 })), { digits: 1, unit: " pts", valueLabel: "average change in chance of slow recovery (percentage points)" }),
-      source: "Every square's distance to surviving trees, and its 300 m and 600 m neighbourhood averages, shifted by the same amount (never below 0 m); gradient boosting model trained on all squares.",
+      source: "Every square's distance to surviving trees shifted by the same amount (never below 0 m), and its 300 m and 600 m neighbourhood averages recomputed from the shifted neighbours; same cross-validation models as the map.",
       table: K.table(["Shift", "Average change (points)"], seed.map(s => [`${s.seed_shift_m} m`, (s.mean_risk_change * 100).toFixed(2)])) }));
   }
   bindTerms();
@@ -693,6 +723,11 @@ async function initChetamon() {
 }
 
 /* ---------- about ---------- */
+function bioText() {
+  const b = R.biodiversity; if (!b) return "";
+  const u = b.units, f = b.introduced_flag, blk = f.difference_ci_pp.find(x => x.cluster === "block_2km_merged");
+  return `After the fire, ${u.records.toLocaleString()} research-grade iNaturalist plant records from ${u.observers} people fell in ${u.cells} of the ${u.labelled_cells_total.toLocaleString()} rated squares (${u.blocks} of the 2 km blocks). In slow-to-recover squares ${f.records_slow[0]} of ${f.records_slow[1]} records (${pctN(f.share_slow)}) were of plants iNaturalist marks as introduced, against ${f.records_other[0]} of ${f.records_other[1]} (${pctN(f.share_other)}) elsewhere. Resampling whole blocks, the difference could be anywhere from ${blk.lo_pp.toFixed(1)} to ${blk.hi_pp.toFixed(1)} percentage points, so it may be zero. Recorded squares lie a median ${Math.round(b.effort_bias.median_travel_proxy_m_recorded_cells)} m from a road or trail, against ${Math.round(b.effort_bias.median_travel_proxy_m_unrecorded_cells)} m for the rest, so the records show where people walk, not the whole burn. The "introduced" mark is not a local invasive-species finding, a photo of a tree species is not proof of seedlings, and a square with no records has unknown plants, not missing ones.`;
+}
 function renderAbout() {
   $("#about-body").innerHTML = `<h1>About this project</h1>
   <p class="summary">A student project for the STEM Fellowship National High School Big Data &amp; AI Challenge, 2026–27. It uses only open satellite, forest and climate data.</p>
@@ -705,6 +740,8 @@ function renderAbout() {
     <li>Can a model pick out the slow patches, and how much skill is left with only the inputs that were public in fall 2024? (The map and the Methods page answer this one.)</li>
     <li>Do plant sightings shared by the public on iNaturalist agree with the satellite picture?</li>
   </ol>
+  <h2>What the plant sightings can and can't say (question 5)</h2>
+  <p>${bioText()}</p>
   <h2>Who made it</h2>
   <p>Eason Zhang and teammates, as an entry in the 2026–27 STEM Fellowship challenge. The full team credit will appear here once it is confirmed. The code was written with an AI coding assistant; the research question, choices and interpretation are the team's.</p>
   <h2>Data and licences</h2>

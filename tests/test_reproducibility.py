@@ -27,7 +27,8 @@ def test_clean_run_matches(tmp_path):
     env = dict(os.environ, JASPER_OUT=str(tmp_path))
     subprocess.run([sys.executable, "-m", "pipeline.run"], cwd=ROOT, env=env, check=True)
     old, new = manifest(DATA), manifest(tmp_path)
-    assert [e["file"] for e in old["files"]] == [e["file"] for e in new["files"]]
+    from test_manifest_schema import diff_layout
+    assert diff_layout(old, new) == [], "manifest layout (files, arrays, scales, offsets, nodata, feature order) changed"
     differ = [eo["file"] for eo, en in zip(old["files"], new["files"]) if eo["sha256"] != en["sha256"]]
     if not differ:
         return

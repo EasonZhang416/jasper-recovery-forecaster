@@ -1,0 +1,28 @@
+{
+ "version": "v2",
+ "built_by": "python -m upstream.build",
+ "changes": [
+  "ticket 2: heat_load_index re-folded (McCune & Keon 2002 Eq. 1, circular fold about 45 deg)",
+  "ticket 3: Chetamon initial seed distance, initial QA and eligibility fields",
+  "ticket 5: post-fire research-grade iNaturalist records joined to cells",
+  "ticket 7: forest cells knowable at a fall-2024 issue but dropped by the 2025-2026 image rule"
+ ],
+ "parents_v1": {
+  "chetamon_100m_forest_cells_analysis.csv": "3497fdcf6b9ff6b47e99ab061f934af1d6861626be8955525937440b12b2a804",
+  "daymet_grid_2km_summer_moisture_2000-2025.csv": "a3f852952c0d5b088a4ffb7cd8a300bc7b6e69bfabe688a8750cf6f2fa07f12e",
+  "daymet_summer_area_mean_2000-2025.csv": "efa490944e6db292fa6f15ccd581bb6db4d170738e000a19fbc3944842477768",
+  "era5land_ee_jja_summary_2000-2026.csv": "74fae0e9343cd0ea9ad176ce375f7d328622f4a91bf1d8b4f7ec363142f306a7",
+  "jasper_100m_forest_cells_analysis.csv": "bc5b378c8dd0fa395f9acd653f3601ce163dd1182d635d8d89e181c5a30aef53",
+  "transfer_test_cells_jasper2024_chetamon2022.csv": "bcc44f9e7104f557df0c66f20e80a8fc1260a46d18c51859706b950f583035c4"
+ },
+ "files": {
+  "biodiversity_sources.json": "9727d54e790cf11a97d787410acc5990239465e8c4c4baac74fc36f941c79fcf",
+  "chetamon_100m_cells_v2.csv": "f80d0a200aba703bbef11686c5006eafbdf3111a1715432be3db5df14ee220b8",
+  "chetamon_cohort_summary.json": "f99c63b167ad1d38436abda98a45c0a6d2f99a08bc02618cbeda5e462db6a01f",
+  "chetamon_heat_load_cells.csv": "689762c6b9033f625844e8b679ad4606b0021d9820d6b76d3bce3c0e7ee79604",
+  "heat_load_summary.json": "f8da29ed74ff3f49dadbb3b4e061f6ee37524b14515f637fb3aadeef1a058e50",
+  "inat_postfire_research_cells.csv": "0a300dee03eeb84954b0301c87b3d432ac4098718f1dc7a72f14e8c5a634dffb",
+  "issue_time_fall2024_extra_cells.csv": "961ba9c27a5400f9e1aa51846255b4d80b31e378310461c4558a67b5fc714f22",
+  "jasper_heat_load_cells.csv": "c93053e697e1e1177264ed61b6ef3abfba86dea1382aaf0a8ec52a81d46d9546"
+ }
+}

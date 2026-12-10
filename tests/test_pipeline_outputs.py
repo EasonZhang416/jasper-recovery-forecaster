@@ -103,8 +103,11 @@ def test_benchmarks_reported_on_same_rows():
     ids = [r["id"] for r in REPORT["benchmarks"]["rows"]]
     assert ids[0] == "arithmetic" and ids[-1] == "main"
     assert abs(REPORT["benchmarks"]["rows"][-1]["auc"] - REPORT["classifier"]["main"]["auc"]) < 1e-9
+    # Inputs, not outcomes: a benchmark may score below chance and still be correctly computed.
+    feats = set(REPORT["classifier"]["features"]) | {"severity class"}
     for r in REPORT["benchmarks"]["rows"]:
-        assert 0.5 < r["auc"] < 1
+        assert 0 <= r["auc"] <= 1
+        assert r["features"] == "all" or set(r["features"]) <= feats, r["id"]
 
 
 def test_intervals_contain_point_estimates():

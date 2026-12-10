@@ -10,11 +10,11 @@ import time
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingRegressor, HistGradientBoostingClassifier, RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.metrics import r2_score, roc_auc_score
 
 from pipeline import config as C, load
-from pipeline.models import folds
+from pipeline.models import folds, gbm_classifier, gbm_regressor
 
 
 def add_features(d: pd.DataFrame) -> pd.DataFrame:
@@ -32,12 +32,11 @@ def cv_reg(d, feats, target, model="rf", mask=None):
     X = m[feats].to_numpy(float); y = m[target].to_numpy(float); g = m.block_2km_merged.to_numpy()
     p = np.zeros(len(y))
     for tr, te in folds(g):
-        if model == "rf":
+        if model == "rf":  # declared experiment configuration (first-version RF), not pipeline.models.rf_regressor
             mdl = RandomForestRegressor(n_estimators=200, min_samples_leaf=5, max_features=0.5, n_jobs=-1, random_state=C.SEED)
             X_ = np.nan_to_num(X, nan=-9999)
         else:
-            mdl = HistGradientBoostingRegressor(max_iter=600, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
-                                                l2_regularization=1.0, early_stopping=False, random_state=C.SEED); X_ = X
+            mdl = gbm_regressor(); X_ = X  # the production estimator (pipeline/models.py)
         p[te] = mdl.fit(X_[tr], y[tr]).predict(X_[te])
     return r2_score(y, p)
 
@@ -50,8 +49,7 @@ def cv_cls(d, feats, model="rf"):
             mdl = RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_depth=12, max_features="sqrt", n_jobs=-1, random_state=C.SEED)
             X_ = np.nan_to_num(X, nan=-9999)
         else:
-            mdl = HistGradientBoostingClassifier(max_iter=500, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=40,
-                                                 l2_regularization=1.0, early_stopping=False, random_state=C.SEED); X_ = X
+            mdl = gbm_classifier(); X_ = X  # the production estimator (pipeline/models.py)
         p[te] = mdl.fit(X_[tr], y[tr]).predict_proba(X_[te])[:, 1]
     return roc_auc_score(y, p)
 

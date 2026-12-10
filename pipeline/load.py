@@ -28,6 +28,39 @@ def _check_range(df: pd.DataFrame, col: str, lo: float, hi: float, name: str) ->
     _need(bad == 0, f"{name}: {bad} values of {col} outside [{lo}, {hi}]")
 
 
+def _sha(path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_derived() -> dict:
+    """v2 files exist, match VERSION.json, and were built from the v1 tables in data/raw/."""
+    import json
+    vf = C.DERIVED / "VERSION.json"
+    _need(vf.exists(), f"Missing {vf}. Build it with: JASPER_PACKAGE=... python -m upstream.build")
+    v = json.loads(vf.read_text())
+    for name, h in v["files"].items():
+        _need((C.DERIVED / name).exists() and _sha(C.DERIVED / name) == h, f"{name} in {C.DERIVED} does not match VERSION.json")
+    for name, h in v["parents_v1"].items():
+        if (C.RAW / name).exists():
+            _need(_sha(C.RAW / name) == h, f"data/raw/{name} changed since data version {v['version']} was built")
+    return v
+
+
+def apply_heat_load(df: pd.DataFrame, path, id_col: str = "cell_id") -> pd.DataFrame:
+    """Replace heat_load_index with the corrected value (ticket 2); keep the package value as _legacy."""
+    h = pd.read_csv(path).set_index("cell_id")
+    ids = df[id_col]
+    _need(ids.isin(h.index).all(), f"{path.name}: {int((~ids.isin(h.index)).sum())} cells have no corrected heat load")
+    legacy = h.heat_load_index_legacy.reindex(ids).to_numpy()
+    diff = np.nanmax(np.abs(legacy - df.heat_load_index.to_numpy()))
+    _need(diff < 1e-4, f"{path.name}: legacy heat load differs from the table by {diff}")
+    df = df.copy()
+    df["heat_load_index_legacy"] = df.heat_load_index
+    df["heat_load_index"] = h.heat_load_index.reindex(ids).to_numpy()
+    return df
+
+
 def load_jasper() -> pd.DataFrame:
     _need(C.JASPER_CELLS.exists(), f"Missing {C.JASPER_CELLS}. See README: put the raw package files in data/raw/.")
     d = pd.read_csv(C.JASPER_CELLS)
@@ -63,7 +96,7 @@ def load_jasper() -> pd.DataFrame:
     _need(lab.isna().sum() == (d.severity_class_cfs == "Unburned or unchanged").sum(),
           f"{name}: {C.LABEL} is missing outside the unburned class")
 
-    d = d.copy()
+    d = apply_heat_load(d, C.JASPER_HLI)
     d["ndvi_pre"], d["nbr_pre"] = d.ndvi_2023, d.nbr_2023
     d["ndvi_post"], d["nbr_post"] = d.ndvi_2024, d.nbr_2024
     # Control-adjusted greenness gap for each post-fire year, same method as deficit_2026_adj
@@ -99,7 +132,22 @@ def load_transfer() -> pd.DataFrame:
     _need(counts == {"jasper_2024": 27465, "chetamon_2022": 4806}, f"{name}: unexpected fire counts {counts}")
     _check_columns(t, C.FEATURES_TRANSFER + ["fire", "cell_id", "lon", "lat", "block_2km_merged",
                                              "lagging_q25", "nbr_recovery_ratio_y2", "deficit_y2_adj"], name)
-    return t
+    parts = [apply_heat_load(t[t.fire == "jasper_2024"], C.JASPER_HLI),
+             apply_heat_load(t[t.fire == "chetamon_2022"], C.CHETAMON_HLI)]
+    return pd.concat(parts).loc[t.index]
+
+
+def load_chetamon() -> pd.DataFrame:
+    """Every burned Chetamon cell (data version v2) with corrected heat load and initial fields."""
+    _need(C.CHETAMON_V2.exists(), f"Missing {C.CHETAMON_V2}")
+    c = pd.read_csv(C.CHETAMON_V2)
+    _need(len(c) == 5239 and c.cell_id.is_unique, f"{C.CHETAMON_V2.name}: expected 5,239 unique burned cells")
+    _check_columns(c, ["seed_source_dist_initial_m", "seed_source_dist_extended_m", "valid_px_ndvi_post2022ia",
+                       "valid_px_nbr_post2022ia", "eligible_at_issue", "outcome_available_2024", "initial_qa_pass",
+                       "in_package_forest_table"], C.CHETAMON_V2.name)
+    released = pd.read_csv(C.CHETAMON_CELLS, usecols=["cell_id", "seed_source_dist_m"])
+    _need(set(released.cell_id) == set(c.cell_id[c.in_package_forest_table]), "v2 Chetamon table does not contain the released forest cells")
+    return apply_heat_load(c, C.CHETAMON_HLI)
 
 
 def climate_scenarios() -> dict:

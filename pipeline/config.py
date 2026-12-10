@@ -20,6 +20,26 @@ ERA5_SUMMARY = RAW / "era5land_ee_jja_summary_2000-2026.csv"
 ROADS = RAW / "canvec_roads_trails_jasper.geojson"
 CHETAMON_CELLS = RAW / "chetamon_100m_forest_cells_analysis.csv"
 
+# Derived data version (2026-12-10, second audit). v1 = data/raw/ as released by the package.
+# v2 = data/derived/v2/, built by `python -m upstream.build` from the package rasters: corrected
+# heat load for both fires (ticket 2) and the Chetamon initial-condition cohort and seed
+# distance (ticket 3). The pipeline applies v2 on top of v1 and checks v2's recorded parents.
+DATA_VERSION = "v2"
+DERIVED = Path(os.environ.get("JASPER_DERIVED", ROOT / "data" / "derived" / DATA_VERSION))
+JASPER_HLI = DERIVED / "jasper_heat_load_cells.csv"
+CHETAMON_HLI = DERIVED / "chetamon_heat_load_cells.csv"
+CHETAMON_V2 = DERIVED / "chetamon_100m_cells_v2.csv"
+# Release identity written into report.json, manifest.json and every export.
+RELEASE = "rc2-2026-12-10"
+REFERENCE_SHA = "8cf26f28471d640028a3a0ff09847e7bba3eb782"  # audited release this candidate corrects
+# Experiment designations (ticket 1): every score in report.json names one of these.
+EXPERIMENTS = {
+    "RETRO-J24": "Within-Jasper retrospective reconstruction: labels from summer 2026, inputs partly published after the fire, spatial block CV.",
+    "ASOF-J24": "Same rows and folds as RETRO-J24 with only inputs public by 31 Oct 2024; still uses the 2026 perimeter and 2023-2026 clear-view rule, so it is not a dated replay.",
+    "TRANSFER-C22": "Trained on all of Jasper 2024 (retrospective), applied zero-shot to Chetamon 2022 described at its initial assessment (Oct 2022), outcome summer 2024.",
+    "FORECAST-BACKTEST": "Rolling-origin NDVI backtests: training rows have target summers no later than the issue date, from either fire; the forecast fire's own test blocks are excluded.",
+}
+
 # Headline label and recovery target (chosen by Eason, 2026-12-08; see DECISIONS.md)
 LABEL = "lagging_q25"
 LABEL_SHARE = 0.25

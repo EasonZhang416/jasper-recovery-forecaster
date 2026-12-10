@@ -29,6 +29,22 @@ def _neighbour_means(xy: np.ndarray, values: dict[str, np.ndarray], radius: floa
     return out
 
 
+def neighbour_matrix(xy: np.ndarray, radius: float):
+    """Sparse 0/1 matrix W with W[i, j] = 1 when j != i lies within `radius` of i."""
+    from scipy.sparse import coo_matrix
+    pairs = cKDTree(xy).query_pairs(r=radius, output_type="ndarray")
+    a, b = pairs[:, 0], pairs[:, 1]
+    n = len(xy)
+    return coo_matrix((np.ones(2 * len(a)), (np.r_[a, b], np.r_[b, a])), shape=(n, n)).tocsr()
+
+
+def neighbour_mean(W, v: np.ndarray) -> np.ndarray:
+    """Mean of v over each cell's neighbours (ignoring missing values), as _neighbour_means does."""
+    ok = np.isfinite(v)
+    num = W @ np.where(ok, v, 0.0); den = W @ ok.astype(float)
+    return np.divide(num, den, out=np.full(len(v), np.nan), where=den > 0)
+
+
 def add(d: pd.DataFrame) -> pd.DataFrame:
     d = d.copy()
     a = np.deg2rad(d.aspect_deg.fillna(0).to_numpy())

@@ -1,0 +1,932 @@
+inat_id,observed_on,taxon_name,taxon_rank,genus,introduced_flag,tree_taxon,user_login,license,positional_accuracy,cell_id
+234044621,2024-07-22,Hedysarum alpinum,species,Hedysarum,False,False,creature_librarian,cc-by-nc,8.0,27214
+241767022,2024-09-07,Pinus contorta latifolia,variety,Pinus,False,True,calebcatto,cc-by,14.0,13328
+246551677,2024-10-09,Achillea millefolium,species,Achillea,True,False,wildflower6,none (all rights reserved),11.0,27153
+246829217,2024-10-11,Populus balsamifera,species,Populus,False,True,docdez,cc0,3.0,2433
+246860304,2024-10-11,Populus balsamifera,species,Populus,False,True,docdez,cc0,4.0,2433
+246860506,2024-10-11,Rosa acicularis,species,Rosa,False,False,docdez,cc0,4.0,2433
+247430529,2024-10-14,Funaria hygrometrica,species,Funaria,False,False,docdez,cc0,4.0,3165
+262178783,2025-02-18,Oxytropis splendens,species,Oxytropis,False,False,ollief09,cc0,4.0,5460
+262179524,2025-02-18,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,ollief09,cc0,7.0,5720
+271338104,2025-04-18,Petasites frigidus,species,Petasites,False,False,acorn13,none (all rights reserved),5.0,6401
+278572186,2025-05-04,Taraxacum officinale,species,Taraxacum,True,False,acorn13,none (all rights reserved),4.0,958
+281383419,2025-05-14,Agoseris glauca,species,Agoseris,False,False,analisebeatty,none (all rights reserved),4.0,27258
+281531250,2025-05-16,Vicia americana,species,Vicia,False,False,forestgob1in,cc-by-nc,8.0,11897
+282275916,2025-05-18,Corydalis aurea,species,Corydalis,False,False,wildflower6,none (all rights reserved),5.0,6020
+284645257,2025-05-27,Taraxacum officinale,species,Taraxacum,True,False,wildflower6,none (all rights reserved),8.0,13053
+285750806,2025-05-31,Androsace septentrionalis,species,Androsace,False,False,michael_j_schulz,cc-by-nc,9.0,3254
+287035100,2025-06-04,Sisyrinchium montanum,species,Sisyrinchium,False,False,acorn13,none (all rights reserved),3.0,6445
+287035207,2025-06-04,Antennaria parvifolia,species,Antennaria,False,False,acorn13,none (all rights reserved),3.0,6372
+287369987,2025-06-06,Agoseris glauca,species,Agoseris,False,False,analisebeatty,none (all rights reserved),3.0,27257
+287437414,2025-06-06,Capnoides sempervirens,species,Capnoides,False,False,rosaceae_roberts,cc-by,4.0,27310
+288588870,2025-06-10,Corydalis aurea,species,Corydalis,False,False,jfloer,cc-by-nc,1.0,5973
+288593219,2025-06-10,Pulsatilla nuttalliana,species,Pulsatilla,False,False,jfloer,cc-by-nc,1.0,6105
+288793340,2025-06-06,Capnoides sempervirens,species,Capnoides,False,False,robid,cc-by,3.0,27310
+289183284,2025-06-12,Dasiphora fruticosa,species,Dasiphora,False,False,rachlglovr,cc-by-nc,14.0,27214
+289282557,2025-06-03,Maianthemum stellatum,species,Maianthemum,False,False,brittanymarie,cc-by,14.0,6382
+289282733,2025-06-06,Mertensia paniculata,species,Mertensia,False,False,brittanymarie,cc-by,8.0,6382
+289283604,2025-06-04,Packera streptanthifolia,species,Packera,False,False,brittanymarie,cc-by,4.0,6316
+289656936,2025-06-14,Phacelia franklinii,species,Phacelia,False,False,karen2042,none (all rights reserved),5.0,5461
+289657664,2025-06-14,Astragalus miser,species,Astragalus,False,False,karen2042,none (all rights reserved),5.0,5460
+289657903,2025-06-14,Corydalis aurea,species,Corydalis,False,False,karen2042,none (all rights reserved),5.0,5460
+289658715,2025-06-14,Chamaenerion angustifolium,species,Chamaenerion,False,False,karen2042,none (all rights reserved),5.0,5460
+289663976,2025-06-14,Apocynum androsaemifolium,species,Apocynum,False,False,karen2042,none (all rights reserved),5.0,5459
+290283768,2025-06-16,Linaria dalmatica,species,Linaria,True,False,acorn13,none (all rights reserved),3.0,6371
+290429629,2025-06-17,Gaillardia aristata,species,Gaillardia,False,False,laurent_f,cc-by-nc,4.0,6695
+290559813,2025-06-17,Leymus innovatus,species,Leymus,False,False,emilita,cc-by-nc,4.0,2100
+291561387,2025-06-21,Arnica cordifolia,species,Arnica,False,False,r1916,cc-by-nc,4.0,7464
+292236218,2025-06-20,Rosa acicularis,species,Rosa,False,False,rachelgaudry,cc-by-nc,4.0,906
+292260553,2025-06-18,Androsace septentrionalis,species,Androsace,False,False,shelley_koebel,cc-by-nc,4.0,5963
+292340358,2025-06-22,Populus balsamifera,species,Populus,False,True,raggy371,cc-by-nc,14.0,6692
+292455227,2025-06-24,Galium boreale,species,Galium,False,False,rum2,none (all rights reserved),4.0,2166
+292508450,2025-06-21,Astragalus cicer,species,Astragalus,True,False,lizz_graham,cc-by-nc,3.0,26964
+292666234,2025-06-25,Dryas drummondii,species,Dryas,False,False,brooksy,none (all rights reserved),7.0,21472
+292666446,2025-06-25,Castilleja miniata,species,Castilleja,False,False,brooksy,none (all rights reserved),4.0,21472
+292758891,2025-06-25,Agoseris glauca,species,Agoseris,False,False,daninadeau,cc-by-nc,74.0,28103
+292785308,2025-06-25,Rhododendron groenlandicum,species,Rhododendron,False,False,daninadeau,cc-by-nc,62.0,28211
+292789025,2025-06-21,Achillea millefolium,species,Achillea,True,False,rbaumbach,cc-by-nc,4.0,16527
+292789077,2025-06-21,Oxytropis splendens,species,Oxytropis,False,False,rbaumbach,cc-by-nc,4.0,16527
+293228514,2025-06-27,Oxytropis splendens,species,Oxytropis,False,False,deblan,cc-by-nc,6.0,3164
+293266502,2025-06-27,Lilium philadelphicum,species,Lilium,False,False,claudiakwiat,cc-by-nc,6.0,5600
+293841707,2025-06-29,Spiraea lucida,species,Spiraea,False,False,cwfwilmshurst,none (all rights reserved),7.0,24735
+294104604,2025-06-29,Cirsium foliosum,species,Cirsium,False,False,joel_rivero,cc-by-nc,4.0,24893
+294104982,2025-06-29,Linnaea borealis,species,Linnaea,False,False,joel_rivero,cc-by-nc,4.0,27214
+294105100,2025-06-29,Prunella vulgaris,species,Prunella,False,False,joel_rivero,cc-by-nc,4.0,27214
+294358230,2025-06-29,Capnoides sempervirens,species,Capnoides,False,False,tarmitage03,cc-by-nc,4.0,24735
+294744611,2025-07-02,Populus balsamifera,species,Populus,False,True,desertbarb,cc-by-nc,3.0,2099
+294757968,2025-06-30,Lilium philadelphicum,species,Lilium,False,False,noirsphynx,cc-by-nc,4.0,5600
+294758286,2025-06-30,Erigeron glabellus,species,Erigeron,False,False,noirsphynx,cc-by-nc,4.0,5600
+294758425,2025-06-30,Campanula alaskana,species,Campanula,False,False,noirsphynx,cc-by-nc,4.0,5600
+294764349,2025-06-30,Pedicularis groenlandica,species,Pedicularis,False,False,noirsphynx,cc-by-nc,3.0,28511
+295672882,2025-06-21,Lilium philadelphicum,species,Lilium,False,False,bstarzomski,cc0,5.0,21472
+295672897,2025-06-21,Anemone multifida,species,Anemone,False,False,bstarzomski,cc0,5.0,21472
+295672906,2025-06-21,Lilium philadelphicum,species,Lilium,False,False,bstarzomski,cc0,4.0,21472
+295672939,2025-06-21,Castilleja miniata,species,Castilleja,False,False,bstarzomski,cc0,4.0,20879
+295672949,2025-06-21,Oxytropis splendens,species,Oxytropis,False,False,bstarzomski,cc0,4.0,20879
+295673035,2025-06-21,Chamaenerion angustifolium,species,Chamaenerion,False,False,bstarzomski,cc0,14.0,20879
+295673046,2025-06-21,Amelanchier alnifolia,species,Amelanchier,False,False,bstarzomski,cc0,4.0,20879
+295674668,2025-06-21,Lilium philadelphicum,species,Lilium,False,False,bstarzomski,cc0,4.0,21472
+295674670,2025-06-21,Achillea millefolium,species,Achillea,True,False,bstarzomski,cc0,4.0,20879
+295674679,2025-06-21,Castilleja miniata,species,Castilleja,False,False,bstarzomski,cc0,4.0,20879
+295674682,2025-06-21,Juniperus communis,species,Juniperus,False,True,bstarzomski,cc0,4.0,20879
+295674686,2025-06-21,Shepherdia canadensis,species,Shepherdia,False,False,bstarzomski,cc0,5.0,20879
+295674688,2025-06-21,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,bstarzomski,cc0,5.0,20879
+295674697,2025-06-21,Fragaria virginiana,species,Fragaria,False,False,bstarzomski,cc0,4.0,20879
+295674702,2025-06-21,Leymus innovatus,species,Leymus,False,False,bstarzomski,cc0,4.0,20879
+295674716,2025-06-21,Anticlea elegans,species,Anticlea,False,False,bstarzomski,cc0,5.0,20879
+295674759,2025-06-21,Dasiphora fruticosa,species,Dasiphora,False,False,bstarzomski,cc0,4.0,20879
+295674772,2025-06-21,Anticlea elegans,species,Anticlea,False,False,bstarzomski,cc0,5.0,20878
+295674832,2025-06-21,Rosa acicularis,species,Rosa,False,False,bstarzomski,cc0,4.0,20879
+295674846,2025-06-21,Spiraea lucida,species,Spiraea,False,False,bstarzomski,cc0,4.0,20879
+295674853,2025-06-21,Agoseris glauca,species,Agoseris,False,False,bstarzomski,cc0,4.0,20879
+295674862,2025-06-21,Pinus contorta latifolia,variety,Pinus,False,True,bstarzomski,cc0,5.0,20878
+295674866,2025-06-21,Shepherdia canadensis,species,Shepherdia,False,False,bstarzomski,cc0,4.0,20878
+295674874,2025-06-21,Fragaria virginiana,species,Fragaria,False,False,bstarzomski,cc0,4.0,20878
+295674886,2025-06-21,Spiraea lucida,species,Spiraea,False,False,bstarzomski,cc0,4.0,20878
+295674893,2025-06-21,Achillea millefolium,species,Achillea,True,False,bstarzomski,cc0,5.0,20878
+295674897,2025-06-21,Astragalus laxmannii,species,Astragalus,False,False,bstarzomski,cc0,5.0,20878
+295674909,2025-06-21,Dasiphora fruticosa,species,Dasiphora,False,False,bstarzomski,cc0,5.0,20879
+295674915,2025-06-21,Gaillardia aristata,species,Gaillardia,False,False,bstarzomski,cc0,4.0,20879
+295917763,2025-07-06,Dracocephalum parviflorum,species,Dracocephalum,False,False,daninadeau,cc-by-nc,3.0,3675
+295917880,2025-07-06,Delphinium glaucum,species,Delphinium,False,False,daninadeau,cc-by-nc,3.0,3587
+296159422,2025-07-07,Campanula alaskana,species,Campanula,False,False,r1916,cc-by-nc,4.0,27521
+296174669,2025-06-25,Gaillardia aristata,species,Gaillardia,False,False,lizz_graham,cc-by-nc,4.0,15153
+296175439,2025-06-25,Eurybia sibirica,species,Eurybia,False,False,lizz_graham,cc-by-nc,4.0,15153
+296175445,2025-06-25,Eurybia sibirica,species,Eurybia,False,False,lizz_graham,cc-by-nc,4.0,15153
+296175479,2025-06-25,Lilium philadelphicum,species,Lilium,False,False,lizz_graham,cc-by-nc,4.0,15153
+296175638,2025-06-25,Anticlea elegans,species,Anticlea,False,False,lizz_graham,cc-by-nc,4.0,15153
+296175902,2025-06-25,Anemone multifida,species,Anemone,False,False,lizz_graham,cc-by-nc,4.0,15153
+296293721,2025-07-08,Gaillardia aristata,species,Gaillardia,False,False,maarten5678,cc-by-nc,4.0,3451
+296293773,2025-07-08,Campanula alaskana,species,Campanula,False,False,maarten5678,cc-by-nc,4.0,3451
+296601836,2025-07-09,Agoseris glauca,species,Agoseris,False,False,daninadeau,cc-by-nc,4.0,5906
+296603609,2025-07-09,Linaria dalmatica,species,Linaria,True,False,daninadeau,cc-by-nc,4.0,5903
+296603780,2025-07-09,Ranunculus acris,species,Ranunculus,True,False,daninadeau,cc-by-nc,5.0,5900
+296605271,2025-07-09,Allium cernuum,species,Allium,False,False,daninadeau,cc-by-nc,3.0,5897
+296605323,2025-07-09,Matricaria discoidea,species,Matricaria,False,False,daninadeau,cc-by-nc,4.0,5897
+296605406,2025-07-09,Lappula squarrosa,species,Lappula,True,False,daninadeau,cc-by-nc,4.0,5897
+296687037,2025-06-25,Lilium philadelphicum,species,Lilium,False,False,lizz_graham,cc-by-nc,4.0,15153
+296687190,2025-06-25,Leucanthemum vulgare,species,Leucanthemum,True,False,lizz_graham,cc-by-nc,4.0,15153
+296687313,2025-06-25,Castilleja miniata,species,Castilleja,False,False,lizz_graham,cc-by-nc,4.0,15055
+296687649,2025-06-25,Trifolium pratense,species,Trifolium,True,False,lizz_graham,cc-by-nc,4.0,15055
+296687734,2025-06-25,Lilium philadelphicum,species,Lilium,False,False,lizz_graham,cc-by-nc,4.0,15055
+296687812,2025-06-25,Fragaria virginiana,species,Fragaria,False,False,lizz_graham,cc-by-nc,3.0,15055
+296688076,2025-06-25,Campanula alaskana,species,Campanula,False,False,lizz_graham,cc-by-nc,4.0,15055
+296688258,2025-06-25,Fragaria virginiana,species,Fragaria,False,False,lizz_graham,cc-by-nc,4.0,15055
+296688308,2025-06-25,Solidago multiradiata,species,Solidago,False,False,lizz_graham,cc-by-nc,4.0,15055
+296883409,2025-07-10,Blitum capitatum,species,Blitum,False,False,sebastian30613,cc-by-nc,17.0,1347
+296903710,2025-07-10,Delphinium glaucum,species,Delphinium,False,False,robid,cc-by,3.0,3492
+296905073,2025-07-10,Geranium bicknellii,species,Geranium,False,False,daninadeau,cc-by-nc,4.0,5901
+297204419,2025-06-25,Fragaria virginiana,species,Fragaria,False,False,lizz_graham,cc-by-nc,4.0,15055
+297204554,2025-06-25,Galium boreale,species,Galium,False,False,lizz_graham,cc-by-nc,4.0,15055
+297204756,2025-06-25,Vicia americana,species,Vicia,False,False,lizz_graham,cc-by-nc,4.0,15055
+297204881,2025-06-25,Petasites frigidus,species,Petasites,False,False,lizz_graham,cc-by-nc,3.0,15153
+297205104,2025-06-25,Corydalis aurea,species,Corydalis,False,False,lizz_graham,cc-by-nc,4.0,15153
+297205127,2025-06-25,Galium boreale,species,Galium,False,False,lizz_graham,cc-by-nc,4.0,15153
+297205247,2025-06-25,Mertensia paniculata,species,Mertensia,False,False,lizz_graham,cc-by-nc,3.0,15153
+297205437,2025-06-25,Lilium philadelphicum,species,Lilium,False,False,lizz_graham,cc-by-nc,4.0,15153
+297373976,2025-07-12,Delphinium glaucum,species,Delphinium,False,False,acorn13,none (all rights reserved),4.0,3492
+297375591,2025-07-12,Geranium bicknellii,species,Geranium,False,False,acorn13,none (all rights reserved),4.0,4476
+297382331,2025-07-12,Dracocephalum parviflorum,species,Dracocephalum,False,False,acorn13,none (all rights reserved),4.0,4195
+297383256,2025-07-12,Solidago multiradiata,species,Solidago,False,False,acorn13,none (all rights reserved),4.0,3765
+297385415,2025-07-12,Achillea millefolium,species,Achillea,True,False,acorn13,none (all rights reserved),4.0,3003
+297386537,2025-07-12,Arnica cordifolia,species,Arnica,False,False,acorn13,none (all rights reserved),4.0,3003
+297387101,2025-07-12,Symphyotrichum laeve,species,Symphyotrichum,False,False,acorn13,none (all rights reserved),4.0,3003
+297387295,2025-07-12,Chamaenerion angustifolium,species,Chamaenerion,False,False,acorn13,none (all rights reserved),4.0,3677
+297387846,2025-07-12,Corydalis aurea,species,Corydalis,False,False,acorn13,none (all rights reserved),4.0,3678
+297485631,2025-07-12,Allium cernuum,species,Allium,False,False,rachelgaudry,cc-by-nc,4.0,5594
+297683351,2025-07-12,Blitum capitatum,species,Blitum,False,False,rachelgaudry,cc-by-nc,5.0,5594
+297759835,2025-07-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,whereswally,cc-by-nc,2.0,3913
+297759851,2025-07-10,Eurybia conspicua,species,Eurybia,False,False,whereswally,cc-by-nc,9.0,3492
+297809934,2025-06-25,Leymus innovatus,species,Leymus,False,False,lizz_graham,cc-by-nc,3.0,15153
+297940520,2025-06-28,Lilium philadelphicum,species,Lilium,False,False,odgaard369,cc-by-nc,31.0,1232
+297940844,2025-06-28,Gaillardia aristata,species,Gaillardia,False,False,odgaard369,cc-by-nc,31.0,1232
+297946597,2025-06-28,Sisyrinchium montanum,species,Sisyrinchium,False,False,odgaard369,cc-by-nc,31.0,1232
+298062575,2025-07-14,Potentilla hippiana,species,Potentilla,False,False,kallummcdonald,cc0,8.0,3451
+298063117,2025-07-14,Astragalus miser,species,Astragalus,False,False,kallummcdonald,cc0,4.0,3451
+298063145,2025-07-14,Potentilla argentea,species,Potentilla,True,False,kallummcdonald,cc0,4.0,3451
+298063787,2025-07-14,Potentilla litoralis,species,Potentilla,False,False,kallummcdonald,cc0,4.0,3451
+298070718,2025-07-14,Arnica cordifolia,species,Arnica,False,False,pzychz,cc-by-nc,7.0,12665
+298163797,2025-07-14,Marchantia polymorpha,species,Marchantia,False,False,rachelgaudry,cc-by-nc,3.0,12665
+298442624,2025-07-16,Phacelia franklinii,species,Phacelia,False,False,daniparker,cc-by-nc,5.0,14507
+298494391,2025-07-16,Agoseris glauca,species,Agoseris,False,False,analisebeatty,none (all rights reserved),4.0,20184
+298515911,2025-06-14,Agoseris glauca,species,Agoseris,False,False,zedquellen,cc-by-nc,7.0,6105
+298515956,2025-06-14,Sisyrinchium montanum,species,Sisyrinchium,False,False,zedquellen,cc-by-nc,9.0,5905
+298817386,2025-07-17,Goodyera oblongifolia,species,Goodyera,False,False,daninadeau,cc-by-nc,2.0,24825
+298820230,2025-07-17,Heracleum maximum,species,Heracleum,False,False,daninadeau,cc-by-nc,9.0,24893
+298841305,2025-07-17,Cirsium hookerianum,species,Cirsium,False,False,analisebeatty,none (all rights reserved),3.0,24893
+299245048,2025-07-10,Delphinium glaucum,species,Delphinium,False,False,tam_tam,cc-by-nc,3.0,3587
+299603595,2025-07-14,Gaillardia aristata,species,Gaillardia,False,False,annemariel1118,cc-by-nc,3.0,6535
+300034793,2025-07-20,Gaillardia aristata,species,Gaillardia,False,False,johngb,none (all rights reserved),3.0,6695
+300036015,2025-07-20,Anticlea elegans,species,Anticlea,False,False,johngb,none (all rights reserved),2.0,6030
+300036881,2025-07-20,Campanula alaskana,species,Campanula,False,False,johngb,none (all rights reserved),4.0,5249
+300256018,2025-07-20,Elaeagnus commutata,species,Elaeagnus,False,False,johngb,none (all rights reserved),14.0,5662
+300293246,2025-07-22,Sisymbrium loeselii,species,Sisymbrium,True,False,cwfwilmshurst,none (all rights reserved),9.0,27312
+300403010,2025-07-23,Shepherdia canadensis,species,Shepherdia,False,False,carobaril,cc-by-nc,4.0,26964
+300718965,2025-07-24,Galium labradoricum,species,Galium,False,False,daninadeau,cc-by-nc,8.0,15089
+301008915,2025-07-24,Apocynum androsaemifolium,species,Apocynum,False,False,cjywatson,none (all rights reserved),3.0,2240
+301022771,2025-07-24,Phacelia franklinii,species,Phacelia,False,False,daninadeau,cc-by-nc,4.0,14693
+301042177,2025-07-25,Chamaenerion latifolium,species,Chamaenerion,False,False,lithohedron,cc-by-nc,8.0,19675
+301673210,2025-07-17,Capnoides sempervirens,species,Capnoides,False,False,analisebeatty,none (all rights reserved),3.0,24825
+301858103,2025-07-27,Marchantia polymorpha,species,Marchantia,False,False,bwillia4,cc-by-nc,3.0,12508
+302095952,2025-07-29,Eurybia conspicua,species,Eurybia,False,False,daninadeau,cc-by-nc,6.0,3799
+302307439,2025-07-27,Blitum capitatum,species,Blitum,False,False,kabea,none (all rights reserved),5.0,5528
+302945726,2025-08-01,Actaea rubra,species,Actaea,False,False,garry25,none (all rights reserved),74.0,5528
+303535157,2025-08-03,Geranium bicknellii,species,Geranium,False,False,cwfwilmshurst,none (all rights reserved),3.0,27150
+303909946,2025-08-04,Rosa acicularis,species,Rosa,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303909973,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303909987,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910000,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910004,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910046,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910081,2025-08-04,Eurybia conspicua,species,Eurybia,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910180,2025-08-04,Castilleja miniata,species,Castilleja,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+303910593,2025-08-04,Castilleja miniata,species,Castilleja,False,False,teamvalor786succulentsandcacti,cc-by,4.0,2608
+304043751,2025-08-05,Ranunculus sceleratus,species,Ranunculus,False,False,analisebeatty,none (all rights reserved),4.0,11812
+304114365,2025-08-05,Leymus innovatus,species,Leymus,False,False,calebcatto,cc-by,4.0,12665
+304114380,2025-08-05,Geranium bicknellii,species,Geranium,False,False,calebcatto,cc-by,16.0,12665
+304114632,2025-08-05,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,14.0,12665
+304116778,2025-08-05,Eurybia conspicua,species,Eurybia,False,False,calebcatto,cc-by,14.0,12587
+304116801,2025-08-05,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,24.0,12587
+304116838,2025-08-05,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,2.0,12587
+304116902,2025-08-05,Alnus alnobetula,species,Alnus,False,False,calebcatto,cc-by,4.0,12665
+304120180,2025-08-05,Spiraea lucida,species,Spiraea,False,False,calebcatto,cc-by,82.0,12665
+304120203,2025-08-05,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,4.0,12665
+304120272,2025-08-05,Geranium bicknellii,species,Geranium,False,False,calebcatto,cc-by,14.0,12665
+304120316,2025-08-05,Arnica cordifolia,species,Arnica,False,False,calebcatto,cc-by,60.0,12665
+304233550,2025-08-05,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,4.0,28221
+304255631,2025-08-06,Eurybia conspicua,species,Eurybia,False,False,ellen_w,cc-by-nc,3.0,2166
+304363302,2025-08-06,Eurybia conspicua,species,Eurybia,False,False,calebcatto,cc-by,4.0,7739
+304363329,2025-08-06,Arnica cordifolia,species,Arnica,False,False,calebcatto,cc-by,3.0,7844
+304363453,2025-08-06,Geranium bicknellii,species,Geranium,False,False,calebcatto,cc-by,2.0,7845
+304363460,2025-08-06,Mertensia paniculata,species,Mertensia,False,False,calebcatto,cc-by,2.0,7846
+304363488,2025-08-06,Funaria hygrometrica,species,Funaria,False,False,calebcatto,cc-by,2.0,7846
+304363495,2025-08-06,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,2.0,7846
+304363515,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,7846
+304364179,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,2.0,7953
+304364214,2025-08-06,Corydalis aurea,species,Corydalis,False,False,calebcatto,cc-by,2.0,7953
+304364331,2025-08-06,Phleum pratense,species,Phleum,True,False,calebcatto,cc-by,2.0,7954
+304364461,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,7954
+304364504,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,2.0,8065
+304364629,2025-08-06,Corydalis aurea,species,Corydalis,False,False,calebcatto,cc-by,2.0,8064
+304364642,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,8064
+304364686,2025-08-06,Corydalis aurea,species,Corydalis,False,False,calebcatto,cc-by,2.0,8171
+304364743,2025-08-06,Funaria hygrometrica,species,Funaria,False,False,calebcatto,cc-by,2.0,7953
+304364763,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,2.0,8065
+304463985,2025-08-07,Agoseris glauca,species,Agoseris,False,False,ellen_w,cc-by-nc,1.0,27207
+304464265,2025-08-07,Hedysarum alpinum,species,Hedysarum,False,False,ellen_w,cc-by-nc,1.0,27207
+304464397,2025-08-07,Anemone multifida,species,Anemone,False,False,ellen_w,cc-by-nc,1.0,27207
+304464654,2025-08-07,Arnica cordifolia,species,Arnica,False,False,ellen_w,cc-by-nc,1.0,27207
+304466513,2025-08-06,Anaphalis margaritacea,species,Anaphalis,False,False,calebcatto,cc-by,2.0,8170
+304466532,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,8378
+304466566,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,3.0,8378
+304466605,2025-08-06,Geranium bicknellii,species,Geranium,False,False,calebcatto,cc-by,2.0,8575
+304466631,2025-08-06,Campanula alaskana,species,Campanula,False,False,calebcatto,cc-by,2.0,8575
+304466718,2025-08-06,Mertensia paniculata,species,Mertensia,False,False,calebcatto,cc-by,3.0,8575
+304466763,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,2.0,8575
+304466814,2025-08-06,Athyrium americanum,species,Athyrium,False,False,calebcatto,cc-by,3.0,8575
+304466844,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,8668
+304466858,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,5.0,8668
+304467491,2025-08-06,Streptopus amplexifolius,species,Streptopus,False,False,calebcatto,cc-by,5.0,8668
+304467566,2025-08-06,Populus balsamifera,species,Populus,False,True,calebcatto,cc-by,2.0,8760
+304467755,2025-08-06,Equisetum sylvaticum,species,Equisetum,False,False,calebcatto,cc-by,2.0,8668
+304467790,2025-08-06,Anaphalis margaritacea,species,Anaphalis,False,False,calebcatto,cc-by,2.0,8667
+304467822,2025-08-06,Epilobium ciliatum,species,Epilobium,False,False,calebcatto,cc-by,2.0,8759
+304467839,2025-08-06,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,2.0,8759
+304467872,2025-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,3.0,8759
+304467918,2025-08-06,Veratrum viride,species,Veratrum,False,False,calebcatto,cc-by,2.0,8667
+304467986,2025-08-06,Mertensia paniculata,species,Mertensia,False,False,calebcatto,cc-by,2.0,8666
+304701598,2025-08-07,Saxifraga bronchialis,species,Saxifraga,False,False,ellen_w,cc-by-nc,4.0,27113
+304701610,2025-08-07,Marchantia polymorpha,species,Marchantia,False,False,ellen_w,cc-by-nc,1.0,27261
+304953446,2025-08-06,Galium triflorum,species,Galium,False,False,calebcatto,cc-by,2.0,8666
+304953510,2025-08-06,Ribes lacustre,species,Ribes,False,False,calebcatto,cc-by,2.0,8665
+304953612,2025-08-06,Rubus idaeus strigosus,subspecies,Rubus,False,False,calebcatto,cc-by,2.0,8665
+304953639,2025-08-06,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,2.0,8665
+304953894,2025-08-06,Sambucus racemosa,species,Sambucus,False,False,calebcatto,cc-by,2.0,8569
+304954104,2025-08-06,Alnus alnobetula,species,Alnus,False,False,calebcatto,cc-by,2.0,8466
+304954473,2025-08-06,Capnoides sempervirens,species,Capnoides,False,False,calebcatto,cc-by,2.0,8465
+304983667,2025-08-07,Dryas drummondii,species,Dryas,False,False,calebcatto,cc-by,2.0,26852
+305025961,2025-08-09,Achillea millefolium,species,Achillea,True,False,ms67,cc-by-nc,6.0,7660
+305026163,2025-08-09,Leucanthemum vulgare,species,Leucanthemum,True,False,lisa_m2021,cc-by-nc,14.0,7660
+305049831,2025-08-09,Centaurea stoebe,species,Centaurea,True,False,lisa_m2021,cc-by-nc,5.0,6535
+305050014,2025-08-09,Fragaria virginiana,species,Fragaria,False,False,lisa_m2021,cc-by-nc,13.0,6316
+305051900,2025-08-09,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,lisa_m2021,cc-by-nc,12.0,6167
+305082598,2025-08-09,Clematis tangutica,species,Clematis,True,False,lisa_m2021,cc-by-nc,14.0,6316
+305086247,2025-08-09,Trifolium repens,species,Trifolium,True,False,ms67,cc-by-nc,2.0,6695
+305086369,2025-08-09,Trifolium pratense,species,Trifolium,True,False,ms67,cc-by-nc,2.0,6695
+305376364,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,7846
+305382586,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,7954
+305387642,2025-08-10,Marchantia polymorpha,species,Marchantia,False,False,cwfwilmshurst,none (all rights reserved),3.0,27258
+305429868,2025-08-10,Eurybia conspicua,species,Eurybia,False,False,kallummcdonald,cc0,4.0,7452
+305429920,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8065
+305429956,2025-08-10,Eurybia conspicua,species,Eurybia,False,False,kallummcdonald,cc0,2.0,8065
+305429979,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,4.0,8171
+305430009,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8171
+305430050,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8171
+305430076,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8170
+305430106,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8170
+305430136,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8170
+305446341,2025-08-10,Ranunculus acris,species,Ranunculus,True,False,kallummcdonald,cc0,2.0,8274
+305446371,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8274
+305446384,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8378
+305446392,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8378
+305446397,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8378
+305446401,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8378
+305446415,2025-08-10,Corydalis aurea,species,Corydalis,False,False,kallummcdonald,cc0,2.0,8378
+305446420,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8378
+305446510,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,3.0,8477
+305446520,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8477
+305446527,2025-08-10,Eurybia conspicua,species,Eurybia,False,False,kallummcdonald,cc0,2.0,8575
+305446545,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8575
+305446657,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8575
+305446664,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8575
+305446742,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446746,2025-08-10,Geranium bicknellii,species,Geranium,False,False,kallummcdonald,cc0,2.0,8668
+305446755,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446762,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446865,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446895,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446902,2025-08-10,Cinna latifolia,species,Cinna,False,False,kallummcdonald,cc0,2.0,8668
+305446920,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305446922,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8668
+305447052,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8667
+305447057,2025-08-10,Streptopus amplexifolius,species,Streptopus,False,False,kallummcdonald,cc0,2.0,8759
+305447068,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8759
+305447083,2025-08-10,Corydalis aurea,species,Corydalis,False,False,kallummcdonald,cc0,2.0,8759
+305447086,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8759
+305447094,2025-08-10,Arabidopsis lyrata,species,Arabidopsis,False,False,kallummcdonald,cc0,3.0,8759
+305447100,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,3.0,8759
+305447118,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8759
+305447175,2025-08-10,Eurybia conspicua,species,Eurybia,False,False,kallummcdonald,cc0,2.0,8759
+305447186,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8759
+305447193,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,2.0,8759
+305447195,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8667
+305447205,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8667
+305447207,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,2.0,8667
+305447322,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8759
+305447341,2025-08-10,Equisetum sylvaticum,species,Equisetum,False,False,kallummcdonald,cc0,2.0,8759
+305447343,2025-08-10,Streptopus amplexifolius,species,Streptopus,False,False,kallummcdonald,cc0,3.0,8759
+305447350,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8758
+305447465,2025-08-10,Glyceria striata,species,Glyceria,False,False,kallummcdonald,cc0,2.0,8758
+305447485,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,5.0,8666
+305447499,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,3.0,8666
+305447502,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8666
+305447517,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8666
+305447530,2025-08-10,Mertensia paniculata,species,Mertensia,False,False,kallummcdonald,cc0,2.0,8666
+305447616,2025-08-10,Cinna latifolia,species,Cinna,False,False,kallummcdonald,cc0,2.0,8666
+305447679,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8665
+305447691,2025-08-10,Geranium bicknellii,species,Geranium,False,False,kallummcdonald,cc0,2.0,8665
+305447875,2025-08-10,Mertensia paniculata,species,Mertensia,False,False,kallummcdonald,cc0,2.0,8665
+305447885,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8665
+305448819,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,2.0,8665
+305448829,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8665
+305448942,2025-08-10,Mertensia paniculata,species,Mertensia,False,False,kallummcdonald,cc0,2.0,8570
+305448963,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,2.0,8570
+305449066,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8470
+305449095,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8569
+305449122,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8569
+305449196,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,6.0,8468
+305449205,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,kallummcdonald,cc0,2.0,8467
+305449281,2025-08-10,Marchantia polymorpha,species,Marchantia,False,False,kallummcdonald,cc0,2.0,8466
+305449357,2025-08-10,Capnoides sempervirens,species,Capnoides,False,False,kallummcdonald,cc0,2.0,8465
+305449364,2025-08-10,Marchantia polymorpha,species,Marchantia,False,False,kallummcdonald,cc0,2.0,8465
+305449372,2025-08-10,Marchantia polymorpha,species,Marchantia,False,False,kallummcdonald,cc0,2.0,8465
+305638894,2025-08-11,Geranium bicknellii,species,Geranium,False,False,robid,cc-by,4.0,2034
+305639012,2025-08-11,Spiraea lucida,species,Spiraea,False,False,robid,cc-by,4.0,2034
+305810637,2025-08-12,Streptopus amplexifolius,species,Streptopus,False,False,robid,cc-by,3.0,8666
+305810775,2025-08-12,Anaphalis margaritacea,species,Anaphalis,False,False,robid,cc-by,4.0,8667
+305903255,2025-08-11,Salix bebbiana,species,Salix,False,False,nickbedard,cc-by-nc,13.0,3514
+306229757,2025-08-13,Veronica peregrina,species,Veronica,False,False,daninadeau,cc-by-nc,77.0,27469
+306332856,2025-08-14,Blitum capitatum,species,Blitum,False,False,maevechidwick,none (all rights reserved),3.0,15089
+306775562,2025-08-16,Mertensia paniculata,species,Mertensia,False,False,matricia,cc-by-nc,4.0,7845
+306977632,2025-08-16,Blitum capitatum,species,Blitum,False,False,cdpeebles,cc-by-nc,4.0,1961
+306977733,2025-08-16,Trifolium repens,species,Trifolium,True,False,cdpeebles,cc-by-nc,4.0,1961
+307206078,2025-08-09,Marchantia polymorpha,species,Marchantia,False,False,heatherbeaverhills,cc-by-nc,2.0,12665
+307206089,2025-08-09,Marchantia polymorpha,species,Marchantia,False,False,heatherbeaverhills,cc-by-nc,2.0,12665
+307206106,2025-08-09,Spiraea lucida,species,Spiraea,False,False,heatherbeaverhills,cc-by-nc,5.0,12665
+307206577,2025-08-09,Cornus canadensis,species,Cornus,False,False,heatherbeaverhills,cc-by-nc,4.0,12665
+307354242,2025-08-11,Spiraea lucida,species,Spiraea,False,False,dwiens,cc-by-nc,3.0,7739
+307506047,2025-08-11,Corydalis aurea,species,Corydalis,False,False,dwiens,cc-by-nc,3.0,7846
+307807818,2025-08-11,Blitum capitatum,species,Blitum,False,False,dwiens,cc-by-nc,3.0,7846
+308193046,2025-08-21,Blitum capitatum,species,Blitum,False,False,deblan,cc-by-nc,3.0,5528
+308292149,2025-08-22,Streptopus amplexifolius,species,Streptopus,False,False,acorn13,none (all rights reserved),5.0,8759
+308292263,2025-08-22,Capnoides sempervirens,species,Capnoides,False,False,acorn13,none (all rights reserved),3.0,8171
+308292451,2025-08-22,Anaphalis margaritacea,species,Anaphalis,False,False,acorn13,none (all rights reserved),3.0,8667
+308292525,2025-08-22,Campanula alaskana,species,Campanula,False,False,acorn13,none (all rights reserved),6.0,8575
+308292583,2025-08-22,Corydalis aurea,species,Corydalis,False,False,acorn13,none (all rights reserved),5.0,8170
+308292739,2025-08-22,Achillea millefolium,species,Achillea,True,False,acorn13,none (all rights reserved),3.0,8171
+308292994,2025-08-22,Chamaenerion angustifolium,species,Chamaenerion,False,False,acorn13,none (all rights reserved),7.0,8065
+308293070,2025-08-22,Mertensia paniculata,species,Mertensia,False,False,acorn13,none (all rights reserved),9.0,7954
+308415056,2025-08-22,Eurybia conspicua,species,Eurybia,False,False,acorn13,none (all rights reserved),8.0,8065
+308442404,2025-08-11,Mertensia paniculata,species,Mertensia,False,False,dwiens,cc-by-nc,5.0,7846
+308612665,2025-08-20,Eurybia conspicua,species,Eurybia,False,False,lisnature,cc-by-nc,19.0,28511
+308928742,2025-08-20,Chamaenerion angustifolium,species,Chamaenerion,False,False,lisnature,cc-by-nc,14.0,28511
+308928866,2025-08-20,Shepherdia canadensis,species,Shepherdia,False,False,lisnature,cc-by-nc,6.0,28511
+308928901,2025-08-20,Populus tremuloides,species,Populus,False,True,lisnature,cc-by-nc,14.0,28511
+308929002,2025-08-20,Linnaea borealis,species,Linnaea,False,False,lisnature,cc-by-nc,14.0,28511
+308929331,2025-08-20,Galium boreale,species,Galium,False,False,lisnature,cc-by-nc,18.0,28528
+309125957,2025-08-25,Gaillardia aristata,species,Gaillardia,False,False,auntiem2,cc-by-nc,3.0,906
+309130768,2025-08-25,Gaillardia aristata,species,Gaillardia,False,False,auntiem2,cc-by-nc,4.0,1012
+310186336,2025-08-25,Geranium bicknellii,species,Geranium,False,False,brittanymarie,cc-by,100.0,7739
+310660492,2025-08-18,Fragaria virginiana,species,Fragaria,False,False,lisnature,cc-by-nc,14.0,28360
+310662033,2025-08-18,Agrostis scabra,species,Agrostis,False,False,lisnature,cc-by-nc,14.0,28360
+310663044,2025-08-18,Anemone multifida,species,Anemone,False,False,lisnature,cc-by-nc,25.0,28211
+310664831,2025-08-18,Marchantia polymorpha,species,Marchantia,False,False,lisnature,cc-by-nc,4.0,28210
+310665621,2025-08-18,Leymus innovatus,species,Leymus,False,False,lisnature,cc-by-nc,35.0,28210
+310668729,2025-08-18,Agoseris glauca,species,Agoseris,False,False,lisnature,cc-by-nc,10.0,28143
+310670171,2025-08-18,Fragaria virginiana,species,Fragaria,False,False,lisnature,cc-by-nc,48.0,28103
+310670792,2025-08-18,Fragaria virginiana,species,Fragaria,False,False,lisnature,cc-by-nc,14.0,28058
+310671631,2025-08-18,Campanula alaskana,species,Campanula,False,False,lisnature,cc-by-nc,4.0,28058
+310676341,2025-08-18,Dasiphora fruticosa,species,Dasiphora,False,False,lisnature,cc-by-nc,14.0,28058
+310676614,2025-08-18,Galium boreale,species,Galium,False,False,lisnature,cc-by-nc,4.0,28058
+310677552,2025-08-18,Eurybia sibirica,species,Eurybia,False,False,lisnature,cc-by-nc,4.0,28058
+310678835,2025-08-18,Chamaenerion angustifolium,species,Chamaenerion,False,False,lisnature,cc-by-nc,14.0,28017
+310679049,2025-08-18,Chamaenerion angustifolium,species,Chamaenerion,False,False,lisnature,cc-by-nc,19.0,28017
+310679207,2025-08-18,Trifolium pratense,species,Trifolium,True,False,lisnature,cc-by-nc,14.0,28017
+310680621,2025-08-18,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,lisnature,cc-by-nc,4.0,28017
+310681861,2025-08-18,Achillea millefolium,species,Achillea,True,False,lisnature,cc-by-nc,4.0,28017
+310682371,2025-08-18,Eurybia conspicua,species,Eurybia,False,False,lisnature,cc-by-nc,4.0,28017
+310682692,2025-08-18,Cornus canadensis,species,Cornus,False,False,lisnature,cc-by-nc,4.0,28017
+310825073,2025-09-01,Cirsium arvense,species,Cirsium,True,False,claireamber,cc-by-nc,3.0,8081
+310825156,2025-09-01,Cirsium arvense,species,Cirsium,True,False,ifd,cc-by-nc,4.0,8081
+310825328,2025-09-01,Cirsium arvense,species,Cirsium,True,False,ifd,cc-by-nc,5.0,8081
+310825929,2025-09-01,Cirsium arvense,species,Cirsium,True,False,ifd,cc-by-nc,3.0,8081
+310828560,2025-09-01,Populus balsamifera,species,Populus,False,True,ifd,cc-by-nc,4.0,8081
+310828631,2025-09-01,Erucastrum gallicum,species,Erucastrum,True,False,ifd,cc-by-nc,3.0,8081
+310926998,2025-08-22,Eurybia conspicua,species,Eurybia,False,False,david99,cc-by,61.0,2166
+310927006,2025-08-22,Eurybia conspicua,species,Eurybia,False,False,david99,cc-by,61.0,2166
+310927015,2025-08-22,Agropyron cristatum,species,Agropyron,True,False,david99,cc-by,61.0,2166
+310927022,2025-08-22,Elaeagnus commutata,species,Elaeagnus,False,False,david99,cc-by,61.0,2166
+310927032,2025-08-22,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,david99,cc-by,61.0,2166
+310927033,2025-08-22,Spiraea lucida,species,Spiraea,False,False,david99,cc-by,61.0,2166
+311164314,2025-08-10,Chamaenerion latifolium,species,Chamaenerion,False,False,thelepine,cc-by-nc,4.0,4266
+311164416,2025-08-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,thelepine,cc-by-nc,4.0,4266
+311394394,2025-08-20,Blitum capitatum,species,Blitum,False,False,krys_,cc-by-nc,74.0,8081
+311533893,2025-09-04,Eurybia conspicua,species,Eurybia,False,False,rum2,none (all rights reserved),3.0,3765
+311638211,2025-08-25,Eurybia conspicua,species,Eurybia,False,False,antsignorino,cc-by-nc,3.0,27214
+311638470,2025-08-25,Symphyotrichum ciliolatum,species,Symphyotrichum,False,False,antsignorino,cc-by-nc,4.0,27214
+312169767,2025-09-06,Gaillardia aristata,species,Gaillardia,False,False,jonelofson,none (all rights reserved),3.0,1347
+312169791,2025-09-06,Eurybia conspicua,species,Eurybia,False,False,jonelofson,none (all rights reserved),4.0,1292
+312169826,2025-09-06,Achillea millefolium,species,Achillea,True,False,jonelofson,none (all rights reserved),4.0,1179
+312262985,2025-09-07,Campanula alaskana,species,Campanula,False,False,helensalter195,cc-by-nc,2.0,5904
+312783502,2025-09-08,Viola adunca,species,Viola,False,False,mtncatt,cc-by,4.0,30
+312784433,2025-09-08,Saussurea nuda,species,Saussurea,False,False,mtncatt,cc-by,4.0,30
+314884617,2025-09-16,Populus tremuloides,species,Populus,False,True,evanshome,cc-by,2.0,6182
+314885471,2025-09-16,Populus balsamifera,species,Populus,False,True,evanshome,cc-by,4.0,5972
+314885528,2025-09-16,Trifolium pratense,species,Trifolium,True,False,evanshome,cc-by,3.0,6041
+314888223,2025-09-16,Chamaenerion angustifolium,species,Chamaenerion,False,False,evanshome,cc-by,3.0,5964
+314905094,2025-09-18,Sisymbrium loeselii,species,Sisymbrium,True,False,agsqwerty,none (all rights reserved),3.0,5896
+314905203,2025-09-18,Spiraea lucida,species,Spiraea,False,False,agsqwerty,none (all rights reserved),3.0,5896
+314905759,2025-09-18,Plantago major,species,Plantago,True,False,agsqwerty,none (all rights reserved),4.0,3160
+314905970,2025-09-18,Fragaria virginiana,species,Fragaria,False,False,agsqwerty,none (all rights reserved),4.0,3640
+314905976,2025-09-18,Astragalus miser,species,Astragalus,False,False,agsqwerty,none (all rights reserved),4.0,3640
+314906273,2025-09-18,Rosa acicularis,species,Rosa,False,False,agsqwerty,none (all rights reserved),4.0,3887
+314906283,2025-09-18,Eurybia sibirica,species,Eurybia,False,False,agsqwerty,none (all rights reserved),4.0,3887
+314906314,2025-09-18,Viola adunca,species,Viola,False,False,agsqwerty,none (all rights reserved),4.0,3886
+314906675,2025-09-18,Juniperus communis,species,Juniperus,False,True,agsqwerty,none (all rights reserved),6.0,5662
+314906712,2025-09-18,Symphyotrichum ciliolatum,species,Symphyotrichum,False,False,agsqwerty,none (all rights reserved),2.0,5838
+314906715,2025-09-18,Symphoricarpos occidentalis,species,Symphoricarpos,False,False,agsqwerty,none (all rights reserved),4.0,5838
+314906729,2025-09-18,Dasiphora fruticosa,species,Dasiphora,False,False,agsqwerty,none (all rights reserved),2.0,5838
+315053021,2025-07-10,Campanula alaskana,species,Campanula,False,False,tam_tam,cc-by-nc,5.0,3587
+316179160,2025-09-23,Chamaenerion angustifolium,species,Chamaenerion,False,False,ericwoodley,none (all rights reserved),3.0,21778
+317260611,2025-09-21,Gaillardia aristata,species,Gaillardia,False,False,smcd,cc-by-nc,2.0,6035
+317609656,2025-09-29,Corydalis aurea,species,Corydalis,False,False,tyson_ehlers,cc-by-nc,14.0,24893
+317674627,2025-09-29,Equisetum arvense,species,Equisetum,False,False,shannonhobbs,cc-by-nc,14.0,2167
+317674770,2025-09-29,Chamaenerion angustifolium,species,Chamaenerion,False,False,shannonhobbs,cc-by-nc,2.0,2099
+317880546,2025-09-28,Gaillardia aristata,species,Gaillardia,False,False,kimmini,cc-by-nc,10.0,2313
+317900498,2025-09-24,Capnoides sempervirens,species,Capnoides,False,False,rachelgaudry,cc-by-nc,3.0,8477
+318045785,2025-09-30,Eurybia conspicua,species,Eurybia,False,False,cornishgamehen,cc-by-nc,4.0,2099
+318270485,2025-10-02,Symphoricarpos albus,species,Symphoricarpos,False,False,darcydm,none (all rights reserved),4.0,1521
+318270669,2025-10-02,Androsace septentrionalis,species,Androsace,False,False,darcydm,none (all rights reserved),4.0,1348
+318271381,2025-10-02,Campanula alaskana,species,Campanula,False,False,darcydm,none (all rights reserved),4.0,1405
+318272056,2025-10-02,Gaillardia aristata,species,Gaillardia,False,False,darcydm,none (all rights reserved),4.0,1406
+318547043,2025-07-18,Geocaulon lividum,species,Geocaulon,False,False,rebeccareaderlee,cc-by-nc,22.0,27214
+318547051,2025-07-18,Cornus canadensis,species,Cornus,False,False,rebeccareaderlee,cc-by-nc,22.0,27163
+319081739,2025-10-05,Pinus contorta,species,Pinus,False,True,taylor_justason,cc-by-nc,36.0,3804
+319468932,2025-10-05,Viola adunca,species,Viola,False,False,taylor_justason,cc-by-nc,29.0,5897
+319497193,2025-10-05,Eurybia conspicua,species,Eurybia,False,False,lukabevanda,cc-by-nc,14.0,6398
+319497381,2025-10-05,Gaillardia aristata,species,Gaillardia,False,False,lukabevanda,cc-by-nc,23.0,5906
+319497551,2025-10-05,Agoseris glauca,species,Agoseris,False,False,lukabevanda,cc-by-nc,12.0,5903
+319498368,2025-10-05,Allium cernuum,species,Allium,False,False,lukabevanda,cc-by-nc,5.0,5897
+319498398,2025-10-05,Campanula alaskana,species,Campanula,False,False,lukabevanda,cc-by-nc,58.0,5897
+319586189,2025-09-25,Erigeron philadelphicus,species,Erigeron,False,False,trevorsheffield,cc-by-nc,94.0,5662
+319656274,2025-09-23,Eurybia conspicua,species,Eurybia,False,False,rosehaasdyk,cc-by-nc,9.0,8665
+319656287,2025-09-23,Chamaenerion angustifolium,species,Chamaenerion,False,False,rosehaasdyk,cc-by-nc,5.0,8758
+319668354,2025-10-05,Corydalis aurea,species,Corydalis,False,False,taylor_justason,cc-by-nc,2.0,2150
+319668979,2025-10-05,Astragalus miser,species,Astragalus,False,False,taylor_justason,cc-by-nc,13.0,2151
+319669031,2025-10-05,Shepherdia canadensis,species,Shepherdia,False,False,taylor_justason,cc-by-nc,54.0,2151
+319669112,2025-10-05,Oxytropis splendens,species,Oxytropis,False,False,taylor_justason,cc-by-nc,14.0,6328
+319673067,2025-10-05,Artemisia frigida,species,Artemisia,False,False,taylor_justason,cc-by-nc,95.0,6108
+319710773,2025-10-05,Agoseris glauca,species,Agoseris,False,False,taylor_justason,cc-by-nc,37.0,5900
+319711145,2025-10-05,Allium cernuum,species,Allium,False,False,taylor_justason,cc-by-nc,3.0,5897
+319711475,2025-10-05,Eurybia sibirica,species,Eurybia,False,False,taylor_justason,cc-by-nc,3.0,5897
+319711486,2025-10-05,Campanula alaskana,species,Campanula,False,False,taylor_justason,cc-by-nc,4.0,5897
+319826983,2025-10-05,Eurybia sibirica,species,Eurybia,False,False,taylor_justason,cc-by-nc,62.0,5972
+319884706,2025-10-09,Linaria dalmatica,species,Linaria,True,False,samstrich,cc-by-nc,6.0,3349
+319884769,2025-10-09,Campanula alaskana,species,Campanula,False,False,samstrich,cc-by-nc,4.0,3254
+319885891,2025-10-09,Campanula alaskana,species,Campanula,False,False,owen_sinkus,cc-by-nc,4.0,3254
+319885968,2025-10-09,Linaria dalmatica,species,Linaria,True,False,owen_sinkus,cc-by-nc,4.0,3254
+320027142,2025-10-05,Eurybia conspicua,species,Eurybia,False,False,taylor_justason,cc-by-nc,77.0,6042
+320027440,2025-10-05,Marchantia polymorpha,species,Marchantia,False,False,taylor_justason,cc-by-nc,4.0,5964
+320039016,2025-06-25,Achillea millefolium,species,Achillea,True,False,mwilliams98,cc-by-nc,3.0,2166
+320512601,2025-10-12,Rosa acicularis,species,Rosa,False,False,docdez,cc0,7.0,5467
+320512702,2025-10-12,Populus balsamifera,species,Populus,False,True,docdez,cc0,3.0,5467
+320513194,2025-10-12,Populus tremuloides,species,Populus,False,True,docdez,cc0,20.0,5467
+320513439,2025-10-12,Rosa acicularis,species,Rosa,False,False,docdez,cc0,8.0,5467
+322311453,2025-10-21,Solidago spathulata glutinosa,subspecies,Solidago,False,False,windsong718,cc-by-nc,4.0,15975
+323930356,2025-08-17,Leymus innovatus,species,Leymus,False,False,mtncatt,cc-by,5.0,16195
+325725494,2025-06-25,Eurybia conspicua,species,Eurybia,False,False,mwilliams98,cc-by-nc,3.0,2099
+325725525,2025-06-25,Leymus innovatus,species,Leymus,False,False,mwilliams98,cc-by-nc,4.0,2166
+326494700,2025-10-24,Petasites frigidus palmatus,variety,Petasites,False,False,leafinthechinook,none (all rights reserved),14.0,28511
+330438124,2025-07-15,Sisyrinchium montanum,species,Sisyrinchium,False,False,kjancku,cc-by-sa,2.0,5599
+338584947,2025-07-29,Marchantia polymorpha,species,Marchantia,False,False,plachuff,cc-by,10.0,13616
+347973916,2026-04-06,Agropyron cristatum,species,Agropyron,True,False,harrumphings,none (all rights reserved),4.0,906
+349371522,2026-04-12,Cornus canadensis,species,Cornus,False,False,cwfwilmshurst,none (all rights reserved),4.0,27152
+351646036,2026-04-18,Petasites frigidus,species,Petasites,False,False,goatnotes,cc-by-nc,17.0,2710
+351646094,2026-04-18,Pinus contorta latifolia,variety,Pinus,False,True,goatnotes,cc-by-nc,8.0,5835
+353783338,2026-04-25,Petasites frigidus,species,Petasites,False,False,windsong718,cc-by-nc,2.0,28511
+358100343,2026-05-03,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,windsong718,cc-by-nc,7.0,958
+359643360,2026-05-08,Viola adunca,species,Viola,False,False,windsong718,cc-by-nc,5.0,958
+360279081,2026-05-09,Petasites frigidus,species,Petasites,False,False,acorn13,none (all rights reserved),4.0,2710
+361271652,2026-05-13,Populus balsamifera,species,Populus,False,True,wilrus,cc-by-nc,2.0,5905
+361277947,2026-05-13,Viola adunca,species,Viola,False,False,wilrus,cc-by-nc,2.0,6328
+361278085,2026-05-13,Fragaria virginiana,species,Fragaria,False,False,wilrus,cc-by-nc,2.0,5903
+363490622,2026-05-20,Lathyrus ochroleucus,species,Lathyrus,False,False,backtwothegarden,none (all rights reserved),3.0,5964
+364415532,2026-05-23,Viola adunca,species,Viola,False,False,ms67,cc-by-nc,2.0,11446
+364417494,2026-05-23,Funaria hygrometrica,species,Funaria,False,False,ms67,cc-by-nc,2.0,11446
+364441878,2026-05-23,Androsace septentrionalis,species,Androsace,False,False,ms67,cc-by-nc,2.0,10772
+364455759,2026-05-23,Erigeron compositus,species,Erigeron,False,False,ms67,cc-by-nc,2.0,11447
+364757204,2026-05-24,Petasites frigidus,species,Petasites,False,False,riedez,none (all rights reserved),7.0,1704
+364758338,2026-05-24,Viola adunca,species,Viola,False,False,riedez,none (all rights reserved),3.0,1768
+366717337,2026-05-30,Linum lewisii,species,Linum,False,False,jarrow3,cc-by-nc,4.0,11629
+366841642,2026-05-27,Ribes oxyacanthoides,species,Ribes,False,False,marian458,none (all rights reserved),2.0,24893
+367106324,2026-05-27,Anemone multifida,species,Anemone,False,False,daninadeau,cc-by-nc,3.0,1012
+367106400,2026-05-27,Sisyrinchium montanum,species,Sisyrinchium,False,False,daninadeau,cc-by-nc,4.0,906
+367106492,2026-05-27,Hedysarum boreale,species,Hedysarum,False,False,daninadeau,cc-by-nc,23.0,906
+367106564,2026-05-27,Petasites frigidus palmatus,variety,Petasites,False,False,daninadeau,cc-by-nc,18.0,906
+367106602,2026-05-27,Corydalis aurea,species,Corydalis,False,False,daninadeau,cc-by-nc,8.0,906
+367106640,2026-05-27,Androsace septentrionalis,species,Androsace,False,False,daninadeau,cc-by-nc,3.0,906
+367197061,2026-05-31,Cornus canadensis,species,Cornus,False,False,acorn13,none (all rights reserved),4.0,24437
+367198749,2026-05-31,Arnica cordifolia,species,Arnica,False,False,acorn13,none (all rights reserved),4.0,24294
+367228909,2026-05-31,Anemone multifida,species,Anemone,False,False,windsong718,cc-by-nc,2.0,1012
+368829789,2026-06-05,Petasites frigidus,species,Petasites,False,False,bhiebert,cc-by-nc,3.0,7845
+368829881,2026-06-05,Linnaea borealis,species,Linnaea,False,False,bhiebert,cc-by-nc,3.0,7953
+368829991,2026-06-05,Capnoides sempervirens,species,Capnoides,False,False,bhiebert,cc-by-nc,6.0,8477
+368937669,2026-06-05,Mertensia paniculata,species,Mertensia,False,False,erikieboom,none (all rights reserved),20.0,7845
+368937714,2026-06-05,Streptopus amplexifolius,species,Streptopus,False,False,erikieboom,none (all rights reserved),16.0,7845
+368937805,2026-06-05,Aquilegia flavescens,species,Aquilegia,False,False,erikieboom,none (all rights reserved),19.0,7953
+368937870,2026-06-05,Actaea rubra,species,Actaea,False,False,erikieboom,none (all rights reserved),19.0,8064
+368937939,2026-06-05,Aquilegia × miniana,hybrid,Aquilegia,False,False,erikieboom,none (all rights reserved),15.0,8171
+368938023,2026-06-05,Capnoides sempervirens,species,Capnoides,False,False,erikieboom,none (all rights reserved),17.0,8477
+368938100,2026-06-05,Veratrum viride eschscholtzianum,variety,Veratrum,False,False,erikieboom,none (all rights reserved),17.0,8759
+369114269,2026-06-06,Geum triflorum,species,Geum,False,False,acorn13,none (all rights reserved),4.0,13146
+369114359,2026-06-06,Rosa acicularis,species,Rosa,False,False,acorn13,none (all rights reserved),4.0,13762
+369115064,2026-06-06,Packera streptanthifolia,species,Packera,False,False,acorn13,none (all rights reserved),4.0,13659
+369116520,2026-06-06,Descurainia sophia,species,Descurainia,True,False,acorn13,none (all rights reserved),4.0,13658
+369152583,2026-06-06,Agoseris glauca,species,Agoseris,False,False,acorn13,none (all rights reserved),4.0,12710
+369199628,2026-06-06,Packera streptanthifolia,species,Packera,False,False,bhiebert,cc-by-nc,3.0,7284
+369199665,2026-06-06,Astragalus alpinus,species,Astragalus,False,False,bhiebert,cc-by-nc,3.0,7284
+369199762,2026-06-06,Packera streptanthifolia,species,Packera,False,False,erikieboom,none (all rights reserved),5.0,7284
+369595825,2026-06-07,Penstemon procerus,species,Penstemon,False,False,colby1298,cc-by-nc,92.0,6095
+369769706,2026-06-05,Mertensia paniculata,species,Mertensia,False,False,bhiebert,cc-by-nc,8.0,7739
+370025874,2026-06-08,Saxifraga tricuspidata,species,Saxifraga,False,False,mtncatt,cc-by,4.0,712
+370098151,2026-06-09,Tragopogon dubius,species,Tragopogon,True,False,paula_noel,cc-by-nc,3.0,11447
+370510452,2026-06-10,Chamaenerion angustifolium,species,Chamaenerion,False,False,windsong718,cc-by-nc,2.0,906
+370765226,2026-06-08,Phacelia franklinii,species,Phacelia,False,False,golfjacobm,cc-by-nc,8.0,2972
+370994718,2026-06-12,Rosa acicularis,species,Rosa,False,False,hdwouter,cc-by-nc,3.0,12226
+370996151,2026-06-12,Fragaria virginiana,species,Fragaria,False,False,hdwouter,cc-by-nc,3.0,12150
+370996418,2026-06-12,Populus tremuloides,species,Populus,False,True,hdwouter,cc-by-nc,3.0,12151
+370996579,2026-06-12,Vicia americana,species,Vicia,False,False,hdwouter,cc-by-nc,3.0,12151
+371003485,2026-06-12,Salix bebbiana,species,Salix,False,False,hdwouter,cc-by-nc,3.0,11721
+371007205,2026-06-12,Chamaenerion angustifolium,species,Chamaenerion,False,False,hdwouter,cc-by-nc,3.0,11815
+371068574,2026-06-12,Mertensia paniculata,species,Mertensia,False,False,pariskrause07,cc-by-nc,2.0,7740
+371110364,2026-06-12,Achillea millefolium,species,Achillea,True,False,some-birdie314,cc-by-nc,35.0,5900
+371111200,2026-06-12,Achillea millefolium,species,Achillea,True,False,some-birdie314,cc-by-nc,61.0,5900
+371482869,2026-06-13,Hedysarum alpinum,species,Hedysarum,False,False,some-birdie314,cc-by-nc,89.0,6038
+372027750,2026-06-15,Leymus innovatus,species,Leymus,False,False,jonathanfarr,cc-by-nc,4.0,12149
+372028746,2026-06-15,Agoseris glauca,species,Agoseris,False,False,jonathanfarr,cc-by-nc,4.0,12152
+372029725,2026-06-15,Phacelia franklinii,species,Phacelia,False,False,lblack373,cc-by-nc,7.0,12069
+372038315,2026-06-15,Galium boreale,species,Galium,False,False,lblack373,cc-by-nc,8.0,11445
+372038714,2026-06-15,Rosa acicularis,species,Rosa,False,False,lblack373,cc-by-nc,8.0,11445
+372039094,2026-06-15,Populus tremuloides,species,Populus,False,True,lblack373,cc-by-nc,8.0,11445
+372040513,2026-06-15,Blitum capitatum,species,Blitum,False,False,lblack373,cc-by-nc,8.0,11445
+372040646,2026-06-15,Taraxacum officinale,species,Taraxacum,True,False,lblack373,cc-by-nc,8.0,11445
+372043052,2026-06-15,Blitum capitatum,species,Blitum,False,False,jonathanfarr,cc-by-nc,4.0,11815
+372044940,2026-06-15,Pulsatilla nuttalliana,species,Pulsatilla,False,False,lblack373,cc-by-nc,5.0,11269
+372056782,2026-06-15,Fragaria virginiana,species,Fragaria,False,False,lblack373,cc-by-nc,5.0,11815
+372061601,2026-06-15,Antennaria rosea,species,Antennaria,False,False,lblack373,cc-by-nc,5.0,11719
+372098644,2026-06-15,Dryas drummondii,species,Dryas,False,False,pkdubs,cc-by-nc,4.0,16527
+372099224,2026-06-15,Oxytropis splendens,species,Oxytropis,False,False,pkdubs,cc-by-nc,77.0,16527
+372719501,2026-06-17,Achillea millefolium,species,Achillea,True,False,alex_paddock,cc-by-nc,7.0,10054
+372721104,2026-06-17,Agoseris glauca,species,Agoseris,False,False,alex_paddock,cc-by-nc,4.0,10274
+372723352,2026-06-17,Gaillardia aristata,species,Gaillardia,False,False,alex_paddock,cc-by-nc,4.0,10273
+372723508,2026-06-17,Achillea millefolium,species,Achillea,True,False,alex_paddock,cc-by-nc,3.0,10273
+372747261,2026-06-17,Fragaria virginiana,species,Fragaria,False,False,alex_paddock,cc-by-nc,6.0,10274
+372747351,2026-06-17,Campanula alaskana,species,Campanula,False,False,alex_paddock,cc-by-nc,3.0,10589
+372747409,2026-06-17,Oxytropis splendens,species,Oxytropis,False,False,alex_paddock,cc-by-nc,4.0,10589
+372747509,2026-06-17,Anemone multifida,species,Anemone,False,False,alex_paddock,cc-by-nc,3.0,10589
+372747554,2026-06-17,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,alex_paddock,cc-by-nc,9.0,10772
+373067931,2026-06-17,Populus tremuloides,species,Populus,False,True,alex_paddock,cc-by-nc,3.0,11721
+373110868,2026-06-18,Gaillardia aristata,species,Gaillardia,False,False,windsong718,cc-by-nc,2.0,906
+373556496,2026-06-16,Gaillardia aristata,species,Gaillardia,False,False,carolynhart1,cc-by-nc,6.0,6027
+373632126,2026-05-24,Anemone multifida,species,Anemone,False,False,larivera,cc-by-nc,4.0,2099
+373700617,2026-06-20,Lilium philadelphicum,species,Lilium,False,False,acorn13,none (all rights reserved),4.0,24019
+373700989,2026-06-20,Cypripedium passerinum,species,Cypripedium,False,False,acorn13,none (all rights reserved),4.0,21154
+373701199,2026-06-20,Aquilegia formosa,species,Aquilegia,False,False,acorn13,none (all rights reserved),4.0,24525
+373701904,2026-06-20,Populus tremuloides,species,Populus,False,True,acorn13,none (all rights reserved),6.0,15969
+374053918,2026-06-21,Blitum capitatum,species,Blitum,False,False,froyce,cc-by-nc,3.0,11269
+374062279,2026-06-21,Lathyrus ochroleucus,species,Lathyrus,False,False,cwfwilmshurst,none (all rights reserved),3.0,27152
+374062337,2026-06-21,Anticlea elegans,species,Anticlea,False,False,cwfwilmshurst,none (all rights reserved),4.0,27152
+374077377,2026-06-21,Spiraea lucida,species,Spiraea,False,False,froyce,cc-by-nc,39.0,11815
+374078313,2026-06-21,Agoseris glauca,species,Agoseris,False,False,froyce,cc-by-nc,3.0,12152
+374103392,2026-06-21,Rosa acicularis,species,Rosa,False,False,bruno279,none (all rights reserved),6.0,2099
+374107037,2026-06-21,Populus balsamifera,species,Populus,False,True,bruno279,none (all rights reserved),3.0,2100
+374107285,2026-06-21,Eurybia conspicua,species,Eurybia,False,False,bruno279,none (all rights reserved),15.0,2100
+374107363,2026-06-21,Packera streptanthifolia,species,Packera,False,False,bruno279,none (all rights reserved),3.0,2100
+374107633,2026-06-21,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,bruno279,none (all rights reserved),3.0,2100
+374107780,2026-06-21,Lonicera dioica,species,Lonicera,False,False,bruno279,none (all rights reserved),9.0,2100
+374108635,2026-06-21,Rosa acicularis,species,Rosa,False,False,bruno279,none (all rights reserved),6.0,2099
+374109464,2026-06-21,Lathyrus ochroleucus,species,Lathyrus,False,False,bruno279,none (all rights reserved),3.0,2099
+374109693,2026-06-21,Oxytropis splendens,species,Oxytropis,False,False,bruno279,none (all rights reserved),8.0,2099
+374217497,2026-06-20,Leymus innovatus,species,Leymus,False,False,leilani238,cc-by-nc-nd,4.0,12226
+374217527,2026-06-20,Galium boreale,species,Galium,False,False,leilani238,cc-by-nc-nd,4.0,12150
+374217548,2026-06-20,Agoseris glauca,species,Agoseris,False,False,leilani238,cc-by-nc-nd,4.0,12152
+374217572,2026-06-20,Phacelia franklinii,species,Phacelia,False,False,leilani238,cc-by-nc-nd,4.0,12069
+374217587,2026-06-20,Corydalis aurea,species,Corydalis,False,False,leilani238,cc-by-nc-nd,4.0,12069
+374217669,2026-06-20,Marchantia polymorpha,species,Marchantia,False,False,leilani238,cc-by-nc-nd,4.0,11537
+374217690,2026-06-20,Pinus contorta latifolia,variety,Pinus,False,True,leilani238,cc-by-nc-nd,4.0,11537
+374217703,2026-06-20,Blitum capitatum,species,Blitum,False,False,leilani238,cc-by-nc-nd,4.0,11357
+374217721,2026-06-20,Funaria hygrometrica,species,Funaria,False,False,leilani238,cc-by-nc-nd,4.0,11356
+374324661,2026-06-16,Achillea millefolium,species,Achillea,True,False,carolynhart1,cc-by-nc,7.0,5839
+374358275,2026-06-22,Shepherdia canadensis,species,Shepherdia,False,False,elplanterino,cc-by-nc,7.0,12151
+374359084,2026-06-22,Rosa acicularis,species,Rosa,False,False,elplanterino,cc-by-nc,8.0,12151
+374370335,2026-06-22,Artemisia frigida,species,Artemisia,False,False,elplanterino,cc-by-nc,13.0,11812
+374373422,2026-06-22,Spiraea lucida,species,Spiraea,False,False,elplanterino,cc-by-nc,9.0,11815
+374374259,2026-06-22,Blitum capitatum,species,Blitum,False,False,elplanterino,cc-by-nc,15.0,11816
+374378303,2026-06-22,Artemisia frigida,species,Artemisia,False,False,calebcatto,cc-by,4.0,16197
+374378482,2026-06-22,Gaillardia aristata,species,Gaillardia,False,False,calebcatto,cc-by,4.0,16088
+374378508,2026-06-22,Leymus innovatus,species,Leymus,False,False,calebcatto,cc-by,4.0,15866
+374385853,2026-06-22,Funaria hygrometrica,species,Funaria,False,False,elplanterino,cc-by-nc,22.0,11356
+374414698,2026-06-22,Lilium philadelphicum,species,Lilium,False,False,elplanterino,cc-by-nc,9.0,24019
+374443275,2026-06-22,Astragalus miser,species,Astragalus,False,False,calebcatto,cc-by,4.0,3451
+374461264,2026-06-22,Corydalis aurea,species,Corydalis,False,False,calebcatto,cc-by,4.0,906
+374506069,2026-06-22,Achillea millefolium,species,Achillea,True,False,calebcatto,cc-by,4.0,5838
+374506085,2026-06-22,Castilleja miniata,species,Castilleja,False,False,calebcatto,cc-by,4.0,5838
+374506092,2026-06-22,Clematis tangutica,species,Clematis,True,False,calebcatto,cc-by,3.0,6026
+374512134,2026-06-22,Chamaenerion angustifolium,species,Chamaenerion,False,False,chelsea18550,none (all rights reserved),3.0,12151
+374512416,2026-06-22,Campanula alaskana,species,Campanula,False,False,chelsea18550,none (all rights reserved),3.0,12152
+374512559,2026-06-22,Blitum capitatum,species,Blitum,False,False,chelsea18550,none (all rights reserved),3.0,11815
+374687820,2026-06-23,Leymus innovatus,species,Leymus,False,False,larissagv,cc-by-nc,7.0,18249
+374714627,2026-06-23,Fragaria virginiana,species,Fragaria,False,False,larissagv,cc-by-nc,4.0,18249
+374723420,2026-06-23,Mertensia paniculata,species,Mertensia,False,False,peggymj,cc-by-nc,15.0,2108
+374731414,2026-06-23,Aquilegia formosa,species,Aquilegia,False,False,peggymj,cc-by-nc,15.0,2105
+374751436,2026-06-11,Populus tremuloides,species,Populus,False,True,adimitriou,cc-by-nc,10.0,6177
+374974696,2026-06-24,Marchantia polymorpha,species,Marchantia,False,False,larissagv,cc-by-nc,3.0,14775
+374980062,2026-06-24,Leymus innovatus,species,Leymus,False,False,larissagv,cc-by-nc,3.0,23140
+375009775,2026-06-24,Geranium bicknellii,species,Geranium,False,False,larissagv,cc-by-nc,3.0,23235
+375117969,2026-06-24,Funaria hygrometrica,species,Funaria,False,False,bailinator,cc-by-nc,4.0,2033
+375118246,2026-06-24,Erigeron glabellus,species,Erigeron,False,False,bailinator,cc-by-nc,4.0,2034
+375128656,2026-06-24,Oxytropis splendens,species,Oxytropis,False,False,hanlowes,cc-by-nc,3.0,6026
+375216847,2026-06-24,Agoseris glauca,species,Agoseris,False,False,calebcatto,cc-by,4.0,12054
+375269122,2026-06-25,Astragalus miser,species,Astragalus,False,False,larissagv,cc-by-nc,3.0,1954
+375285510,2026-06-17,Lathyrus ochroleucus,species,Lathyrus,False,False,treaume,cc-by-nc,37.0,12225
+375305600,2026-06-25,Chamaenerion angustifolium,species,Chamaenerion,False,False,acorn13,none (all rights reserved),4.0,3588
+375306627,2026-06-25,Mertensia paniculata,species,Mertensia,False,False,acorn13,none (all rights reserved),4.0,3588
+375327583,2026-06-25,Populus tremuloides,species,Populus,False,True,larissagv,cc-by-nc,3.0,1825
+375359247,2026-06-25,Packera pauciflora,species,Packera,False,False,hanlowes,cc-by-nc,6.0,8759
+375359382,2026-06-25,Heracleum maximum,species,Heracleum,False,False,hanlowes,cc-by-nc,5.0,8668
+375359601,2026-06-25,Geranium bicknellii,species,Geranium,False,False,hanlowes,cc-by-nc,6.0,8668
+375360066,2026-06-25,Capnoides sempervirens,species,Capnoides,False,False,hanlowes,cc-by-nc,5.0,8378
+375360109,2026-06-25,Aquilegia flavescens,species,Aquilegia,False,False,hanlowes,cc-by-nc,5.0,7845
+375360665,2026-06-25,Arnica cordifolia,species,Arnica,False,False,hanlowes,cc-by-nc,5.0,8575
+375361155,2026-06-25,Aquilegia formosa,species,Aquilegia,False,False,hanlowes,cc-by-nc,4.0,8171
+375422147,2026-06-25,Gaillardia aristata,species,Gaillardia,False,False,calebcatto,cc-by,2.0,5532
+375422153,2026-06-25,Anticlea elegans,species,Anticlea,False,False,calebcatto,cc-by,2.0,5598
+375422162,2026-06-25,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,2.0,5598
+375422169,2026-06-25,Hedysarum alpinum,species,Hedysarum,False,False,calebcatto,cc-by,2.0,5722
+375520043,2026-06-26,Blitum capitatum,species,Blitum,False,False,annie_morin,none (all rights reserved),5.0,11269
+375520178,2026-06-26,Populus tremuloides,species,Populus,False,True,patrick_hamel,none (all rights reserved),4.0,11269
+375619519,2026-06-26,Gaillardia aristata,species,Gaillardia,False,False,hanlowes,cc-by-nc,4.0,906
+375700978,2026-06-26,Chamaenerion angustifolium,species,Chamaenerion,False,False,cfine129,none (all rights reserved),88.0,5898
+375701046,2026-06-26,Blitum capitatum,species,Blitum,False,False,cfine129,none (all rights reserved),92.0,5964
+375701138,2026-06-26,Linaria dalmatica,species,Linaria,True,False,cfine129,none (all rights reserved),77.0,5901
+375701288,2026-06-26,Gaillardia aristata,species,Gaillardia,False,False,cfine129,none (all rights reserved),4.0,5847
+375701364,2026-06-26,Chamaenerion angustifolium,species,Chamaenerion,False,False,cfine129,none (all rights reserved),85.0,5898
+375701488,2026-06-26,Achillea millefolium,species,Achillea,True,False,cfine129,none (all rights reserved),69.0,5901
+375701594,2026-06-26,Chamaenerion angustifolium,species,Chamaenerion,False,False,cfine129,none (all rights reserved),88.0,5898
+375703044,2026-06-26,Campanula alaskana,species,Campanula,False,False,cfine129,none (all rights reserved),56.0,5897
+375706674,2026-06-26,Funaria hygrometrica,species,Funaria,False,False,cfine129,none (all rights reserved),88.0,5898
+375706776,2026-06-26,Eurybia sibirica,species,Eurybia,False,False,cfine129,none (all rights reserved),56.0,5897
+375706838,2026-06-26,Hedysarum alpinum,species,Hedysarum,False,False,cfine129,none (all rights reserved),56.0,5897
+375707030,2026-06-26,Vicia americana,species,Vicia,False,False,cfine129,none (all rights reserved),4.0,5897
+375707384,2026-06-26,Linaria dalmatica,species,Linaria,True,False,cfine129,none (all rights reserved),60.0,5898
+375707886,2026-06-26,Trifolium pratense,species,Trifolium,True,False,cfine129,none (all rights reserved),52.0,5790
+375720450,2026-06-26,Achillea borealis,species,Achillea,False,False,cfine129,none (all rights reserved),9.0,5838
+375723968,2026-06-26,Chamaenerion angustifolium,species,Chamaenerion,False,False,windsong718,cc-by-nc,3.0,906
+375724039,2026-06-26,Chamaenerion angustifolium,species,Chamaenerion,False,False,windsong718,cc-by-nc,4.0,906
+375883643,2026-06-27,Trifolium pratense,species,Trifolium,True,False,garrett73053,cc-by-nc,8.0,7969
+375884476,2026-06-27,Leucanthemum vulgare,species,Leucanthemum,True,False,garrett73053,cc-by-nc,7.0,7968
+375884927,2026-06-27,Trifolium pratense,species,Trifolium,True,False,garrett73053,cc-by-nc,9.0,7968
+375885105,2026-06-27,Vicia americana,species,Vicia,False,False,garrett73053,cc-by-nc,10.0,7968
+375885178,2026-06-27,Trifolium repens,species,Trifolium,True,False,garrett73053,cc-by-nc,12.0,7968
+375885497,2026-06-27,Trifolium repens,species,Trifolium,True,False,garrett73053,cc-by-nc,10.0,7968
+375965900,2026-06-27,Oxytropis splendens,species,Oxytropis,False,False,wildflower6,none (all rights reserved),3.0,11897
+375966467,2026-06-27,Potentilla hippiana,species,Potentilla,False,False,wildflower6,none (all rights reserved),3.0,11810
+375987479,2025-09-06,Campanula alaskana,species,Campanula,False,False,mairzy,cc-by-nc,4.0,2099
+376246815,2026-06-27,Galium boreale,species,Galium,False,False,matricia,cc-by-nc,6.0,5901
+376341076,2026-06-28,Achillea millefolium,species,Achillea,True,False,rexthecatdog,cc-by-nc,4.0,8081
+376418767,2026-06-28,Mertensia paniculata,species,Mertensia,False,False,rexthecatdog,cc-by-nc,3.0,8081
+376428439,2026-06-28,Oxytropis splendens,species,Oxytropis,False,False,cwfwilmshurst,none (all rights reserved),7.0,1012
+376669183,2026-06-29,Crepis tectorum,species,Crepis,True,False,larissagv,cc-by-nc,3.0,2233
+376731089,2026-06-29,Leucanthemum vulgare,species,Leucanthemum,True,False,a47793,none (all rights reserved),47.0,2609
+376747123,2026-06-29,Spiraea lucida,species,Spiraea,False,False,larissagv,cc-by-nc,3.0,2233
+376886694,2026-06-27,Astragalus laxmannii,species,Astragalus,False,False,matricia,cc-by-nc,5.0,5906
+376924167,2026-06-20,Leymus innovatus,species,Leymus,False,False,jjfeiler,cc-by,4.0,12226
+376924216,2026-06-20,Agoseris glauca,species,Agoseris,False,False,jjfeiler,cc-by,4.0,12152
+376924241,2026-06-20,Phacelia franklinii,species,Phacelia,False,False,jjfeiler,cc-by,4.0,12069
+376924267,2026-06-20,Marchantia polymorpha,species,Marchantia,False,False,jjfeiler,cc-by,4.0,12069
+376924299,2026-06-20,Corydalis aurea,species,Corydalis,False,False,jjfeiler,cc-by,4.0,12069
+376924401,2026-06-20,Marchantia polymorpha,species,Marchantia,False,False,jjfeiler,cc-by,4.0,11537
+376924485,2026-06-20,Blitum capitatum,species,Blitum,False,False,jjfeiler,cc-by,4.0,11357
+376924537,2026-06-20,Galium boreale,species,Galium,False,False,jjfeiler,cc-by,4.0,11445
+376965649,2026-06-30,Campanula alaskana,species,Campanula,False,False,acorn13,none (all rights reserved),4.0,10589
+376981690,2026-06-30,Blitum capitatum,species,Blitum,False,False,rvonseggern,cc-by-nc,3.0,3950
+377032386,2026-06-29,Bromus inermis,species,Bromus,True,False,june8ug,cc-by-nc,4.0,12151
+377032873,2026-06-29,Phacelia franklinii,species,Phacelia,False,False,june8ug,cc-by-nc,4.0,12069
+377236422,2026-07-01,Heracleum maximum,species,Heracleum,False,False,angie37559,none (all rights reserved),2.0,8667
+377299070,2026-06-22,Blitum capitatum,species,Blitum,False,False,juliettebarbeau,cc-by-nc,2.0,11815
+377463983,2026-05-15,Viola adunca,species,Viola,False,False,g_rem,cc-by-nc,5.0,5901
+377498954,2026-07-02,Eurybia sibirica,species,Eurybia,False,False,floralearnsaboutfauna,cc-by-nc,9.0,5898
+377499069,2026-07-02,Achillea millefolium,species,Achillea,True,False,floralearnsaboutfauna,cc-by-nc,9.0,5898
+377499811,2026-07-02,Anemone multifida,species,Anemone,False,False,floralearnsaboutfauna,cc-by-nc,8.0,5964
+377511746,2026-07-02,Blitum capitatum,species,Blitum,False,False,floralearnsaboutfauna,cc-by-nc,8.0,5964
+377575914,2026-07-02,Marchantia polymorpha,species,Marchantia,False,False,windsong718,cc-by-nc,17.0,1768
+377576030,2026-07-02,Blitum capitatum,species,Blitum,False,False,windsong718,cc-by-nc,4.0,1347
+377576212,2026-07-02,Galium triflorum,species,Galium,False,False,windsong718,cc-by-nc,10.0,1641
+378081022,2026-06-20,Blitum capitatum,species,Blitum,False,False,golfjacobm,cc-by-nc,7.0,3357
+378127165,2026-07-04,Trifolium pratense,species,Trifolium,True,False,courtney80129,cc-by-nc,3.0,24893
+378447514,2026-07-05,Blitum capitatum,species,Blitum,False,False,crsschires,cc-by-nc,3.0,11357
+378963055,2026-07-06,Gaillardia aristata,species,Gaillardia,False,False,trottweiler,none (all rights reserved),3.0,6095
+379037205,2026-07-01,Gaillardia aristata,species,Gaillardia,False,False,golfjacobm,cc-by-nc,5.0,5532
+379582578,2026-07-08,Lathyrus ochroleucus,species,Lathyrus,False,False,larissagv,cc-by-nc,7.0,3119
+379595407,2026-07-08,Solidago spathulata,species,Solidago,False,False,hannahbordin,cc-by-nc,3.0,5897
+379595519,2026-07-08,Allium cernuum,species,Allium,False,False,hannahbordin,cc-by-nc,9.0,5897
+379595795,2026-07-08,Blitum capitatum,species,Blitum,False,False,hannahbordin,cc-by-nc,4.0,5964
+379595835,2026-07-08,Linaria dalmatica,species,Linaria,True,False,hannahbordin,cc-by-nc,3.0,5906
+379595963,2026-07-08,Dactylorhiza viridis,species,Dactylorhiza,False,False,hannahbordin,cc-by-nc,3.0,6182
+379596042,2026-07-08,Packera streptanthifolia,species,Packera,False,False,hannahbordin,cc-by-nc,4.0,5906
+379596606,2026-07-08,Spiraea lucida,species,Spiraea,False,False,hannahbordin,cc-by-nc,4.0,6182
+379597013,2026-07-08,Eurybia sibirica,species,Eurybia,False,False,hannahbordin,cc-by-nc,3.0,5898
+379597037,2026-07-08,Chamaenerion angustifolium,species,Chamaenerion,False,False,hannahbordin,cc-by-nc,3.0,5898
+379674878,2026-06-15,Phacelia franklinii,species,Phacelia,False,False,jonathanfarr,cc-by-nc,4.0,12069
+379674975,2026-06-15,Oxytropis splendens,species,Oxytropis,False,False,jonathanfarr,cc-by-nc,4.0,11897
+379675011,2026-06-15,Corydalis aurea,species,Corydalis,False,False,jonathanfarr,cc-by-nc,4.0,11897
+379675039,2026-06-15,Lathyrus ochroleucus,species,Lathyrus,False,False,jonathanfarr,cc-by-nc,4.0,11537
+379676124,2026-07-03,Vicia cracca,species,Vicia,True,False,jonathanfarr,cc-by-nc,4.0,7968
+379786961,2026-07-03,Chamaenerion angustifolium,species,Chamaenerion,False,False,adamnott,none (all rights reserved),10.0,11624
+379790550,2026-07-03,Blitum capitatum,species,Blitum,False,False,adamnott,none (all rights reserved),8.0,11356
+380698826,2026-07-11,Saxifraga bronchialis,species,Saxifraga,False,False,danamacd,cc-by-nc,11.0,24824
+380775229,2026-07-12,Achillea borealis,species,Achillea,False,False,john49509,cc-by-nc,7.0,12069
+380851795,2026-07-12,Cirsium arvense,species,Cirsium,True,False,leafystars,cc-by-nc,4.0,8081
+380918782,2026-07-12,Chamaenerion angustifolium,species,Chamaenerion,False,False,jules93864,cc-by-nc,14.0,11629
+381143374,2026-07-13,Campanula alaskana,species,Campanula,False,False,alicia_gavigan,cc-by-nc,4.0,6167
+381156932,2026-07-11,Chamaenerion angustifolium,species,Chamaenerion,False,False,kerstin_kuppers,cc-by-nc,4.0,12788
+381427356,2026-07-14,Blitum capitatum,species,Blitum,False,False,keenee,cc-by-nc,5.0,11357
+381478984,2026-07-12,Blitum capitatum,species,Blitum,False,False,mcfly_guy,cc-by-nc,3.0,11356
+381520574,2026-07-11,Agoseris glauca,species,Agoseris,False,False,matthewes,cc-by-nc,9.0,6177
+381520575,2026-07-11,Agoseris glauca,species,Agoseris,False,False,matthewes,cc-by-nc,6.0,6177
+381520581,2026-07-11,Anticlea elegans,species,Anticlea,False,False,matthewes,cc-by-nc,6.0,6112
+381520598,2026-07-12,Lilium philadelphicum,species,Lilium,False,False,matthewes,cc-by-nc,5.0,906
+381687168,2026-07-03,Blitum capitatum,species,Blitum,False,False,diamondspgs,cc-by-nc,8.0,5250
+381687224,2026-07-03,Oxytropis splendens,species,Oxytropis,False,False,diamondspgs,cc-by-nc,5.0,5250
+382018124,2026-07-16,Blitum capitatum,species,Blitum,False,False,ambrosewctam,cc-by-nc,4.0,11815
+382449071,2026-07-17,Chimaphila umbellata,species,Chimaphila,False,False,acorn13,none (all rights reserved),4.0,15217
+382449249,2026-07-17,Parnassia fimbriata,species,Parnassia,False,False,acorn13,none (all rights reserved),4.0,15219
+382449807,2026-07-17,Agoseris aurantiaca,species,Agoseris,False,False,acorn13,none (all rights reserved),7.0,15439
+382450709,2026-07-17,Platanthera dilatata,species,Platanthera,False,False,acorn13,none (all rights reserved),6.0,15437
+382451065,2026-07-17,Chamaenerion angustifolium,species,Chamaenerion,False,False,acorn13,none (all rights reserved),4.0,15197
+382474113,2026-07-17,Blitum capitatum,species,Blitum,False,False,amanda_nj,cc-by-nc,6.0,11356
+382978753,2026-07-19,Spiraea lucida,species,Spiraea,False,False,ostrig,cc-by-nc,7.0,11815
+383948390,2026-07-11,Blitum capitatum,species,Blitum,False,False,danamacd,cc-by-nc,13.0,11629
+384843646,2026-07-09,Oxytropis splendens,species,Oxytropis,False,False,oecophylla,cc0,70.0,11812
+384843651,2026-07-09,Taraxacum officinale,species,Taraxacum,True,False,oecophylla,cc0,70.0,11812
+384843653,2026-07-09,Corydalis aurea,species,Corydalis,False,False,oecophylla,cc0,70.0,11812
+384939567,2026-07-25,Allium cernuum,species,Allium,False,False,godusabo,cc-by-nc,5.0,11812
+384951225,2026-07-25,Eurybia conspicua,species,Eurybia,False,False,godusabo,cc-by-nc,6.0,11629
+384956967,2026-07-25,Symphoricarpos occidentalis,species,Symphoricarpos,False,False,godusabo,cc-by-nc,3.0,11449
+384975850,2026-07-25,Blitum capitatum,species,Blitum,False,False,sylvain38,none (all rights reserved),22.0,11629
+385193317,2026-07-10,Linaria vulgaris,species,Linaria,True,False,tiner,cc-by-nc,62.0,7465
+385259148,2026-07-03,Blitum capitatum,species,Blitum,False,False,heather_shurgot,none (all rights reserved),6.0,5964
+385259203,2026-07-04,Dryas drummondii,species,Dryas,False,False,heather_shurgot,none (all rights reserved),4.0,26852
+385259238,2026-07-04,Linnaea borealis,species,Linnaea,False,False,heather_shurgot,none (all rights reserved),4.0,24893
+385333200,2026-07-13,Agoseris glauca,species,Agoseris,False,False,karints,cc-by-nc,3.0,2099
+385333235,2026-07-13,Agoseris glauca,species,Agoseris,False,False,karints,cc-by-nc,2.0,2099
+385338882,2026-07-26,Crepis tectorum,species,Crepis,True,False,windsong718,cc-by-nc,3.0,6105
+385524810,2026-07-06,Funaria hygrometrica,species,Funaria,False,False,adimitriou,cc-by-nc,5.0,11269
+385777774,2026-07-27,Rosa acicularis,species,Rosa,False,False,rum2,none (all rights reserved),9.0,2167
+386147755,2026-07-28,Spiraea lucida,species,Spiraea,False,False,calebcatto,cc-by,4.0,13111
+386147826,2026-07-28,Marchantia polymorpha,species,Marchantia,False,False,calebcatto,cc-by,4.0,13015
+386147895,2026-07-28,Linnaea borealis,species,Linnaea,False,False,calebcatto,cc-by,4.0,12837
+386148177,2026-07-28,Trifolium repens,species,Trifolium,True,False,calebcatto,cc-by,4.0,12922
+386148198,2026-07-28,Shepherdia canadensis,species,Shepherdia,False,False,calebcatto,cc-by,4.0,13013
+386148295,2026-07-28,Petasites frigidus palmatus,variety,Petasites,False,False,calebcatto,cc-by,4.0,13013
+386148298,2026-07-28,Anaphalis margaritacea,species,Anaphalis,False,False,calebcatto,cc-by,4.0,12921
+386148414,2026-07-28,Plantago major,species,Plantago,True,False,calebcatto,cc-by,4.0,12921
+386148478,2026-07-28,Trifolium pratense,species,Trifolium,True,False,calebcatto,cc-by,4.0,12921
+386148560,2026-07-28,Symphyotrichum ciliolatum,species,Symphyotrichum,False,False,calebcatto,cc-by,4.0,13013
+386148575,2026-07-28,Gaillardia aristata,species,Gaillardia,False,False,calebcatto,cc-by,4.0,12922
+386148619,2026-07-28,Gentianella amarella,species,Gentianella,False,False,calebcatto,cc-by,4.0,12923
+386148846,2026-07-28,Hordeum jubatum,species,Hordeum,False,False,calebcatto,cc-by,4.0,12923
+386148865,2026-07-28,Melilotus officinalis,species,Melilotus,True,False,calebcatto,cc-by,4.0,13015
+386148880,2026-07-28,Populus tremuloides,species,Populus,False,True,calebcatto,cc-by,4.0,13016
+386148979,2026-07-28,Anemone multifida,species,Anemone,False,False,calebcatto,cc-by,4.0,13203
+386148998,2026-07-28,Leucanthemum vulgare,species,Leucanthemum,True,False,calebcatto,cc-by,4.0,13303
+386149057,2026-07-28,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,4.0,13204
+386723620,2026-07-30,Gaillardia aristata,species,Gaillardia,False,False,grimp,cc-by-nc,3.0,15153
+386916537,2026-07-27,Eurybia conspicua,species,Eurybia,False,False,craig_owings,cc-by-nc,4.0,2099
+386917064,2026-07-28,Lappula squarrosa,species,Lappula,True,False,craig_owings,cc-by-nc,2.0,3883
+386917121,2026-07-28,Lappula squarrosa,species,Lappula,True,False,craig_owings,cc-by-nc,2.0,3883
+386956083,2026-07-26,Marchantia polymorpha,species,Marchantia,False,False,cosmophasis,cc-by-nc,21.0,5528
+387298309,2026-07-31,Achillea millefolium,species,Achillea,True,False,kascopic,cc-by-nc,5.0,12151
+387298456,2026-07-31,Campanula alaskana,species,Campanula,False,False,kascopic,cc-by-nc,4.0,12152
+387299036,2026-07-31,Hippuris vulgaris,species,Hippuris,False,False,kascopic,cc-by-nc,2.0,12069
+387299122,2026-07-31,Blitum capitatum,species,Blitum,False,False,kascopic,cc-by-nc,4.0,11446
+387419878,2026-08-01,Blitum capitatum,species,Blitum,False,False,calebcatto,cc-by,4.0,12219
+387695153,2026-07-21,Blitum capitatum,species,Blitum,False,False,amandaloewy,cc-by-nc,4.0,11356
+387746774,2026-07-08,Phacelia franklinii,species,Phacelia,False,False,golfjacobm,cc-by-nc,5.0,2972
+387746799,2026-07-08,Leucanthemum vulgare,species,Leucanthemum,True,False,golfjacobm,cc-by-nc,8.0,4313
+388956316,2026-08-03,Actaea rubra,species,Actaea,False,False,paneerman,cc-by-nc,5.0,8666
+389475255,2026-08-08,Fallopia convolvulus,species,Fallopia,True,False,ms67,cc-by-nc,6.0,1768
+389687868,2026-08-08,Artemisia frigida,species,Artemisia,False,False,emmadengate,cc-by-nc,4.0,11269
+389833128,2026-08-03,Gaillardia aristata,species,Gaillardia,False,False,student_of_life,cc-by-nc,3.0,1012
+389833792,2026-08-04,Melilotus albus,species,Melilotus,True,False,student_of_life,cc-by-nc,6.0,5532
+389833978,2026-08-04,Leymus innovatus,species,Leymus,False,False,student_of_life,cc-by-nc,5.0,5532
+389834031,2026-08-04,Leymus innovatus,species,Leymus,False,False,student_of_life,cc-by-nc,3.0,5532
+389834041,2026-08-04,Leymus innovatus,species,Leymus,False,False,student_of_life,cc-by-nc,3.0,5532
+389835609,2026-08-04,Hordeum jubatum,species,Hordeum,False,False,student_of_life,cc-by-nc,6.0,13114
+389835987,2026-08-04,Chamaenerion angustifolium,species,Chamaenerion,False,False,student_of_life,cc-by-nc,3.0,20976
+390442627,2026-08-08,Campanula alaskana,species,Campanula,False,False,emmadengate,cc-by-nc,4.0,11358
+390594618,2026-07-12,Capnoides sempervirens,species,Capnoides,False,False,treesmeller,cc-by-nc,4.0,24893
+390609065,2026-08-12,Chamaenerion angustifolium,species,Chamaenerion,False,False,neway47,cc-by-nc,4.0,11717
+390609527,2026-08-12,Eurybia conspicua,species,Eurybia,False,False,neway47,cc-by-nc,4.0,11624
+390886395,2026-08-13,Gaillardia aristata,species,Gaillardia,False,False,neway47,cc-by-nc,2.0,6105
+390894533,2026-08-13,Solidago spathulata,species,Solidago,False,False,neway47,cc-by-nc,2.0,5906
+390987929,2026-07-29,Blitum capitatum,species,Blitum,False,False,rdowney,cc-by-nc,15.0,11356
+391322252,2026-08-06,Achillea millefolium,species,Achillea,True,False,dale32748,cc-by-nc,54.0,5388
+391790580,2026-08-16,Symphoricarpos occidentalis,species,Symphoricarpos,False,False,claudiakwiat,cc-by-nc,4.0,11629
+391790649,2026-08-16,Eurybia conspicua,species,Eurybia,False,False,claudiakwiat,cc-by-nc,27.0,11629
+391791122,2026-08-16,Leymus innovatus,species,Leymus,False,False,claudiakwiat,cc-by-nc,71.0,11629
+391885496,2026-08-06,Senecio triangularis,species,Senecio,False,False,lewiskunik,cc-by-nc,3.0,5450
+391885594,2026-08-06,Achillea millefolium,species,Achillea,True,False,lewiskunik,cc-by-nc,3.0,5450
+391885665,2026-08-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,lewiskunik,cc-by-nc,11.0,5390
+391885713,2026-08-06,Astragalus alpinus,species,Astragalus,False,False,lewiskunik,cc-by-nc,13.0,5390
+391885844,2026-08-06,Equisetum variegatum,species,Equisetum,False,False,lewiskunik,cc-by-nc,12.0,5388
+391885909,2026-08-06,Fragaria virginiana,species,Fragaria,False,False,lewiskunik,cc-by-nc,14.0,5285
+391886035,2026-08-06,Trifolium repens,species,Trifolium,True,False,lewiskunik,cc-by-nc,14.0,5181
+391886096,2026-08-06,Rubus idaeus,species,Rubus,False,False,lewiskunik,cc-by-nc,3.0,5181
+391886139,2026-08-06,Symphyotrichum ciliolatum,species,Symphyotrichum,False,False,lewiskunik,cc-by-nc,3.0,5181
+391886276,2026-08-06,Campanula alaskana,species,Campanula,False,False,lewiskunik,cc-by-nc,3.0,4405
+391886298,2026-08-06,Populus balsamifera,species,Populus,False,True,lewiskunik,cc-by-nc,3.0,4540
+392224371,2026-08-17,Rosa acicularis,species,Rosa,False,False,cinnagal,cc-by-nc,4.0,12225
+392224385,2026-08-17,Chamaenerion angustifolium,species,Chamaenerion,False,False,robertsteele,none (all rights reserved),3.0,12225
+392224555,2026-08-17,Rosa acicularis,species,Rosa,False,False,robertsteele,none (all rights reserved),3.0,12225
+392224638,2026-08-17,Campanula alaskana,species,Campanula,False,False,robertsteele,none (all rights reserved),3.0,12225
+392224755,2026-08-17,Campanula alaskana,species,Campanula,False,False,cinnagal,cc-by-nc,3.0,12225
+392225084,2026-08-17,Crepis tectorum,species,Crepis,True,False,cinnagal,cc-by-nc,74.0,12225
+392225560,2026-08-17,Populus tremuloides,species,Populus,False,True,robertsteele,none (all rights reserved),3.0,12225
+392225596,2026-08-17,Populus balsamifera,species,Populus,False,True,cinnagal,cc-by-nc,4.0,12225
+392225665,2026-08-17,Populus tremuloides,species,Populus,False,True,cinnagal,cc-by-nc,4.0,12225
+392226542,2026-08-17,Pinus contorta,species,Pinus,False,True,cinnagal,cc-by-nc,18.0,12226
+392226644,2026-08-17,Chamaenerion angustifolium,species,Chamaenerion,False,False,cinnagal,cc-by-nc,6.0,12226
+392226714,2026-08-17,Shepherdia canadensis,species,Shepherdia,False,False,cinnagal,cc-by-nc,5.0,12226
+392226751,2026-08-17,Shepherdia canadensis,species,Shepherdia,False,False,robertsteele,none (all rights reserved),3.0,12226
+392229209,2026-08-17,Pinus contorta,species,Pinus,False,True,robertsteele,none (all rights reserved),3.0,12150
+392229703,2026-08-17,Chamaenerion angustifolium,species,Chamaenerion,False,False,cinnagal,cc-by-nc,17.0,12151
+392230395,2026-08-17,Symphyotrichum laeve,species,Symphyotrichum,False,False,robertsteele,none (all rights reserved),3.0,12151
+392230529,2026-08-17,Symphyotrichum laeve,species,Symphyotrichum,False,False,cinnagal,cc-by-nc,3.0,12151
+392232749,2026-08-17,Hippuris vulgaris,species,Hippuris,False,False,cinnagal,cc-by-nc,10.0,12069
+392235686,2026-08-17,Centaurea stoebe,species,Centaurea,True,False,robertsteele,none (all rights reserved),4.0,11897
+392235692,2026-08-17,Centaurea stoebe,species,Centaurea,True,False,cinnagal,cc-by-nc,9.0,11897
+392235870,2026-08-17,Eurybia conspicua,species,Eurybia,False,False,robertsteele,none (all rights reserved),5.0,11897
+392235895,2026-08-17,Eurybia conspicua,species,Eurybia,False,False,cinnagal,cc-by-nc,10.0,11897
+392235982,2026-08-17,Blitum capitatum,species,Blitum,False,False,robertsteele,none (all rights reserved),4.0,11897
+392236021,2026-08-17,Blitum capitatum,species,Blitum,False,False,cinnagal,cc-by-nc,7.0,11897
+392238489,2026-08-17,Funaria hygrometrica,species,Funaria,False,False,cinnagal,cc-by-nc,4.0,11717
+392241086,2026-08-17,Viola adunca,species,Viola,False,False,robertsteele,none (all rights reserved),4.0,11446
+392241126,2026-08-17,Viola adunca,species,Viola,False,False,cinnagal,cc-by-nc,7.0,11445
+392242465,2026-08-17,Symphoricarpos albus,species,Symphoricarpos,False,False,robertsteele,none (all rights reserved),4.0,11357
+392242746,2026-08-17,Symphoricarpos occidentalis,species,Symphoricarpos,False,False,robertsteele,none (all rights reserved),4.0,11357
+392245122,2026-08-17,Artemisia frigida,species,Artemisia,False,False,cinnagal,cc-by-nc,6.0,11269
+392245143,2026-08-17,Artemisia frigida,species,Artemisia,False,False,robertsteele,none (all rights reserved),4.0,11269
+392415722,2026-06-22,Marchantia polymorpha,species,Marchantia,False,False,juliettebarbeau,cc-by-nc,13.0,11816
+392433659,2026-08-18,Chamaenerion angustifolium,species,Chamaenerion,False,False,mellyhikes,cc-by-nc,4.0,8665
+392539456,2026-08-16,Blitum capitatum,species,Blitum,False,False,keegank53,cc-by,3.0,7864
+392838244,2026-05-20,Viola adunca,species,Viola,False,False,jtspear,cc-by-nc,3.0,2500
+393050400,2026-08-20,Campanula alaskana,species,Campanula,False,False,kelsaldern,none (all rights reserved),4.0,12298
+393050520,2026-08-18,Juniperus communis,species,Juniperus,False,True,txlorax,cc-by-nc,4.0,27113
+393051470,2026-08-20,Achillea millefolium,species,Achillea,True,False,kelsaldern,none (all rights reserved),4.0,12299
+394304632,2026-08-24,Blitum capitatum,species,Blitum,False,False,aheidman,cc0,4.0,3883
+394450095,2026-08-25,Crepis tectorum,species,Crepis,True,False,thomsp,none (all rights reserved),8.0,3883
+395502330,2026-08-27,Gaillardia aristata,species,Gaillardia,False,False,ebs74,cc-by-nc,2.0,1521
+395502424,2026-08-27,Blitum capitatum,species,Blitum,False,False,ebs74,cc-by-nc,2.0,1521
+396294288,2026-08-27,Rosa acicularis,species,Rosa,False,False,ebs74,cc-by-nc,7.0,1463
+396294386,2026-08-27,Symphoricarpos occidentalis,species,Symphoricarpos,False,False,ebs74,cc-by-nc,7.0,1834
+397080287,2026-08-21,Blitum capitatum,species,Blitum,False,False,eamillar52,cc-by-nc,4.0,1521
+397864852,2026-05-30,Petasites frigidus,species,Petasites,False,False,ipat,cc-by-nc,14.0,906
+397864853,2026-05-30,Corydalis aurea,species,Corydalis,False,False,ipat,cc-by-nc,8.0,906
+397908067,2026-09-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,trenthodson,cc-by-nc,4.0,12150
+397908106,2026-09-06,Campanula alaskana,species,Campanula,False,False,trenthodson,cc-by-nc,4.0,12152
+398010770,2026-09-06,Leymus innovatus,species,Leymus,False,False,calebcatto,cc-by,4.0,4541
+398010777,2026-09-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,4.0,4475
+398011375,2026-09-06,Tanacetum vulgare,species,Tanacetum,True,False,calebcatto,cc-by,4.0,4408
+398011505,2026-09-06,Campanula alaskana,species,Campanula,False,False,calebcatto,cc-by,4.0,4405
+398011510,2026-09-06,Plantago major,species,Plantago,True,False,calebcatto,cc-by,4.0,4337
+398011517,2026-09-06,Rubus pubescens,species,Rubus,False,False,calebcatto,cc-by,4.0,4337
+398011557,2026-09-06,Astragalus alpinus,species,Astragalus,False,False,calebcatto,cc-by,4.0,4337
+398011567,2026-09-06,Trifolium pratense,species,Trifolium,True,False,calebcatto,cc-by,4.0,4337
+398011720,2026-09-06,Blitum capitatum,species,Blitum,False,False,calebcatto,cc-by,4.0,4123
+398011758,2026-09-06,Leymus innovatus,species,Leymus,False,False,calebcatto,cc-by,4.0,3675
+398012444,2026-09-06,Chamaenerion angustifolium,species,Chamaenerion,False,False,calebcatto,cc-by,4.0,3587
+398012494,2026-09-06,Leymus innovatus,species,Leymus,False,False,calebcatto,cc-by,4.0,3392
+398013365,2026-09-06,Gaillardia aristata,species,Gaillardia,False,False,calebcatto,cc-by,4.0,2609
+398887082,2026-09-09,Blitum capitatum,species,Blitum,False,False,phlphl,cc-by-nc,14.0,11897
+399242166,2026-09-10,Blitum capitatum,species,Blitum,False,False,cpaws-education,cc-by-nc,4.0,4123
+399935252,2026-09-13,Campanula alaskana,species,Campanula,False,False,steven_arents,cc-by-nc,5.0,3883
+399968944,2026-09-13,Chamaenerion angustifolium,species,Chamaenerion,False,False,steven_arents,cc-by-nc,4.0,1897
+400025283,2026-09-13,Blitum capitatum,species,Blitum,False,False,steven_arents,cc-by-nc,4.0,11897
+400028091,2026-09-13,Chamaenerion angustifolium,species,Chamaenerion,False,False,steven_arents,cc-by-nc,4.0,12227
+400557341,2026-07-26,Blitum capitatum,species,Blitum,False,False,caterpillerlover,cc-by-nc,50.0,5528
+401614383,2026-09-19,Campanula alaskana,species,Campanula,False,False,ladybug22,cc-by-nc,5.0,5249
+401846585,2026-09-19,Chamaenerion angustifolium,species,Chamaenerion,False,False,bobharding,cc-by-nc,4.0,2099
+401847787,2026-09-19,Populus tremuloides,species,Populus,False,True,bobharding,cc-by-nc,4.0,2099
+401849229,2026-09-19,Eurybia conspicua,species,Eurybia,False,False,bobharding,cc-by-nc,4.0,2099
+401849445,2026-09-19,Artemisia frigida,species,Artemisia,False,False,bobharding,cc-by-nc,4.0,2099
+401863543,2026-09-19,Achillea millefolium,species,Achillea,True,False,bobharding,cc-by-nc,3.0,2099
+401864137,2026-09-19,Salix bebbiana,species,Salix,False,False,bobharding,cc-by-nc,4.0,2100
+401955635,2026-09-20,Artemisia frigida,species,Artemisia,False,False,huds_king,cc-by-nc,4.0,3884
+402038155,2026-09-10,Campanula alaskana,species,Campanula,False,False,olistr,cc-by,3.0,12069
+402038298,2026-09-10,Blitum capitatum,species,Blitum,False,False,olistr,cc-by,13.0,11897
+402094832,2026-09-15,Chamaenerion angustifolium,species,Chamaenerion,False,False,metallyza,cc-by-nc,4.0,5653
+402184552,2026-09-19,Achillea millefolium,species,Achillea,True,False,keltie_n,cc-by-nc,3.0,7757
+402343564,2026-09-21,Leymus innovatus,species,Leymus,False,False,huds_king,cc-by-nc,6.0,6100
+402499890,2026-09-22,Leymus innovatus,species,Leymus,False,False,plovergal,cc-by-nc,8.0,5900
+402518766,2026-09-22,Ribes oxyacanthoides,species,Ribes,False,False,plovergal,cc-by-nc,2.0,6331
+404037124,2026-09-27,Ribes oxyacanthoides,species,Ribes,False,False,petercy,cc-by-nc,4.0,27113
+405922864,2026-09-27,Chamaenerion angustifolium,species,Chamaenerion,False,False,tatianaj,cc-by-nc,6.0,5897
+408906355,2026-10-14,Campanula alaskana,species,Campanula,False,False,nn4ever,cc-by-nc,4.0,11269
+408918595,2026-10-14,Leymus innovatus,species,Leymus,False,False,nn4ever,cc-by-nc,4.0,12226
+408918869,2026-10-14,Leymus innovatus,species,Leymus,False,False,nn4ever,cc-by-nc,4.0,12225
+410177693,2026-10-22,Chamaenerion angustifolium,species,Chamaenerion,False,False,alannamolzahn,cc-by-nc,4.0,12069
+414807241,2026-11-12,Rosa acicularis,species,Rosa,False,False,evanemden,none (all rights reserved),5.0,2609
+414807253,2026-11-12,Linnaea borealis,species,Linnaea,False,False,evanemden,none (all rights reserved),5.0,4474
+414807254,2026-11-12,Packera paupercula,species,Packera,False,False,evanemden,none (all rights reserved),5.0,4474
+414807255,2026-11-12,Pinus contorta latifolia,variety,Pinus,False,True,evanemden,none (all rights reserved),5.0,4541
+414809009,2026-11-13,Chamaenerion angustifolium,species,Chamaenerion,False,False,evanemden,none (all rights reserved),5.0,2099
+414987515,2026-08-10,Symphyotrichum ciliolatum,species,Symphyotrichum,False,False,neildmiller,cc-by-nc,4.0,1897
+416130642,2026-09-10,Blitum capitatum,species,Blitum,False,False,sheritarrington,cc-by-nc,4.0,4123
+416130896,2026-09-10,Agrostis scabra,species,Agrostis,False,False,sheritarrington,cc-by-nc,4.0,4902
+416131172,2026-09-10,Arnica cordifolia,species,Arnica,False,False,sheritarrington,cc-by-nc,4.0,5777
+417657705,2026-11-28,Rosa acicularis,species,Rosa,False,False,calebcatto,cc-by,4.0,11813
+417657711,2026-11-28,Fragaria virginiana,species,Fragaria,False,False,calebcatto,cc-by,4.0,11815
+417657756,2026-11-28,Arctostaphylos uva-ursi,species,Arctostaphylos,False,False,calebcatto,cc-by,4.0,11269
+417657807,2026-11-28,Potentilla norvegica,species,Potentilla,False,False,calebcatto,cc-by,4.0,11356
+417657873,2026-11-28,Corydalis aurea,species,Corydalis,False,False,calebcatto,cc-by,4.0,11445
