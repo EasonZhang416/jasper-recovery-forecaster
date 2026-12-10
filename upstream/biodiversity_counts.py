@@ -52,7 +52,26 @@ def build(outdir) -> dict:
         t.to_csv(p, index=False)
         files[p.name] = p
     gid = gb.references.astype(str).str.extract(r"observations/(\d+)")[0].astype(float)
+    # Edge/coordinate uncertainty: a record whose positional-accuracy circle crosses its 100 m
+    # cell's edge could belong to a neighbouring cell (WP6). Recompute the label shares without them.
+    raw = pd.read_csv(package_data() / "biodiversity" / "inaturalist_plants_2018-2026_jasper.csv",
+                      usecols=["id", "x_utm", "y_utm"]).drop_duplicates("id").set_index("id")
+    cxy = pd.read_csv(package_data() / "jasper_100m_forest_cells_analysis.csv", usecols=["cell_id", "x_utm", "y_utm"]).set_index("cell_id")
+    dx = (raw.x_utm.reindex(q.inat_id).to_numpy() - cxy.x_utm.reindex(q.cell_id).to_numpy())
+    dy = (raw.y_utm.reindex(q.inat_id).to_numpy() - cxy.y_utm.reindex(q.cell_id).to_numpy())
+    edge_m = 50 - np.maximum(np.abs(dx), np.abs(dy))
+    unsure = q.positional_accuracy.to_numpy(float) > edge_m
+
+    def shares(f):
+        g = f.groupby("y").agg(records=("inat_id", "size"), introduced=("introduced_flag", "sum"), tree=("tree_taxon", "sum"))
+        return {("lagging" if y else "not_lagging"): {"records": int(r.records), "introduced_share": float(r.introduced / r.records),
+                                                     "tree_share": float(r.tree / r.records)} for y, r in g.iterrows()}
+    edge = {"definition": "positional accuracy (m) larger than the distance from the point to its 100 m cell's nearest edge",
+            "records_edge_uncertain": int(unsure.sum()), "records": int(len(q)),
+            "median_distance_to_edge_m": float(np.median(edge_m)), "max_point_to_cell_centre_offset_m": float(np.nanmax(np.maximum(np.abs(dx), np.abs(dy)))),
+            "shares_all_records": shares(q), "shares_without_edge_uncertain": shares(q[~unsure])}
     summary = {
+        "edge_uncertainty": edge,
         "records": int(len(q)), "cells": int(q.cell_id.nunique()), "blocks": int(q.block_2km_merged.nunique()),
         "observers": int(q.observer_key.nunique()), "taxa": int(q.taxon_name.nunique()),
         "filter_steps": steps,

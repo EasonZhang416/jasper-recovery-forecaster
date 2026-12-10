@@ -1,0 +1,47 @@
+n 27448 pos rate 0.2498907024191198
+                 rf     lr
+auc           0.881  0.812
+recall        0.726  0.730
+precision     0.612  0.507
+f1            0.664  0.599
+flagged       0.296  0.360
+recall_top25  0.657  0.576
+prec_top25    0.657  0.576
+fold_auc_min  0.850  0.788
+fold_auc_max  0.912  0.852
+RF random-split AUC 0.918
+SHAP mean|.|
+nbr_pre                      0.0944
+elevation_m                  0.0635
+nbr_post                     0.0629
+ndvi_post                    0.0426
+seed_source_dist_m           0.0407
+prefire_ndvi_trend_per_yr    0.0406
+ndvi_pre                     0.0388
+scanfi2020_age_years         0.0281
+slope_deg                    0.0280
+dnbr_x1000                   0.0205
+heat_load_index              0.0181
+topographic_wetness_index    0.0178
+scanfi2020_height_m          0.0128
+scanfi2020_biomass_t_ha      0.0106
+scanfi2020_pine_share        0.0092
+dnbr_x1000                   0.05
+ndvi_pre                     0.74
+nbr_pre                      0.92
+ndvi_post                   -0.28
+nbr_post                     0.83
+heat_load_index              0.74
+topographic_wetness_index   -0.60
+slope_deg                   -0.11
+elevation_m                  0.71
+seed_source_dist_m          -0.75
+scanfi2020_pine_share        0.71
+scanfi2020_age_years         0.74
+scanfi2020_biomass_t_ha     -0.65
+scanfi2020_height_m         -0.63
+prefire_ndvi_trend_per_yr   -0.78
+deficit_2026_adj RF R2 0.577 MAE 0.0446 | linear R2 0.403 MAE 0.0548
+nbr_recovery_ratio_2026 RF R2 0.576 MAE 0.0969 | linear R2 0.318 MAE 0.1262
+lagging_q20 RF AUC 0.887 LR AUC 0.829
+lagging_q33 RF AUC 0.873 LR AUC 0.792

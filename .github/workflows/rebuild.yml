@@ -1,18 +1,26 @@
 name: Full rebuild
 
 # Long runs happen here (project decision, 2026-12-09). Rebuilds every file in site/data from
-# data/raw and fails if any differs from the committed files; also reruns the model-selection
-# experiments. Results are uploaded as artifacts so they can be committed.
+# data/raw + data/derived (v2, v3) and compares real file contents, layout, stable IDs and decoded
+# values with the committed files (release/compare_build.py; tolerances in release/tolerances.json).
+# The machine-readable comparison is uploaded with the rebuilt files. The upstream step that makes
+# data/derived needs the full data package (not in the repository); its documented full run is in
+# release/CHANGELEDGER.md. Also reruns the model-selection experiments on request.
 on:
   workflow_dispatch:
     inputs:
+      target_sha:
+        description: "Also compare the rebuild with this immutable commit's site/data (full 40-character SHA). The published release rc2-2026-12-10 is 3a5fa8a6000943e49f1c2248f3651215034ef5dc."
+        type: string
+        default: ""
       experiments:
         description: "Also rerun experiments/feature_tests.py and gbm_tuning.py (about 1 hour)"
         type: boolean
         default: false
   pull_request:
     types: [opened, synchronize, reopened, labeled]
-    paths: ["pipeline/**", "data/raw/**", "requirements.txt", "experiments/**"]
+    paths: ["pipeline/**", "upstream/**", "data/raw/**", "data/derived/**", "requirements.txt", "experiments/**",
+            "release/**", "tests/**", "notebooks/**", "site/data/manifest.json", ".github/workflows/rebuild.yml"]
 
 permissions:
   contents: read
@@ -25,22 +33,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
       - name: Clean rebuild into a scratch folder
         run: JASPER_OUT=rebuilt python -m pipeline.run
-      - name: Compare with the committed files (byte for byte)
+      - name: Data-path gates (declared parents, v2/v3 hashes, edited bytes, schema-only edits)
+        run: python -m pytest -q tests/test_release_gates.py
+      - name: Compare real file contents with the committed files (canonical environment, byte for byte)
+        run: python -m release.compare_build compare site/data rebuilt --strict --json rebuilt/compare_committed.json
+      - name: Compare with a selected published commit
+        if: github.event_name == 'workflow_dispatch' && inputs.target_sha != ''
         run: |
-          python - <<'PY'
-          import hashlib, json, pathlib, sys
-          old = json.loads(pathlib.Path("site/data/manifest.json").read_text())
-          new = json.loads(pathlib.Path("rebuilt/manifest.json").read_text())
-          o = {e["file"]: e["sha256"] for e in old["files"]}; n = {e["file"]: e["sha256"] for e in new["files"]}
-          diff = sorted(f for f in o.keys() | n.keys() if o.get(f) != n.get(f))
-          print("identical" if not diff else f"differ: {diff}")
-          sys.exit(1 if diff else 0)
-          PY
+          git fetch --no-tags origin "${{ inputs.target_sha }}"
+          python -m release.compare_build compare rebuilt --target "${{ inputs.target_sha }}" --json rebuilt/compare_target.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -56,7 +62,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m experiments.feature_tests 2>&1 | tee experiments/feature_tests_log.txt

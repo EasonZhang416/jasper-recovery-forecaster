@@ -67,7 +67,8 @@ function render() {
   <p role="status" id="v-status" class="small">${lock ? `Locked: ${picks.length} picks${picks.length < 8 ? ` (${8 - picks.length} left unused)` : ""}.` : `${picks.length} of 8 picked.`}</p>
   <div class="btns"><button type="button" class="btn primary" id="v-lock" ${lock || !picks.length ? "disabled" : ""}>Lock my picks</button>
   <button type="button" class="btn" id="v-reveal" ${lock && !reveal ? "" : "disabled"}>Reveal what happened</button>
-  <button type="button" class="btn" id="v-reset">Start again</button></div>
+  <button type="button" class="btn" id="v-reset">Start again</button>
+  <button type="button" class="btn" id="v-dl">Download patches (GeoJSON)</button></div>
   ${reveal ? results() : ""}
   <h2>The patches</h2>${list()}`;
   body.querySelectorAll("input[data-i]").forEach(c => c.onchange = e => {
@@ -102,6 +103,18 @@ function render() {
     busy = false;
   };
   $("#v-reset").onclick = () => { picks = []; lock = null; reveal = null; render(); };
+  $("#v-dl").onclick = () => {
+    const fc = { type: "FeatureCollection", name: "chetamon22_green_patches_issue_" + I.issue_date,
+      metadata: { status: I.status, why: I.why, issue_date: I.issue_date, fire: I.fire, seal: I.seal, crs: "EPSG:4326", axis_order: "[longitude, latitude]",
+        visit_point_crs: "EPSG:32611 (UTM 11N, metres)", protocol: I.protocol, outcomes: "not included (issue-time file)" },
+      features: I.patches.map(p => ({ type: "Feature", properties: { patch_id: p.patch_id, label: p.label, area_ha: p.area_ha, early_signal_pct: p.early_signal_pct,
+        road_m: p.road_m, road_distance_is_lower_bound: !p.road_covered, visit_x: p.visit_x, visit_y: p.visit_y, picked: picks.includes(I.patches.indexOf(p)) },
+        geometry: { type: "Polygon", coordinates: [p.ring] } })) };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(fc)], { type: "application/geo+json" }));
+    a.download = `chetamon22-patches-${I.issue_date}.geojson`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
 }
 
 function tour(ps) {

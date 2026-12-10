@@ -4,9 +4,9 @@
  "cells": 27465,
  "label": "lagging_q25",
  "target": "nbr_recovery_ratio_2026",
- "release": "rc2-2026-12-10",
- "data_version": "v2",
- "corrects": "8cf26f28471d640028a3a0ff09847e7bba3eb782",
+ "release": "rc3-candidate",
+ "data_version": "v3",
+ "corrects": "3a5fa8a6000943e49f1c2248f3651215034ef5dc",
  "features": [
   "dnbr_x1000",
   "ndvi_pre",
@@ -788,7 +788,7 @@
    "script": "pipeline/scenarios.py",
    "rows": 27465,
    "bytes": 219732,
-   "sha256": "468f2f795b36a825c61da47492c53d70e82910b4766c47c072ba7de9297a083b",
+   "sha256": "fecd5ed0094295c5046ed3859099140a43cd893c514335756e4ce4a49afdce28",
    "format": "pack",
    "arrays": [
     {
@@ -917,8 +917,8 @@
    "file": "chetamon.bin",
    "script": "pipeline/transfer.py",
    "rows": 3917,
-   "bytes": 82272,
-   "sha256": "07cb0199e81587de95a8f74b4c1d22bc35e083fa7f4b0141b4f632868df3515b",
+   "bytes": 101860,
+   "sha256": "615608a5b9797d7c78a83de72fbed2b35b728ab7bfa10c1b28ed6799d2b715e3",
    "format": "pack",
    "arrays": [
     {
@@ -1010,6 +1010,26 @@
      "length": 3917,
      "unit": "ratio",
      "rounding_decimals": 3
+    },
+    {
+     "key": "flag",
+     "dtype": "uint8",
+     "scale": 1.0,
+     "nodata": 255,
+     "offset": 82272,
+     "length": 3917,
+     "unit": "",
+     "rounding_decimals": 0
+    },
+    {
+     "key": "cell_id",
+     "dtype": "int32",
+     "scale": 1.0,
+     "nodata": -2147483648,
+     "offset": 86192,
+     "length": 3917,
+     "unit": "package cell_id",
+     "rounding_decimals": 0
     }
    ]
   },
@@ -1040,11 +1060,29 @@
    "format": "png"
   },
   {
+   "file": "eight_visits_issue.json",
+   "script": "experiments/dated_replay.py issue",
+   "rows": 195,
+   "bytes": 88014,
+   "sha256": "0464596d310f6f74c21b05015711a58caf61fd08fd9aa62f63dd81c063aa60c0",
+   "format": "json",
+   "rounding_decimals": 5
+  },
+  {
+   "file": "eight_visits_reveal.json",
+   "script": "experiments/dated_replay.py score",
+   "rows": 195,
+   "bytes": 23141,
+   "sha256": "f53589ef96665537a2cab3743647c8938be20494498b2d242ccb4d6c822e2551",
+   "format": "json",
+   "rounding_decimals": 5
+  },
+  {
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 46049,
-   "sha256": "ee0c6172b5747f2e2e053452b589ede06a3a07213b7eb10773da603ea0fd1345",
+   "bytes": 70096,
+   "sha256": "e3a19e77edf2328aece122a2420127bbe0f9d2a6dd2d7779ea7c170912263563",
    "format": "json",
    "rounding_decimals": 4
   }

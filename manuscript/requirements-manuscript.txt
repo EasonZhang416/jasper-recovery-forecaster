@@ -1,0 +1,2 @@
+# Extra packages for the legacy manuscript scripts in manuscript/legacy (on top of requirements.txt)
+statsmodels==0.15.0

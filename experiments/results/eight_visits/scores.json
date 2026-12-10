@@ -1,0 +1,178 @@
+{
+ "status": "exploratory",
+ "why": [
+  "survey objective, patch definition and test fire are not yet approved by the team",
+  "Jasper and Chetamon have both influenced development (no untouched fire)",
+  "the Chetamon cell universe comes from an NBAC perimeter of unknown vintage (not archived at issue)"
+ ],
+ "confirmatory_requires": [
+  "team-approved endpoint, visit unit, patch rule, budget and travel constraint",
+  "an unopened test fire with an archived issue-date perimeter",
+  "a locked protocol (this manifest's parameters) registered before outcomes are opened"
+ ],
+ "seal": "d395b77cc0303a7c41d7bb64a0088fc5fb95d7cdc808d9ea405c4446a9c4192f",
+ "outcome_file": "c2991afaa8c1fc05f5738c3d06bb29199cd97346b419ea364695c10ae3f3e587",
+ "outcome_qa": {
+  "ok": 3920,
+  "summer-2026 NDVI support < 20/25 valid pixels": 2
+ },
+ "patches": {
+  "count": 195,
+  "useful": 7,
+  "any_hit": 21,
+  "unverified": 0
+ },
+ "selectors": {
+  "proposed": {
+   "requested": 8,
+   "selected": 8,
+   "abstentions": 0,
+   "hits": 0,
+   "misses": 8,
+   "unverified": 0,
+   "precision_at_budget": 0.0,
+   "recall": 0.0,
+   "achievable_recall": 0.0,
+   "any_hit": 1,
+   "mean_deficit_share": 0.005952380952380952,
+   "travel_mean_road_m": 469.78997829797163,
+   "travel_tour_km": 11.170204550682469,
+   "picks_outside_road_coverage": 1,
+   "patch_ids": [
+    "chetamon22-P-E428.0N5885.6-c201922",
+    "chetamon22-P-E426.2N5879.8-c203979",
+    "chetamon22-P-E426.3N5880.9-c203566",
+    "chetamon22-P-E425.0N5876.9-c204883",
+    "chetamon22-P-E426.7N5881.6-c203258",
+    "chetamon22-P-E424.7N5877.4-c204745",
+    "chetamon22-P-E424.7N5878.1-c204557",
+    "chetamon22-P-E427.5N5881.4-c203391"
+   ],
+   "share_of_random_access_draws_with_at_least_as_many_hits": 1.0,
+   "share_of_random_stratified_draws_with_at_least_as_many_hits": 1.0
+  },
+  "risk_only": {
+   "requested": 8,
+   "selected": 8,
+   "abstentions": 0,
+   "hits": 0,
+   "misses": 8,
+   "unverified": 0,
+   "precision_at_budget": 0.0,
+   "recall": 0.0,
+   "achievable_recall": 0.0,
+   "any_hit": 1,
+   "mean_deficit_share": 0.041666666666666664,
+   "travel_mean_road_m": 3516.938883175203,
+   "travel_tour_km": 17.967539803844318,
+   "picks_outside_road_coverage": 7,
+   "patch_ids": [
+    "chetamon22-P-E428.0N5885.6-c201922",
+    "chetamon22-P-E421.8N5878.9-c204253",
+    "chetamon22-P-E426.8N5888.4-c200510",
+    "chetamon22-P-E426.5N5887.8-c200865",
+    "chetamon22-P-E427.4N5887.9-c200774",
+    "chetamon22-P-E430.0N5886.9-c201360",
+    "chetamon22-P-E427.7N5887.1-c201230",
+    "chetamon22-P-E431.2N5886.8-c201415"
+   ],
+   "share_of_random_access_draws_with_at_least_as_many_hits": 1.0,
+   "share_of_random_stratified_draws_with_at_least_as_many_hits": 1.0
+  },
+  "severity_only": {
+   "requested": 8,
+   "selected": 8,
+   "abstentions": 0,
+   "hits": 2,
+   "misses": 6,
+   "unverified": 0,
+   "precision_at_budget": 0.25,
+   "recall": 0.2857142857142857,
+   "achievable_recall": 0.2857142857142857,
+   "any_hit": 4,
+   "mean_deficit_share": 0.3333333333333333,
+   "travel_mean_road_m": 1721.3642558514186,
+   "travel_tour_km": 15.90696106761377,
+   "picks_outside_road_coverage": 3,
+   "patch_ids": [
+    "chetamon22-P-E427.9N5885.4-c202005",
+    "chetamon22-P-E427.7N5886.1-c201646",
+    "chetamon22-P-E426.2N5882.6-c202912",
+    "chetamon22-P-E427.4N5887.9-c200774",
+    "chetamon22-P-E425.0N5876.9-c204883",
+    "chetamon22-P-E421.8N5878.9-c204253",
+    "chetamon22-P-E424.3N5876.6-c204936",
+    "chetamon22-P-E426.3N5880.9-c203566"
+   ],
+   "share_of_random_access_draws_with_at_least_as_many_hits": 0.027,
+   "share_of_random_stratified_draws_with_at_least_as_many_hits": 0.024
+  }
+ },
+ "random": {
+  "random_access": {
+   "draws": 1000,
+   "hits_mean": 0.322,
+   "hits_mc_se": 0.016751017777932083,
+   "hits_quantiles": {
+    "0.025": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 1.0,
+    "0.975": 2.0
+   },
+   "hits_distribution": {
+    "0": 707,
+    "1": 266,
+    "2": 25,
+    "3": 2
+   },
+   "infeasible_draws": 0,
+   "travel_tour_km_mean": 14.785027711049542
+  },
+  "random_stratified": {
+   "draws": 1000,
+   "hits_mean": 0.294,
+   "hits_mc_se": 0.015994368378270514,
+   "hits_quantiles": {
+    "0.025": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 1.0,
+    "0.975": 1.0
+   },
+   "hits_distribution": {
+    "0": 730,
+    "1": 246,
+    "2": 24
+   },
+   "infeasible_draws": 0,
+   "travel_tour_km_mean": 21.641476193369698
+  }
+ },
+ "block_bootstrap_precision": {
+  "proposed": {
+   "precision_lo": 0.0,
+   "precision_hi": 0.0
+  },
+  "risk_only": {
+   "precision_lo": 0.0,
+   "precision_hi": 0.0
+  },
+  "severity_only": {
+   "precision_lo": 0.0,
+   "precision_hi": 0.6
+  }
+ },
+ "examples": {
+  "success": null,
+  "miss": "chetamon22-P-E428.0N5885.6-c201922",
+  "abstention": null,
+  "simple_strategy_found": "chetamon22-P-E427.9N5885.4-c202005",
+  "simple_strategy_wins": [
+   "severity_only"
+  ],
+  "note": "None means no such case occurred; no example was manufactured."
+ },
+ "replication_unit": "one fire: no claim across fires is possible (fires, not cells, are the replication unit)",
+ "reading": "Compare each selector with the random distributions and with each other; with one fire and 8 visits an advantage must clear the random spread and the block interval before it is called real."
+}

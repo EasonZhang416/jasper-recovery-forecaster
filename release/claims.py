@@ -74,23 +74,23 @@ CLAIMS: list[dict] = [
     {"id": "FC-J24-H1-MAE", "experiment": "FORECAST-BACKTEST", "fire": "Jasper 2024", "population": "27,456 labelled cells", "split": "new-fire: trained on Chetamon transitions to 2024",
      "model": "quantile random forest (median)", "features": "step model", "endpoint": "NDVI summer 2025", "units": "MAE (NDVI)", "vintage": "issued fall 2024 (replay)",
      "issue_status": "retrospective replay; training transitions dated, population and some inputs later", "uncertainty": "paired 91-block bootstrap vs stage gain",
-     "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2025", "model", "mae"], "text": "One-year Jasper replay MAE {v:.5f}"},
+     "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2025", "model", "mae"], "text": "One-year Jasper replay MAE {v:.4f}"},
     {"id": "FC-J24-H2-MAE", "experiment": "FORECAST-BACKTEST", "fire": "Jasper 2024", "population": "27,456 labelled cells", "split": "new-fire replay from fall 2024",
      "model": "quantile random forest (median)", "features": "step model", "endpoint": "NDVI summer 2026", "units": "MAE (NDVI)", "vintage": "issued fall 2024 (replay)",
      "issue_status": "retrospective replay", "uncertainty": "paired 91-block bootstrap",
-     "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "model", "mae"], "text": "Two-year Jasper replay MAE {v:.5f}"},
+     "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "model", "mae"], "text": "Two-year Jasper replay MAE {v:.4f}"},
     {"id": "FC-J24-H2-FOREST-MINUS-STAGE", "experiment": "FORECAST-BACKTEST", "fire": "Jasper 2024", "population": "27,456", "split": "new-fire replay",
      "model": "forest minus typical stage gain", "features": "step model", "endpoint": "NDVI 2026", "units": "MAE difference (NDVI)", "vintage": "fall 2024",
      "issue_status": "retrospective replay", "uncertainty": "4,000 paired 91-block bootstrap draws",
      "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "paired", "forest_minus_stage", "mae_difference"],
      "interval": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "paired", "forest_minus_stage"],
-     "text": "Two-year forest minus stage-gain MAE {v:+.5f} ({lo:+.5f} to {hi:+.5f}): no detectable difference"},
+     "text": "Two-year forest minus stage-gain MAE {v:+.4f} ({lo:+.4f} to {hi:+.4f}): no detectable difference"},
     {"id": "FC-J24-H2-CURVE-MINUS-FOREST", "experiment": "FORECAST-BACKTEST", "fire": "Jasper 2024", "population": "27,456", "split": "new-fire replay",
      "model": "saturating curve (k fitted on training transitions) minus forest", "features": "current and pre-fire NDVI", "endpoint": "NDVI 2026",
      "units": "MAE difference (NDVI)", "vintage": "fall 2024", "issue_status": "retrospective replay", "uncertainty": "4,000 paired 91-block bootstrap draws",
      "value": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "paired", "curve_minus_forest", "mae_difference"],
      "interval": [REPORT, "forecast", "backtests", {"fire": "jasper", "origin": "fall 2024"}, "2026", "paired", "curve_minus_forest"],
-     "text": "Two-year saturating curve minus forest MAE {v:+.5f} ({lo:+.5f} to {hi:+.5f}); the curve wins only this one of eight origin-target rows"},
+     "text": "Two-year saturating curve minus forest MAE {v:+.4f} ({lo:+.4f} to {hi:+.4f}); the curve wins only this one of eight origin-target rows"},
     {"id": "FC-2030-MEDIAN", "experiment": "FORECAST-2030", "fire": "Jasper 2024", "population": "27,456", "split": "one fit on all 70,600 transitions",
      "model": "quantile random forest, recursive median path", "features": "step model", "endpoint": "NDVI 2030 (across-cell median of cell medians)", "units": "NDVI",
      "vintage": "fall 2026", "issue_status": "extrapolation (stages 5-6 untested)", "uncertainty": "none for this summary; cell bands are not joint intervals",
@@ -105,6 +105,17 @@ CLAIMS: list[dict] = [
      "units": "ratio difference", "vintage": "retrospective", "issue_status": "exploratory association", "uncertainty": "4,000 block-bootstrap draws",
      "value": [CHAL, "aspect_matching", "main", "mean"], "interval": [CHAL, "aspect_matching", "main"],
      "text": "Matched north minus south recovery ratio {v:+.4f} ({lo:+.4f} to {hi:+.4f}); clear-view imbalance reported beside it"},
+    {"id": "HEAT-OLS-J24-CLEAROBS", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "27,448 labelled cells with pine share", "split": "OLS on all rows",
+     "model": "OLS, 8 standardized predictors + clear-view days 2023 and 2024", "features": "as HEAT-OLS-J24 plus clear_obs_2023, clear_obs_2024",
+     "endpoint": "nbr_recovery_ratio_2026", "units": "ratio per SD of heat load", "vintage": "retrospective", "issue_status": "retrospective association (sensitivity)",
+     "uncertainty": "200 block-bootstrap draws", "value": [CHAL, "heat_load_ols", "clear_obs_control", "per_sd"],
+     "interval": [CHAL, "heat_load_ols", "clear_obs_control"], "text": "Heat-load coefficient controlling clear-view days {v:+.5f} per SD ({lo:+.5f} to {hi:+.5f})"},
+    {"id": "ASPECT-MATCH-J24-CLEAROBS", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "matched pairs that also agree on 2024 clear-view days", "split": "matched pairs",
+     "model": "greedy 1:1 caliper matching + exact clear-view days (exploratory)", "features": "NDVI 2023, elevation, slope, dNBR calipers; clear_obs_2024",
+     "endpoint": "NBR recovery ratio 2026, north minus south", "units": "ratio difference", "vintage": "retrospective", "issue_status": "exploratory association (sensitivity)",
+     "uncertainty": "4,000 block-bootstrap draws", "value": [CHAL, "aspect_matching", "with_exact_clear_obs_2024", "mean"],
+     "interval": [CHAL, "aspect_matching", "with_exact_clear_obs_2024"],
+     "text": "Matched north minus south with clear-view days balanced {v:+.4f} ({lo:+.4f} to {hi:+.4f})"},
     {"id": "MORAN-J24", "experiment": "RETRO-J24", **COMMON_J, "model": "residual of out-of-fold boosted probability", "features": "43 factors",
      "endpoint": "label minus probability", "units": "Moran's I (rook, 100 m)", "vintage": "out-of-fold", "issue_status": "diagnostic",
      "uncertainty": "none", "value": [CHAL, "residual_moran", "rook_100m", "moran_i"], "text": "Residual Moran's I {v:.3f} between rook neighbours"},
@@ -114,6 +125,11 @@ CLAIMS: list[dict] = [
      "vintage": "issued 31 Oct 2023 (replay on a development fire)", "issue_status": "exploratory demonstration; protocol not approved; not blinded",
      "uncertainty": "1,000 random draws per random selector", "value": [EIGHT, "selectors", "proposed", "hits"],
      "text": "Exploratory eight-visit demo: the proposed rule found {v:.0f} useful visits of 8"},
+    {"id": "EIGHT-C22-RANDOM", "experiment": "EIGHT-VISIT-C22 (exploratory)", "fire": "Chetamon 2022", "population": "195 green patches", "split": "sealed issue step",
+     "model": "accessibility-matched random selection (same spacing and budget)", "features": "road-distance terciles", "endpoint": "useful visits (proxy)",
+     "units": "mean useful visits out of 8", "vintage": "fall 2023", "issue_status": "exploratory demonstration",
+     "uncertainty": "1,000 seeded draws (Monte Carlo SE in the same file)", "value": [EIGHT, "random", "random_access", "hits_mean"],
+     "text": "Accessibility-matched random selection averaged {v:.2f} useful visits of 8"},
     {"id": "EIGHT-C22-SEVERITY", "experiment": "EIGHT-VISIT-C22 (exploratory)", "fire": "Chetamon 2022", "population": "195 green patches", "split": "sealed issue step",
      "model": "severity only", "features": "initial dNBR", "endpoint": "useful visits (proxy)", "units": "useful visits out of 8", "vintage": "fall 2023",
      "issue_status": "exploratory demonstration", "uncertainty": "1,000 random draws per random selector", "value": [EIGHT, "selectors", "severity_only", "hits"],
@@ -123,6 +139,10 @@ CLAIMS: list[dict] = [
 ARCHIVED = [
     {"id": "LEGACY-RF-881", "status": "archived", "value": 0.881, "definition": "manuscript random forest (q4.py): 15 inputs incl. 2023/2024 NBR, 400 trees, min leaf 5, balanced class weights, 10-fold block CV, flags at 0.5; uses SCANFI (retrospective)", "replaced_by": "RETRO-J24-AUC"},
     {"id": "LEGACY-TRANSFER-595", "status": "archived", "value": 0.595, "definition": "q45.py transfer: random forest on the package transfer table (Chetamon described from summer 2023, extended dNBR and seed distance)", "replaced_by": "TRANSFER-C22-AUC"},
+    {"id": "LEGACY-LR-812", "status": "archived", "value": 0.812, "definition": "manuscript logistic regression (q4.py), same 15 inputs and folds as LEGACY-RF-881", "replaced_by": "challengers table: ratio_q25 / logistic"},
+    {"id": "LEGACY-NO-PREPOST-863", "status": "archived", "value": 0.863, "definition": "q45.py random forest without NBR pre/post (13 inputs)", "replaced_by": "challengers table: boosted_no_severity_ratio_family"},
+    {"id": "LEGACY-HEAT-028", "status": "archived", "value": -0.0278, "definition": "q2.py OLS heat-load coefficient per SD with the package heat load (wrong fold), 1,000 block draws -0.0421 to -0.0125", "replaced_by": "HEAT-OLS-J24"},
+    {"id": "LEGACY-ASPECT-070", "status": "archived", "value": 0.070, "definition": "q2.py unmatched north minus south median recovery ratio, 1,000 block draws 0.025 to 0.131", "replaced_by": "ASPECT-MATCH-J24"},
     {"id": "LEGACY-FIRST-RUN-873", "status": "archived", "value": 0.873, "definition": "first Forecaster pipeline run, commit c9a311a, random forest on 17 predictors", "replaced_by": "RETRO-J24-AUC"},
     {"id": "LEGACY-ASOF-905", "status": "archived", "value": 0.905, "definition": "pre-audit site 'fall 2024 information only': only dropped the 2025 moisture anomaly; SCANFI and Daymet 2024 were also later products", "replaced_by": "ASOF-J24-AUC"},
     {"id": "LEGACY-8CF26F2-908", "status": "archived", "value": 0.908, "definition": "release 8cf26f2 (9 Dec 2026), before the heat-load fold correction", "replaced_by": "RETRO-J24-AUC"},
@@ -229,6 +249,13 @@ def problems() -> list[str]:
         rep = json.loads((ROOT / REPORT).read_text())["release"]
         if r["release"] != rep["id"] or r["data_version"] != rep["data_version"]:
             bad.append(f"{c['id']}: release or data version differs from report.json")
+    # cross-table consistency: one declared transfer cutoff for the headline and the controlled row C
+    t = json.loads((ROOT / REPORT).read_text())["transfer"]
+    head, thr = t["class_main"]["chetamon"], t["class_main"]["threshold"]
+    rc = next((r for r in t["controlled_comparison"]["rows"] if r["id"] == "C_initial_cohort"), None)
+    if rc is None or rc["threshold"]["value"] != thr["value"] or rc["flagged_share"] != head["flagged_share"] \
+            or rc.get("flagged_cell_ids_sha256") != t.get("chetamon_flagged_ids_sha256"):
+        bad.append("transfer: headline and controlled row C use different cutoffs or flag different cells")
     rd = (ROOT / "README.md").read_text()
     m = re.search(r"<!-- claims:start.*?<!-- claims:end -->", rd, flags=re.S)
     if not m or m.group(0) != readme_block(reg["claims"]):

@@ -139,6 +139,7 @@ def heat_ols(m, draws=200, reps=1, extra=None, mask=None):
     if mask is not None:
         z = z[mask(z)]
     z["logseed"] = np.log1p(z.seed_source_dist_m)
+    z = z[np.isfinite(z.nbr_recovery_ratio_2026.to_numpy(float))]  # e.g. the placebo outcome is missing where 2019 had no clear view
     cols = ["heat_load_index", "ndvi_2023", "dnbr_x1000", "elevation_m", "slope_deg", "topographic_wetness_index", "logseed",
             "scanfi2020_pine_share"] + (extra or [])
     X = np.column_stack([np.ones(len(z)), z[cols]]); y = z.nbr_recovery_ratio_2026.to_numpy() if "y" not in z else z.y.to_numpy()
@@ -238,9 +239,16 @@ def main(argv) -> int:
     sc = []
     for (s, ph), f in q.groupby(["severity_class_cfs", "pine_hi"]):
         if f.far.nunique() == 2 and len(f) >= 200:
-            f2 = f.assign(block=f.block_2km_merged, diff=np.where(f.far, f.nbr_recovery_ratio_2026, np.nan))
             far_m = f[f.far].nbr_recovery_ratio_2026.mean(); near_m = f[~f.far].nbr_recovery_ratio_2026.mean()
-            sc.append({"severity": s, "pine_share_above_median": bool(ph), "cells": int(len(f)), "far_minus_near_ratio": float(far_m - near_m)})
+            # block bootstrap of the far-minus-near difference in means (whole 2 km blocks resampled)
+            a = f.groupby(["block_2km_merged", "far"]).nbr_recovery_ratio_2026.agg(["sum", "size"]).unstack(fill_value=0)
+            ids = np.random.default_rng(42).integers(0, len(a), (2000, len(a)))
+            S = a["sum"].to_numpy()[ids].sum(1); N = a["size"].to_numpy()[ids].sum(1)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                dd = S[:, 1] / N[:, 1] - S[:, 0] / N[:, 0]
+            lo, hi = np.nanpercentile(dd, [2.5, 97.5])
+            sc.append({"severity": s, "pine_share_above_median": bool(ph), "cells": int(len(f)), "blocks": int(len(a)),
+                       "far_minus_near_ratio": float(far_m - near_m), "lo": float(lo), "hi": float(hi)})
     res["seed_distance_contrasts"] = {"unit": "mean 2026 NBR recovery ratio, far minus near (split at the severity-class median distance)", "rows": sc}
     # RBR instead of dNBR (relativized burn ratio), same folds
     rbr = (m.nbr_pre - m.nbr_post) / (m.nbr_pre + 1.001)

@@ -1,0 +1,44 @@
+{
+ "checked": [
+  "seal",
+  "deterministic picks",
+  "random draws from seeds",
+  "patch outcomes",
+  "hits",
+  "travel proxy",
+  "random hit distributions"
+ ],
+ "mismatches": [],
+ "eight_ids": {
+  "proposed": [
+   "chetamon22-P-E428.0N5885.6-c201922",
+   "chetamon22-P-E426.2N5879.8-c203979",
+   "chetamon22-P-E426.3N5880.9-c203566",
+   "chetamon22-P-E425.0N5876.9-c204883",
+   "chetamon22-P-E426.7N5881.6-c203258",
+   "chetamon22-P-E424.7N5877.4-c204745",
+   "chetamon22-P-E424.7N5878.1-c204557",
+   "chetamon22-P-E427.5N5881.4-c203391"
+  ],
+  "risk_only": [
+   "chetamon22-P-E428.0N5885.6-c201922",
+   "chetamon22-P-E421.8N5878.9-c204253",
+   "chetamon22-P-E426.8N5888.4-c200510",
+   "chetamon22-P-E426.5N5887.8-c200865",
+   "chetamon22-P-E427.4N5887.9-c200774",
+   "chetamon22-P-E430.0N5886.9-c201360",
+   "chetamon22-P-E427.7N5887.1-c201230",
+   "chetamon22-P-E431.2N5886.8-c201415"
+  ],
+  "severity_only": [
+   "chetamon22-P-E427.9N5885.4-c202005",
+   "chetamon22-P-E427.7N5886.1-c201646",
+   "chetamon22-P-E426.2N5882.6-c202912",
+   "chetamon22-P-E427.4N5887.9-c200774",
+   "chetamon22-P-E425.0N5876.9-c204883",
+   "chetamon22-P-E421.8N5878.9-c204253",
+   "chetamon22-P-E424.3N5876.6-c204936",
+   "chetamon22-P-E426.3N5880.9-c203566"
+  ]
+ }
+}

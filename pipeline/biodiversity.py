@@ -83,6 +83,7 @@ def run(m: pd.DataFrame, road_dist_m: pd.Series) -> dict:
     out["effort_bias"] = {"median_travel_proxy_m_recorded_cells": float(np.median(rd[rec])),
                           "median_travel_proxy_m_unrecorded_cells": float(np.median(rd[~rec])),
                           "note": "Distance to the nearest mapped road or trail (CanVec 2018), a travel proxy."}
+    out["edge_uncertainty"] = src["edge_uncertainty"]
     out["introduced_taxa_top"] = dict(list(src["introduced_taxa_counts"].items())[:8])
     out["claims"] = {
         "supported": "Where people photographed plants after the fire, records from slow-to-recover cells carried iNaturalist's introduced flag somewhat more often (record shares above).",

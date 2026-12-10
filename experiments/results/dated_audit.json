@@ -1,0 +1,39 @@
+{
+ "audit_universe": "eligible_at_issue & outcome_available_2024 (uses a 2024 filter: NOT issue-time valid)",
+ "cells": 3917,
+ "early": 981,
+ "early_and_later": 38,
+ "blocks": 11,
+ "connectivity_4": {
+  "patches": 195,
+  "singletons": 95,
+  "max_area_ha": 114,
+  "with_any_later": 21,
+  "majority_later": 7
+ },
+ "connectivity_8": {
+  "patches": 128,
+  "singletons": 51,
+  "max_area_ha": 164,
+  "with_any_later": 17,
+  "majority_later": 5
+ },
+ "jasper_fall2024": {
+  "omitted_cells_knowable_at_issue": 22,
+  "labelled_within_300m": 156,
+  "labelled_within_600m": 507,
+  "which_can_enter_a_dated_universe": "All 22 pass the 2023/2024 image rule and are forest in 2021, so they belong in a fall-2024 issue universe and in its 300/600 m neighbourhood counts. They cannot be labelled with the 2026 ratio (they lack clear 2025 or 2026 views), so at scoring time they carry a missing-outcome reason instead of being dropped. The perimeter used to define the universe (NBAC 20260513) is itself a later product.",
+  "dated_forecast_training": {
+   "kept": [
+    "chetamon_2022 2022->2023",
+    "chetamon_2022 2023->2024"
+   ],
+   "refused": [
+    "chetamon_2022 2024->2025 (target summer 2025 public 2025-10-15, after the issue date)",
+    "chetamon_2022 2025->2026 (target summer 2026 public 2026-10-15, after the issue date)",
+    "jasper_2024 2024->2025 (test fire: its later summers are outcomes)",
+    "jasper_2024 2025->2026 (test fire: its later summers are outcomes)"
+   ]
+  }
+ }
+}

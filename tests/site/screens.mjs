@@ -21,6 +21,7 @@ export const SCREENS = [
   ["methods-report", "#/methods?tab=report&notour"],
   ["methods-transfer", "#/methods?tab=transfer&notour"],
   ["methods-more", "#/methods?tab=more&notour"],
+  ["visits", "#/visits?notour"],
   ["about", "#/about?notour"],
   ["tour", "#/map?tour=0"],
 ];

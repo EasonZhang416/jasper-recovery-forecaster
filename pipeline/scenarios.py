@@ -73,7 +73,8 @@ def cases(shift: dict) -> list[dict]:
 
 def fold_support(band: np.ndarray, anom: np.ndarray, fold_tests: list[np.ndarray], requested: np.ndarray,
                  clip: bool = True) -> dict:
-    """Clip to each fold's training range and test elevation-band support against its training cells.
+    """Clip to each fold's training range (widened to the cell's observed value) and test elevation-band
+    support against the fold's training cells.
 
     Returns per-cell clipped values, clip flags, support flags and why support failed."""
     n = len(anom)
@@ -83,7 +84,10 @@ def fold_support(band: np.ndarray, anom: np.ndarray, fold_tests: list[np.ndarray
         tr = np.setdiff1d(np.arange(n), te)
         lo, hi = np.nanmin(anom[tr]), np.nanmax(anom[tr])
         lo_f[te], hi_f[te] = lo, hi
-        clipped[te] = np.clip(requested[te], lo, hi) if clip else requested[te]
+        # Bounds widened to include the cell's own observed value: the observed (zero-shift) case
+        # stays exact, and clipping never moves a cell opposite to the requested direction.
+        lo_c = np.minimum(lo, anom[te]); hi_c = np.maximum(hi, anom[te])
+        clipped[te] = np.clip(requested[te], lo_c, hi_c) if clip else requested[te]
         rng = pd.DataFrame({"b": band[tr], "a": anom[tr]}).groupby("b").a.agg(["min", "max"])
         blo = rng["min"].reindex(band[te]).to_numpy(); bhi = rng["max"].reindex(band[te]).to_numpy()
         unseen_band[te] = np.isnan(blo)

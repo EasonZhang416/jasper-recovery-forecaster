@@ -40,6 +40,7 @@ const SCREENS = [
   ["methods-checks", "#/methods?tab=checks&notour"],
   ["methods-transfer", "#/methods?tab=transfer&notour"],
   ["methods-more", "#/methods?tab=more&notour"],
+  ["visits", "#/visits?notour"],
   ["about", "#/about?notour"],
   ["tour", "#/map?tour=0"],
 ];
@@ -278,6 +279,51 @@ for (const q of ["layer=foo", "year=2018", "cell=99999", "fcYear=2031", "fcQ=q75
   await page.click("#pick-high").catch(() => {});
   await page.waitForSelector("#cell-title", { timeout: 20000 }).catch(() => fail("no WebGL", "card did not open"));
   await b2.close();
+}
+
+// 10. Eight visits (exploratory demo): keyboard only, outcomes not fetched before the lock,
+//     the "You" row matches the reveal file, delayed data, rapid route changes, GeoJSON export
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const page = await ctx.newPage(); const errs = []; const reqs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("request", r => reqs.push(r.url()));
+  await page.route("**/data/eight_visits_issue.json", async r => { await new Promise(res => setTimeout(res, 1500)); await r.continue(); });
+  await page.goto(base + "#/visits?notour"); await ready(page);
+  const loading = await page.evaluate(() => /Loading the patches/.test(document.querySelector("#visits-body").innerText));
+  if (!loading) fail("visits: delayed data shows a loading message", "none");
+  await page.waitForSelector("#visits-body input[data-i]", { timeout: 20000 });
+  const n = await page.$$eval("#visits-body input[data-i]", xs => xs.length);
+  for (let i = 0; i < n; i++) {
+    const picked = await page.$$eval("#visits-body input[data-i]:checked", xs => xs.length);
+    if (picked >= 8) break;
+    await page.focus(`#visits-body input[data-i="${i}"]`); await page.keyboard.press("Space");
+  }
+  const st = await page.evaluate(() => [document.querySelectorAll("#visits-body input[data-i]:checked").length, document.activeElement?.dataset?.i ?? null]);
+  if (st[0] !== 8 || st[1] === null) fail("visits: keyboard picks keep focus", JSON.stringify(st));
+  if (reqs.some(u => u.includes("eight_visits_reveal"))) fail("visits: outcomes fetched before the lock", "reveal requested early");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#v-dl")]);
+  const gj = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+  if (gj.features.length !== n || gj.metadata.status !== "exploratory" || gj.features.filter(f => f.properties.picked).length !== 8 || gj.features.some(f => ["useful", "unverified", "deficit_cells"].some(k => k in f.properties)))
+    fail("visits: GeoJSON export", `${gj.features.length} features, status ${gj.metadata.status}`);
+  await page.focus("#v-lock"); await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "v-reveal");
+  if (reqs.some(u => u.includes("eight_visits_reveal"))) fail("visits: outcomes fetched at lock", "");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#v-dist svg, #v-dist figure", { timeout: 20000 }).catch(() => fail("visits: reveal", "no distribution chart"));
+  const mine = await page.evaluate(() => [...document.querySelectorAll("#visits-body table")].flatMap(t => [...t.querySelectorAll("tbody tr")]).find(tr => tr.cells[0]?.textContent === "You")?.cells[2]?.textContent);
+  const rv = await (await fetch(new URL("data/eight_visits_reveal.json", base))).json();
+  const iss = await (await fetch(new URL("data/eight_visits_issue.json", base))).json();
+  const ids = await page.$$eval("#visits-body input[data-i]:checked", xs => xs.map(x => +x.dataset.i));
+  const want = ids.map(i => iss.patches[i].patch_id).filter(p => rv.patches[p].useful).length;
+  if (String(want) !== String(mine)) fail("visits: your useful visits match the reveal file", `${mine} vs ${want}`);
+  for (const h of ["#/map?notour", "#/visits?notour", "#/methods?notour", "#/visits?notour", "#/about?notour", "#/visits?notour"]) await page.evaluate(x => { location.hash = x; }, h.slice(1));
+  await page.waitForTimeout(800);
+  const vis = await page.evaluate(() => document.querySelector(".view.active")?.id);
+  if (vis !== "view-visits") fail("visits: rapid route changes end on the right page", String(vis));
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (sw > 0) fail("visits: no sideways scroll on a phone", `${sw}px`);
+  if (errs.length) fail("visits: page errors", errs.join("; "));
+  await ctx.close();
 }
 
 if (checkLinks) for (const l of links) {

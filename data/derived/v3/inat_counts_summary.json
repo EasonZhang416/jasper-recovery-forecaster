@@ -1,4 +1,35 @@
 {
+ "edge_uncertainty": {
+  "definition": "positional accuracy (m) larger than the distance from the point to its 100 m cell's nearest edge",
+  "records_edge_uncertain": 207,
+  "records": 930,
+  "median_distance_to_edge_m": 14.5,
+  "max_point_to_cell_centre_offset_m": 50.0,
+  "shares_all_records": {
+   "not_lagging": {
+    "records": 726,
+    "introduced_share": 0.09090909090909091,
+    "tree_share": 0.0440771349862259
+   },
+   "lagging": {
+    "records": 204,
+    "introduced_share": 0.15196078431372548,
+    "tree_share": 0.024509803921568627
+   }
+  },
+  "shares_without_edge_uncertain": {
+   "not_lagging": {
+    "records": 577,
+    "introduced_share": 0.0831889081455806,
+    "tree_share": 0.045060658578856154
+   },
+   "lagging": {
+    "records": 146,
+    "introduced_share": 0.1643835616438356,
+    "tree_share": 0.0273972602739726
+   }
+  }
+ },
  "records": 930,
  "cells": 311,
  "blocks": 45,
