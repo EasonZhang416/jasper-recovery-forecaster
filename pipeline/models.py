@@ -116,13 +116,17 @@ def fold_spread(y, p, fl, fn) -> dict:
     return {"min": float(np.min(vals)), "max": float(np.max(vals))}
 
 
-def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True, with_rf: bool = True) -> dict:
+def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True, with_rf: bool = True,
+                   keep_models: bool = False) -> dict:
     X = m[features].to_numpy(float); y = m.y_lag.to_numpy(); g = m.block_2km_merged.to_numpy()
     fl = folds(g)
     P = {k: np.zeros(len(y)) for k in ("main", "rf", "lr")}; fold_id = np.zeros(len(y), int)
     sv = np.zeros((len(y), len(features)), np.float32); base = np.zeros(C.N_FOLDS)
+    kept = []
     for k, (tr, te) in enumerate(fl):
         gb = gbm_classifier().fit(X[tr], y[tr])
+        if keep_models:
+            kept.append((te, gb))
         P["main"][te] = gb.predict_proba(X[te])[:, 1]
         if with_rf:
             P["rf"][te] = rf_classifier().fit(X[tr], y[tr]).predict_proba(X[te])[:, 1]
@@ -135,7 +139,8 @@ def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True,
             sv[te] = logit_shap_to_prob(s_logit, b_logit, P["main"][te])
             base[k] = 1 / (1 + np.exp(-b_logit))
     # cutoff flags the same share of cells as the label (25% for q25)
-    out = {"features": features, "p_main": P["main"], "p_rf": P["rf"], "p_lr": P["lr"], "fold": fold_id, "y": y}
+    out = {"features": features, "p_main": P["main"], "p_rf": P["rf"], "p_lr": P["lr"], "fold": fold_id, "y": y,
+           "fold_models": kept}
     for key in (("main", "rf", "lr") if with_rf else ("main", "lr")):
         p = P[key]
         cut = float(np.quantile(p, 1 - C.LABEL_SHARE))
@@ -146,17 +151,22 @@ def run_classifier(m: pd.DataFrame, features: list[str], with_shap: bool = True,
     return out
 
 
-def run_regressor(m: pd.DataFrame, features: list[str], target: str, with_rf: bool = True) -> dict:
+def run_regressor(m: pd.DataFrame, features: list[str], target: str, with_rf: bool = True,
+                  keep_models: bool = False) -> dict:
     X = m[features].to_numpy(float); yv = m[target].to_numpy(float); g = m.block_2km_merged.to_numpy()
     fl = folds(g)
     p_gb = np.zeros(len(yv)); p_rf = np.zeros(len(yv)); p_lin = np.zeros(len(yv)); p_mean = np.zeros(len(yv))
+    kept = []
     for tr, te in fl:
-        p_gb[te] = gbm_regressor().fit(X[tr], yv[tr]).predict(X[te])
+        gr = gbm_regressor().fit(X[tr], yv[tr])
+        p_gb[te] = gr.predict(X[te])
+        if keep_models:
+            kept.append((te, gr))
         if with_rf:
             p_rf[te] = rf_regressor().fit(X[tr], yv[tr]).predict(X[te])
         p_lin[te] = lin_regressor().fit(X[tr], yv[tr]).predict(X[te])
         p_mean[te] = yv[tr].mean()
-    res = {"p_main": p_gb, "p_rf": p_rf, "p_lin": p_lin}
+    res = {"p_main": p_gb, "p_rf": p_rf, "p_lin": p_lin, "fold_models": kept}
     keys = (("main", p_gb), ("rf", p_rf), ("linear", p_lin), ("mean", p_mean)) if with_rf else \
         (("main", p_gb), ("linear", p_lin), ("mean", p_mean))
     for key, p in keys:

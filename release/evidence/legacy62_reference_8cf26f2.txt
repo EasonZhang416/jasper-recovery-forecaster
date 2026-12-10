@@ -1,0 +1,4 @@
+risk: 52% chance of being slow Flagged | legend: 25% of squares flagged.0%50%100%The dashed line marks the edge of the fire, and each square is 100 m across | /map?layer=risk&cell=62&notour
+drier: 68% chance of being slow Flagged (a bit drier what-if; as it happened: 52%) | legend: 27% of squares flagged. What-if: A bit drier summer 2025, model sensitivity only | /map?layer=risk&summer=drier&cell=62&notour
+forecast: 68% chance of being slow Flagged | legend:  | /map?layer=forecast&summer=drier&cell=62&notour
+back to risk: 68% chance of being slow Flagged (a bit drier what-if; as it happened: 52%) | legend: 27% of squares flagged. What-if: A bit drier summer 2025, model sensitivity only | /map?layer=risk&summer=drier&cell=62&notour

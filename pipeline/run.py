@@ -15,7 +15,7 @@ from . import export as E
 from sklearn.metrics import roc_auc_score
 
 from . import evaluation as EV
-from . import forecast, load, models, priority, scenarios, terrain, transfer
+from . import biodiversity, forecast, load, models, priority, scenarios, terrain, transfer
 
 SEV_CODES = {s: i for i, s in enumerate(C.SEVERITY_ORDER)}
 TOP_K = 8
@@ -64,20 +64,21 @@ def main() -> int:
     entries = []
 
     log("Loading and validating inputs")
+    version = load.check_derived()
     d = load.load_jasper()
     m = load.model_rows(d, C.FEATURES_JASPER)
     pos = d.index.get_indexer(m.index)  # model row -> cell row
     n = len(d)
     clim = load.climate_scenarios()
     tr = load.load_transfer()
-    che = pd.read_csv(C.CHETAMON_CELLS)
+    che = load.load_chetamon()
     g = m.block_2km_merged.to_numpy()
 
     def full(vals, fill=np.nan):
         a = np.full(n, fill, float); a[pos] = vals; return a
 
     log("Lagging-risk models (block CV + TreeSHAP)")
-    cls = models.run_classifier(m, C.FEATURES_JASPER, with_shap=True)
+    cls = models.run_classifier(m, C.FEATURES_JASPER, with_shap=True, keep_models=True)
     X = m[C.FEATURES_JASPER].to_numpy(float)
     imp = models.global_importance(cls["shap"], X, C.FEATURES_JASPER)
     top = [r["feature"] for r in imp[:TOP_K]]
@@ -88,7 +89,7 @@ def main() -> int:
     y = cls["y"]; cutoff = cls["metrics_main"]["cutoff"]
 
     log("Recovery models (block CV)")
-    reg = models.run_regressor(m, C.FEATURES_JASPER, C.TARGET)
+    reg = models.run_regressor(m, C.FEATURES_JASPER, C.TARGET, keep_models=True)
 
     log("Intervals (block bootstrap)")
     ci_cls = EV.classifier_intervals(y, cls["p_main"], cls["p_lr"], g, cutoff)
@@ -111,7 +112,7 @@ def main() -> int:
     log("As-of model: only inputs that were public by fall 2024")
     ca = models.run_classifier(m, C.FEATURES_AS_OF_FALL_2024, with_shap=False, with_rf=False)
     ra = models.run_regressor(m, C.FEATURES_AS_OF_FALL_2024, C.TARGET, with_rf=False)
-    as_of = {"features_removed": C.POST_ORIGIN_FEATURES, "n_features": len(C.FEATURES_AS_OF_FALL_2024),
+    as_of = {"experiment": "ASOF-J24", "features_removed": C.POST_ORIGIN_FEATURES, "n_features": len(C.FEATURES_AS_OF_FALL_2024),
              "auc": ca["metrics_main"]["auc"], "precision": ca["metrics_main"]["precision"],
              "r2": ra["metrics_main"]["r2"],
              "auc_ci": EV.block_bootstrap(g, {"auc": lambda i: roc_auc_score(y[i], ca["p_main"][i])})["auc"],
@@ -122,10 +123,8 @@ def main() -> int:
     cs = models.run_classifier(m, fs, with_shap=False, with_rf=False)
     no_2025 = {"feature_removed": "gs_cmi_anom_2025_mm", "auc": cs["metrics_main"]["auc"]}
 
-    log("Full-data fits for what-if cases")
-    clf_full = models.full_fit_classifier(m, C.FEATURES_JASPER)
-    reg_full = models.full_fit_regressor(m, C.FEATURES_JASPER, C.TARGET)
-    scen = scenarios.run(m, clf_full, reg_full)
+    log("What-if cases (same fold models as the map)")
+    scen = scenarios.run(d, m, cls, reg)
     for j, case in enumerate(scen["cases"]):
         pj = np.clip(cls["p_main"] + scen["d_prob"][:, j], 0, 1)
         case["flagged_share"] = float((pj >= cutoff).mean())
@@ -136,8 +135,32 @@ def main() -> int:
     log("Replanting priority")
     pr = priority.run(d, full(cls["p_main"]))
 
-    log("Transfer test (Chetamon 2022)")
+    log("Transfer test (Chetamon 2022) and controlled comparison")
     tf = transfer.run(tr, che)
+    tf["controlled_comparison"] = transfer.controlled_comparison(tr, che)
+
+    log("Biodiversity records, stress tests and terrain checks")
+    bio = biodiversity.run(m, pd.Series(pr["road_dist_m"][pos]))
+    arith = EV.arithmetic_variants(m)
+    stress = {
+        "main_block_cv": EV.full_class_report(y, cls["p_main"], g),
+        "as_of_block_cv": EV.full_class_report(y, ca["p_main"], g),
+        "arithmetic_rank_within_class": EV.full_class_report(y, EV.arith_rank_within_class(m), g),
+        "northing_holdouts_main": EV.northing_holdouts(m, C.FEATURES_JASPER),
+        "northing_holdouts_as_of": EV.northing_holdouts(m, C.FEATURES_AS_OF_FALL_2024),
+        "absolute_nbr_target": EV.absolute_nbr_target(m, C.FEATURES_JASPER, cls["p_main"]),
+    }
+    terr = EV.heat_load_terrain(m)
+    from scipy.spatial import cKDTree
+    extra = pd.read_csv(C.DERIVED / "issue_time_fall2024_extra_cells.csv")
+    dx = cKDTree(extra[["x_utm", "y_utm"]].to_numpy(float)).query(m[["x_utm", "y_utm"]].to_numpy(float))[0]
+    dated = {"status": "not built: the retrospective benchmark (RETRO-J24) is shipped with this limitation",
+             "fall2024_issue_universe_extra_cells": int(len(extra)),
+             "labelled_cells_within_300m_of_extra": int((dx <= 300).sum()), "labelled_cells_within_600m_of_extra": int((dx <= 600).sum()),
+             "missing_inputs": ["fire perimeter as archived in fall 2024 (the package has NBAC version 20260513 only)",
+                                "a training fire whose outcomes were observable by fall 2024 and is not the test fire",
+                                "an untouched test fire, chosen by the team before its outcomes are opened"],
+             "note": "Neighbourhood predictors are computed over the released cells, which the 2025-2026 image rule selected; at a fall-2024 issue these 22 extra cells would also count."}
 
     log("Writing packs")
     S = "pipeline/run.py"
@@ -196,6 +219,8 @@ def main() -> int:
     for j, case in enumerate(scen["cases"]):
         if case["seed_shift_m"] == 0:
             sc.add(f"dprob_{case['id']}", full(scen["d_prob"][:, j]), "int16", 1e-4, "probability")
+    for k, v in scen["outside_local"].items():
+        sc.add(f"outside_local_{k}", full(v.astype(float)), "uint8")
     entries.append(sc.write(out))
 
     pp = E.Pack("priority", "pipeline/priority.py", n)
@@ -204,6 +229,7 @@ def main() -> int:
     pp.add("access_s", pr["access_s"], "int16", 1e-4, "0-1")
     pp.add("road_dist_m", pr["road_dist_m"], "int16", 1.0, "m")
     pp.add("seed_dist_m", d.seed_source_dist_m, "int16", 1.0, "m")
+    pp.add("cell_id", d.cell_id, "int32", 1.0, "package cell_id")
     entries.append(pp.write(out))
 
     K = tf["chetamon_cells"]
@@ -231,6 +257,9 @@ def main() -> int:
     dry_rank = sorted(an, key=lambda k: an[k]).index(2025) + 1
     cell25 = m.gs_cmi_anom_2025_mm.to_numpy(float)
     report = {
+        "release": {"id": C.RELEASE, "data_version": version["version"], "corrects": C.REFERENCE_SHA,
+                    "derived_files": version["files"]},
+        "experiments": C.EXPERIMENTS,
         "framing": {"id": "RETRO-J24", "name": "Retrospective reconstruction of the 2024 Jasper fire",
                     "plain": "The main model is rebuilt after the fact. Some of its inputs were published after the fire, so it shows what could be learned from this fire, not a warning that could have been issued in fall 2024.",
                     "input_releases": C.INPUT_RELEASES},
@@ -253,7 +282,9 @@ def main() -> int:
         "one_summer_comparison": one_summer,
         "as_of_fall_2024": as_of,
         "without_2025_weather": no_2025,
-        "classifier": {"features": C.FEATURES_JASPER, "main": cls["metrics_main"], "rf": cls["metrics_rf"],
+        "classifier": {"experiment": "RETRO-J24", "issue": "retrospective", "target_year": 2026,
+                       "population": "labelled burned forest cells", "split": "10-fold spatial block CV (91 merged 2 km blocks)",
+                       "features": C.FEATURES_JASPER, "main": cls["metrics_main"], "rf": cls["metrics_rf"],
                        "lr": cls["metrics_lr"], "intervals": ci_cls,
                        "sensitivity": {k: cls[f"sensitivity_{k}"] for k in ("lagging_q20", "lagging_q33")},
                        "label_cutoffs_from_training_folds": lab_fold,
@@ -272,27 +303,43 @@ def main() -> int:
         "forecast": {"years": C.FORECAST_YEARS, "features": forecast.STEP_FEATURES,
                      "training_rows": fc["training_rows"], "chetamon_cells_used": fc["chetamon_cells_used"],
                      "backtests": fc["backtests"], "coverage_by_horizon": fc["coverage_by_horizon"],
-                     "untested_horizons": fc["untested_horizons"],
+                     "untested_horizons": fc["untested_horizons"], "horizon_support": fc["horizon_support"],
+                     "stage_median_increment": fc["stage_median_increment"], "chetamon_cohort": fc["chetamon_cohort"],
+                     "training_rows_used": fc["training_rows_used"], "experiment": "FORECAST-BACKTEST",
+                     "extrapolation_note": "2029 and 2030 are recursive extrapolations: no history tests Jasper's stages 5-6 and the band's calibration there is unknown.",
                      "median_by_year": {str(y): float(np.nanmedian(fc["q50"][:, k])) for k, y in enumerate(C.FORECAST_YEARS)},
                      "observed_median": {str(y): float(d[f"ndvi_{y}"].median()) for y in range(2023, 2027)}},
         "scenarios": {"cases": scen["cases"], "reference": scen["reference"], "climate": clim,
-                      "moisture": scen["climate"],
+                      "moisture": scen["climate"], "checks": scen["checks"], "method": scen["method"],
                       "summer_2025": {"area_anomaly_mm": an[2025], "rank_driest_of": [dry_rank, len(an)],
                                       "cell_anomaly_range_mm": [float(np.nanmin(cell25)), float(np.nanmax(cell25))],
                                       "cell_anomaly_mean_mm": float(np.nanmean(cell25)),
                                       "cells_below_normal_share": float(np.nanmean(cell25 < 0)),
                                       "corr_with_elevation": float(np.corrcoef(m.gs_cmi_anom_2025_mm, m.elevation_m)[0, 1]),
                                       "era5_jja_precip_pct": clim["era5_jja_precip_pct_of_mean"].get(2025)}},
-        "priority": pr["info"] | {"default_weights": {"risk": 1, "seed": 1, "access": 1},
+        "priority": pr["info"] | {"name": "Field-visit ranking (places to check, not a planting plan)",
+                                  "eligible": "burned forest cells with a risk value (labelled cells)",
+                                  "eligible_cells": int(np.isfinite(pr["risk_s"]).sum()),
+                                  "access_is": "travel proxy: distance to the nearest mapped road or trail (CanVec 2018), not travel time or permission",
+                                  "experiment": "RETRO-J24",
+                                  "default_weights": {"risk": 1, "seed": 1, "access": 1},
                                   "ties_at_one": {k: int((pr[k] >= 1 - 1e-9).sum()) for k in ("risk_s", "seed_s", "access_s")},
                                   "min_separation_m": 500},
-        "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features", "median_"))},
+        "transfer": {k: v for k, v in tf.items() if k.startswith(("class_", "reg_", "n_", "features", "median_", "controlled",
+                                                                  "experiment", "cohort", "seed_parent"))},
+        "biodiversity": bio,
+        "arithmetic_benchmarks": arith,
+        "stress_tests": stress,
+        "terrain_heat_load": terr,
+        "dated_replay": dated,
         "hillshade": hs,
         "grid": grid, "grid_chetamon": cgrid,
         "gap_adj_median": {str(y): float(d[f"gap_adj_{y}"].median()) for y in C.YEARS_POST},
     }
     entries.append(E.write_json(out, "report.json", report, "pipeline/run.py"))
-    E.write_manifest(out, entries, {"cells": n, "label": C.LABEL, "target": C.TARGET})
+    E.write_manifest(out, entries, {"cells": n, "label": C.LABEL, "target": C.TARGET, "release": C.RELEASE,
+                                    "data_version": version["version"], "corrects": C.REFERENCE_SHA,
+                                    "features": C.FEATURES_JASPER})
     total_first = sum(e["bytes"] for e in entries if e["file"] in ("core.bin", "perimeter_jasper.geojson", "report.json"))
     log(f"Done. {len(entries)} files; first-view data {total_first / 1e6:.2f} MB")
     return 0

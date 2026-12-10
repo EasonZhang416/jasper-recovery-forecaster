@@ -59,3 +59,15 @@ Each item names the audit finding (F01–F37, audit page of 2026-12-09) it answe
 ### Experiments rerun (2026-12-09, GitHub Actions run 48230566952)
 - `experiments/feature_tests_log.txt`, `feature_tests.csv`, `gbm_tuning_log.txt` and the new `gbm_tuning.csv` are regenerated from the fixed scripts; the stale logs are gone. The gradient-boosting rows match the shipped model exactly (R² 0.6691, AUC 0.908).
 - Tuning: deeper trees (63 leaves, 60 per leaf, learning rate 0.03) score R² 0.680 / AUC 0.911 against 0.669 / 0.909 for the defaults. **Kept the defaults.** The gain sits inside the bootstrap interval (R² 0.621-0.708), and picking settings on the same folds we report from would make the reported score optimistic. A nested-CV tuning step is the right way to adopt it later.
+
+## 2026-12-10: Second independent audit, release candidate rc2-2026-12-10
+
+Full before/after numbers are in `release/CHANGELEDGER.md`; the reference release is frozen in `release/reference-8cf26f2.json`.
+
+- **Data versions.** `data/raw/` stays exactly as the package released it (v1). Corrections live in `data/derived/v2/`, built from the package rasters by `upstream/` and checked by checksum before every pipeline run.
+- **Heat load (ticket 2).** Kept McCune & Keon (2002) Equation 1 and the package latitudes, fixed the aspect fold (circular distance from 45°). Equation 3 was not adopted: that would be a separate methodological choice for the team.
+- **Chetamon (ticket 3).** One initial-assessment cohort for transfer and forecast; seed distance from the initial (October 2022) dNBR. The ≥ 20/25 valid-pixel rule is reported as a sensitivity, not applied to the headline transfer score, so the published population stays the 3,917 cells with an outcome.
+- **What-ifs (ticket 4).** Baseline and what-if come from the same fold model. A what-if exists only on the Risk layer; leaving Risk ends it. Cells whose what-if moisture lies outside the range seen in their own 200 m elevation band are flagged on the card. The ±1 SD shift (11.68 mm) is unchanged.
+- **Plant records (ticket 5).** Only iNaturalist research-grade, unobscured, ≤ 100 m, post-fire records are joined; GBIF is used only to deduplicate. The "introduced" flag is described as iNaturalist's, not a local invasive-species finding.
+- **Forecast (ticket 10).** Site-value medians come from the training rows at each origin. A stage-increment baseline and the interval score are reported beside persistence; the model is kept even where the simple rule wins (Jasper fall 2024, two years ahead).
+- **Not decided here (team's call):** the endpoint (ratio, absolute NBR or a control-adjusted deficit), the survey objective and patch unit, an untouched test fire, whether plot data can support ecological claims, and the AI-use disclosure wording. The dated replay (ticket 7) and the eight-visit replay (ticket 11) wait on these.

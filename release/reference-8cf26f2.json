@@ -1,0 +1,142 @@
+{
+ "sha": "8cf26f28471d640028a3a0ff09847e7bba3eb782",
+ "python": "3.13.18",
+ "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+ "packages": {
+  "numpy": "2.4.6",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.9.1",
+  "shap": "0.51.0",
+  "quantile-forest": "1.5.0",
+  "scipy": "1.17.1",
+  "rasterio": "1.4.4",
+  "shapely": "2.2.0",
+  "pyproj": "3.7.2"
+ },
+ "inputs_sha256": {
+  "canvec_roads_trails_jasper.geojson": "46c7ab7481414d5151f57276145c7d5a22110ce160aa7978e5485b345292651f",
+  "chetamon_100m_forest_cells_analysis.csv": "3497fdcf6b9ff6b47e99ab061f934af1d6861626be8955525937440b12b2a804",
+  "chetamon_2022_perimeter_wgs84.geojson": "d9b60a8096571b1d2dd84c4548adc1a697d99fa95419e801a814f0273c604924",
+  "daymet_grid_2km_summer_moisture_2000-2025.csv": "a3f852952c0d5b088a4ffb7cd8a300bc7b6e69bfabe688a8750cf6f2fa07f12e",
+  "daymet_summer_area_mean_2000-2025.csv": "efa490944e6db292fa6f15ccd581bb6db4d170738e000a19fbc3944842477768",
+  "dem_elevation_m_30m_utm11n.tif": "ce86b7601a802b9fd1a45f31f016b90615cf16b48cc0e96273b690992935231b",
+  "era5land_ee_jja_summary_2000-2026.csv": "74fae0e9343cd0ea9ad176ce375f7d328622f4a91bf1d8b4f7ec363142f306a7",
+  "jasper_100m_forest_cells_analysis.csv": "bc5b378c8dd0fa395f9acd653f3601ce163dd1182d635d8d89e181c5a30aef53",
+  "jasper_2024_perimeter_wgs84.geojson": "0d78db6309b533f3104703df69fafeb8a8c25f7ce35fc8ba9d5858612c450d23",
+  "transfer_test_cells_jasper2024_chetamon2022.csv": "bcc44f9e7104f557df0c66f20e80a8fc1260a46d18c51859706b950f583035c4"
+ },
+ "grid": {
+  "crs": "EPSG:32611",
+  "x0": 423840.0,
+  "y0": 5869620.0,
+  "cell": 100.0,
+  "cols": 220,
+  "rows": 407,
+  "corners": [
+   [
+    -118.1341,
+    52.9708
+   ],
+   [
+    -117.8065,
+    52.9734
+   ],
+   [
+    -117.7998,
+    52.6076
+   ],
+   [
+    -118.1246,
+    52.605
+   ]
+  ]
+ },
+ "label": {
+  "column": "lagging_q25",
+  "share": 0.25,
+  "definition": "Bottom 25% of the 2026 NBR recovery ratio within each burn-severity class (cut-offs from all burned cells)"
+ },
+ "target": {
+  "column": "nbr_recovery_ratio_2026",
+  "definition": "(NBR 2026 - NBR 2024) / (NBR 2023 - NBR 2024): share of the fire's NBR drop regained by 2026"
+ },
+ "features_ordered": [
+  "dnbr_x1000",
+  "ndvi_pre",
+  "ndvi_post",
+  "heat_load_index",
+  "topographic_wetness_index",
+  "slope_deg",
+  "elevation_m",
+  "seed_source_dist_m",
+  "scanfi2020_pine_share",
+  "scanfi2020_age_years",
+  "nbr_pre",
+  "nbr_post",
+  "scanfi2020_biomass_t_ha",
+  "scanfi2020_height_m",
+  "prefire_ndvi_trend_per_yr",
+  "gs_cmi_anom_2024_mm",
+  "gs_cmi_anom_2025_mm",
+  "northness",
+  "eastness",
+  "tree_frac_2021",
+  "scanfi2020_lodgepolePine_cc_pct",
+  "scanfi2020_otherConiferous_cc_pct",
+  "scanfi2020_broadleaf_cc_pct",
+  "scanfi2020_douglasFir_cc_pct",
+  "scanfi2020_total_closure_pct",
+  "clear_obs_2023",
+  "clear_obs_2024",
+  "nb300_dnbr_x1000",
+  "nb300_ndvi_post",
+  "nb300_nbr_post",
+  "nb300_ndvi_pre",
+  "nb300_seed_source_dist_m",
+  "nb300_hi",
+  "nb300_count",
+  "nb600_dnbr_x1000",
+  "nb600_ndvi_post",
+  "nb600_nbr_post",
+  "nb600_ndvi_pre",
+  "nb600_seed_source_dist_m",
+  "nb600_hi",
+  "nb600_count",
+  "nb300_dnbr_contrast",
+  "nb600_dnbr_contrast"
+ ],
+ "folds_file": "reference-8cf26f2-folds.csv",
+ "folds_sha256": "9fe8cfe8f6488803e7cd62bc577c41ec4712686ac1c476fe5e6ab05357625e80",
+ "served_manifest_sha256": "0ee746ad454e97ec0b6bf2f796469e8087eef5b5eac05035b01678c4419aa1ff",
+ "served_files_sha256": {
+  "core.bin": "40fe8da67216c86114a62270c32a9133ff1e265e87abd6c7927b7017bda02c2c",
+  "recovery.bin": "12a1b9c6c0577f46619e1086abafeb6702f5251b851c87c55bd579c178945534",
+  "risk.bin": "ab5e0ba399d4ed0d7d637330b5c1459b54801c4cea4fb30cf82bb2da84f8a3bd",
+  "explain.bin": "4baa2af1b744dac912fee24242e12582bb48ddbce065845e60aa87664aa6573a",
+  "forecast.bin": "dcc70853a4ea88f2439714fa591d50135e1dcd2b2ff7ed3cd9ef75cf4bcfc011",
+  "scenarios.bin": "200c7d191150ec9c569b72d87686c9a6d5f5e2fb834f29d124634938db1001ca",
+  "priority.bin": "75ddac9a6b4250ca88b27cb3c0fb82da86e47fb6f4422e942c01134445bfc92d",
+  "chetamon.bin": "fe0ba97c3fa5e8dd7d6bce0745641c65231c860f6d7b3fd817cf9b61552d14cb",
+  "perimeter_jasper.geojson": "f0d8779f783e6935cd14f26fcc26c6821374867c33c38283cb203cf13ef4ab4b",
+  "perimeter_chetamon.geojson": "0b4fc0442b721a1739d8b9d429cfd786d865c627cc2af96ee2d1e8f61d4f09ca",
+  "hillshade.png": "cb4128d4ca5d38622d7cdb5e2cb41b89a5e48058dd2368298c3b73570d10542f",
+  "report.json": "3e3d78a7e41c07f6080dd454cca727a613042d9651160372d9f9df8781dafaba"
+ },
+ "rebuild_identical_to_served": true,
+ "baseline": {
+  "labelled_cells": 27456,
+  "positives": 6865,
+  "merged_blocks": 91,
+  "packed_auc": 0.9080440817966031,
+  "packed_brier": 0.10404873448645105,
+  "packed_ratio_r2": 0.6690768783026146,
+  "as_of_fall_2024_auc_report": 0.8943,
+  "chetamon_stage_matched_auc_report": 0.6752,
+  "packing_tolerance": "p_main stored as int16 x 1e-4; packed scores differ from float scores by < 1e-4"
+ },
+ "experiments_kept_separate": {
+  "RETRO-J24": "packed_auc",
+  "ASOF-J24 (32 predictors)": "as_of_fall_2024_auc_report",
+  "TRANSFER-C22": "chetamon_stage_matched_auc_report"
+ }
+}

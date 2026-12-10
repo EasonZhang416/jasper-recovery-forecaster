@@ -14,6 +14,14 @@ Built by Eason Zhang's team for the STEM Fellowship National High School Big Dat
 
 ## Rebuild the data
 
+There are three separate rebuilds, each from a clean environment:
+
+1. **Upstream sample and derived data** (needs the team's data package, `Jasper_Project_Package`): `JASPER_PACKAGE=/path/to/Jasper_Project_Package python -m upstream.build` rewrites `data/derived/v2/` (corrected heat load, the Chetamon initial-assessment cohort, the plant-record join). `python -m upstream.source_sample check` rebuilds two cells from archived Sentinel-2 scene windows with no network. See `upstream/README.md`.
+2. **The processed experiment**: `python -m pipeline.run` (below). It reads `data/raw/` (data version v1, the package tables as released) plus `data/derived/v2/`, and refuses to run if a v2 file or its v1 parent has changed.
+3. **The candidate website**: serve `site/` and run the browser checks (see "Check the site").
+
+`release/` holds the frozen reference release (`reference-8cf26f2.json`, its fold membership by cell id) and `CHANGELEDGER.md`, which lists every change since then with before and after numbers.
+
 ```bash
 python3.11 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt

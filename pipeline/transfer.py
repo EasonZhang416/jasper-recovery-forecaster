@@ -26,22 +26,72 @@ from . import config as C
 from . import evaluation as EV
 from . import models as M
 
-# Key & Benson dNBR x1000 thresholds, the same ones behind Jasper's CFS classes
-SEV_BREAKS = [-np.inf, 100, 270, 440, 660, np.inf]
-SEV_NAMES = ["Unburned or unchanged", "Low", "Moderate", "High", "Extreme"]
+from . import cohorts
 
 
-def chetamon_stage_matched(c: pd.DataFrame) -> pd.DataFrame:
-    k = c[c.dnbr_initial_x1000.notna() & c.nbr_post2022ia.notna()].copy()
+def chetamon_stage_matched(c: pd.DataFrame, qa: bool = False, seed: str = "initial") -> tuple[pd.DataFrame, dict]:
+    """Initial-assessment cohort (pipeline/cohorts.py), labelled where a 2024 outcome exists."""
+    k, log = cohorts.chetamon_initial(c, qa=qa, seed=seed)
+    k = k[k.sev != "Unburned or unchanged"]
+    return cohorts.label_y2(k), log
+
+
+def _released_rows(c: pd.DataFrame) -> pd.DataFrame:
+    """The 2026-12-09 release's stage-matched rows: package forest table, initial dNBR, extended seed."""
+    k = c[c.in_package_forest_table & c.dnbr_initial_x1000.notna() & c.nbr_post2022ia.notna()].copy()
     k["dnbr_x1000"] = k.dnbr_initial_x1000
     k["ndvi_pre"], k["nbr_pre"] = k.ndvi_pre2022, k.nbr_pre2022
     k["ndvi_post"], k["nbr_post"] = k.ndvi_post2022ia, k.nbr_post2022ia
-    k["sev"] = pd.cut(k.dnbr_x1000, SEV_BREAKS, labels=SEV_NAMES).astype(str)
+    k["sev"] = pd.cut(k.dnbr_x1000, cohorts.SEV_BREAKS, labels=cohorts.SEV_NAMES).astype(str)
     k = k[k.sev != "Unburned or unchanged"].copy()
-    k["ratio"] = (k.nbr_2024 - k.nbr_post) / (k.nbr_pre - k.nbr_post)
-    cut = k.groupby("sev").ratio.transform(lambda v: v.quantile(C.LABEL_SHARE))
-    k["y_lag"] = (k.ratio <= cut).astype(int)
-    return k.reset_index(drop=True)
+    k["seed_source_dist_m"] = k.seed_source_dist_extended_m
+    k["heat_load_index"] = k.heat_load_index_legacy
+    k["has_outcome"] = True
+    return cohorts.label_y2(k)
+
+
+def _budget_metrics(y, p, cut, share=C.LABEL_SHARE) -> dict:
+    flag = p >= cut
+    top = np.argsort(-p, kind="stable")[: int(round(share * len(p)))]
+    return {"cells": int(len(y)), "positives": int(y.sum()), "auc": float(roc_auc_score(y, p)),
+            "brier": float(brier_score_loss(y, p)), "brier_constant": float(brier_score_loss(y, np.full(len(y), y.mean()))),
+            "flagged_share_at_jasper_cutoff": float(flag.mean()),
+            "precision_at_jasper_cutoff": float(y[flag].mean()) if flag.any() else None,
+            "recall_at_jasper_cutoff": float(y[flag].sum() / max(1, y.sum())),
+            "precision_at_25pct_budget": float(y[top].mean()), "recall_at_25pct_budget": float(y[top].sum() / max(1, y.sum()))}
+
+
+def controlled_comparison(t: pd.DataFrame, c: pd.DataFrame) -> dict:
+    """Ticket 3: one change at a time. Rows A and B share one Jasper fit (legacy heat load)."""
+    F = C.FEATURES_TRANSFER
+    J = t[(t.fire == "jasper_2024") & t.lagging_q25.notna()].copy()
+    yj = J.lagging_q25.astype(bool).astype(int).to_numpy()
+    JL = J.assign(heat_load_index=J.heat_load_index_legacy)
+    clf_l = M.gbm_classifier().fit(JL[F].to_numpy(float), yj)
+    reg_l = M.gbm_regressor().fit(JL[F].to_numpy(float), J.nbr_recovery_ratio_y2.to_numpy(float))
+    clf_v = M.gbm_classifier().fit(J[F].to_numpy(float), yj)
+    reg_v = M.gbm_regressor().fit(J[F].to_numpy(float), J.nbr_recovery_ratio_y2.to_numpy(float))
+    cut_l = float(np.quantile(clf_l.predict_proba(JL[F].to_numpy(float))[:, 1], 1 - C.LABEL_SHARE))
+    cut_v = float(np.quantile(clf_v.predict_proba(J[F].to_numpy(float))[:, 1], 1 - C.LABEL_SHARE))
+    A = _released_rows(c)
+    B = A.copy(); B["seed_source_dist_m"] = B.seed_source_dist_initial_m
+    Cc, logc = chetamon_stage_matched(c)
+    Dq, logd = chetamon_stage_matched(c, qa=True)
+    rows = []
+    for rid, name, K, clf, reg, cut in [
+        ("A_released", "Released cohort and features (extended seed distance, legacy heat load)", A, clf_l, reg_l, cut_l),
+        ("B_seed_only", "Same rows, only seed distance corrected to the initial assessment", B, clf_l, reg_l, cut_l),
+        ("C_initial_cohort", "Initial cohort (burn mask applied first), initial seed, corrected heat load (Jasper refit)", Cc, clf_v, reg_v, cut_v),
+        ("D_initial_qa", "C plus >= 20 of 25 valid NDVI and NBR pixels in the October 2022 image", Dq, clf_v, reg_v, cut_v)]:
+        X = K[F].to_numpy(float); y = K.y_lag.to_numpy()
+        p = clf.predict_proba(X)[:, 1]
+        r = reg.predict(X)
+        rows.append({"id": rid, "name": name, **_budget_metrics(y, p, cut),
+                     "ratio_r2": float(r2_score(K.ratio, r)), "blocks": int(K.block_2km_merged.nunique()),
+                     "seed_changed_vs_A": int((K.seed_source_dist_initial_m != K.seed_source_dist_extended_m).sum()) if rid == "B_seed_only" else None})
+    return {"rows": rows, "cohort_log": logc, "cohort_log_qa": logd,
+            "note": "A and B use one Jasper fit with the package heat load, so B differs from A only in seed distance. "
+                    "C and D refit on Jasper with the corrected heat load. Counts and scores belong to their own row."}
 
 
 def _recalibrated_brier(y, p, blocks) -> dict:
@@ -71,12 +121,14 @@ def run(t: pd.DataFrame, c: pd.DataFrame) -> dict:
     t["y_lag"] = t.lagging_q25.astype(bool).astype(int)
     J = t[t.fire == "jasper_2024"].reset_index(drop=True)
     K0 = t[t.fire == "chetamon_2022"].reset_index(drop=True)
-    K = chetamon_stage_matched(c)
+    K, klog = chetamon_stage_matched(c)
 
     cj = M.run_classifier(J, F, with_shap=False)
     rj = M.run_regressor(J, F, "nbr_recovery_ratio_y2")
     XJ = J[F].to_numpy(float)
-    out = {"features": F, "n_jasper": len(J), "n_chetamon": len(K), "n_chetamon_first_version": len(K0)}
+    out = {"features": F, "n_jasper": len(J), "n_chetamon": len(K), "n_chetamon_first_version": len(K0),
+           "experiment": "TRANSFER-C22", "cohort_log": klog,
+           "seed_parent": klog["seed_parent"]}
     gb = M.gbm_classifier().fit(XJ, J.y_lag); rf = M.rf_classifier().fit(XJ, J.y_lag); lr = M.lr_classifier().fit(XJ, J.y_lag)
     for key, mdl in (("main", gb), ("rf", rf), ("lr", lr)):
         cut = cj[f"metrics_{key}"]["cutoff"]  # Jasper's cutoff, as a manager would use it

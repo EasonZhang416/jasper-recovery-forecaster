@@ -23,7 +23,12 @@ SEV = REPORT["severity_codes"]
 
 @pytest.fixture(scope="module")
 def raw():
-    return pd.read_csv(ROOT / "data" / "raw" / "jasper_100m_forest_cells_analysis.csv")
+    """The released table with data version v2's corrected heat load (ticket 2) swapped in."""
+    d = pd.read_csv(ROOT / "data" / "raw" / "jasper_100m_forest_cells_analysis.csv")
+    h = pd.read_csv(ROOT / "data" / "derived" / "v2" / "jasper_heat_load_cells.csv").set_index("cell_id")
+    assert np.allclose(h.heat_load_index_legacy.reindex(d.cell_id).to_numpy(), d.heat_load_index, atol=1e-4)
+    d["heat_load_index"] = h.heat_load_index.reindex(d.cell_id).to_numpy()
+    return d
 
 
 def test_coordinates_and_grid(raw):
