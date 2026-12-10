@@ -66,6 +66,20 @@ def _roads(cells: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, str]:
     return dist, (cells.lat <= ROAD_LAT_MAX).to_numpy(), IT.sha256_file(C.ROADS)
 
 
+SEAL_DIGITS = 10
+
+
+def _round(o):
+    """Round every float to SEAL_DIGITS significant digits (portable sealed bytes)."""
+    if isinstance(o, float):
+        return float(f"{o:.{SEAL_DIGITS}g}")
+    if isinstance(o, dict):
+        return {k: _round(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_round(v) for v in o]
+    return o
+
+
 def issue(issue_dir: Path, run: Path, judge: list[str] | None = None) -> dict:
     """Everything decided at the issue date. Reads only issue_dir and the road map."""
     inv = json.loads((issue_dir / "inventory.json").read_text())
@@ -87,10 +101,12 @@ def issue(issue_dir: Path, run: Path, judge: list[str] | None = None) -> dict:
     # map patch labels to stable patch IDs through member cells
     member = {int(cid): pid for pid, ids in zip(t.patch_id, t.member_cell_ids) for cid in ids.split()}
     cells_out["patch_id"] = cells_out.cell_id.map(member)
-    cells_out.to_csv(run / "issue_cells.csv", index=False)
-    t.to_csv(run / "patches.csv", index=False)
-    (run / "patches.geojson").write_text(json.dumps(EV.to_geojson(t, polys, {
-        "crs": "EPSG:4326, [longitude, latitude] (RFC 7946); areas computed in EPSG:32611", **IT.EXPLORATORY}), separators=(",", ":")))
+    # Sealed files store floats at SEAL_DIGITS significant digits, so the seal does not depend on
+    # last-bit differences between CPUs (a CI runner and a laptop gave different full-precision bytes).
+    cells_out.to_csv(run / "issue_cells.csv", index=False, float_format=f"%.{SEAL_DIGITS}g")
+    t.to_csv(run / "patches.csv", index=False, float_format=f"%.{SEAL_DIGITS}g")
+    (run / "patches.geojson").write_text(json.dumps(_round(EV.to_geojson(t, polys, {
+        "crs": "EPSG:4326, [longitude, latitude] (RFC 7946); areas computed in EPSG:32611", **IT.EXPLORATORY})), separators=(",", ":")))
     sens = out[EV.PROTOCOL["connectivity_sensitivity"]][1]
     manifest = {
         **IT.EXPLORATORY, "protocol": EV.PROTOCOL, "issue_date": inv["issue_date"], "fire": inv["fire"],
@@ -113,7 +129,7 @@ def issue(issue_dir: Path, run: Path, judge: list[str] | None = None) -> dict:
         "requested_vs_selected": {k: [EV.BUDGET, len(v)] for k, v in pol["deterministic"].items()},
     }
     manifest["pick_hash"] = IT.sha256_json({"picks": manifest["picks"], "random_picks": manifest["random_picks"]})
-    (run / "issue_manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    (run / "issue_manifest.json").write_text(json.dumps(_round(manifest), indent=1, ensure_ascii=False) + "\n")
     (run / "SEAL").write_text(IT.sha256_file(run / "issue_manifest.json") + "\n")
     return manifest
 

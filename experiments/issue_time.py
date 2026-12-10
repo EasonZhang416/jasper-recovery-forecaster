@@ -158,11 +158,11 @@ def prepare(archive: pd.DataFrame, issue: date, issue_cols: list[str], outcome_c
     inv = check_available(issue_cols, issue)
     issue_dir.mkdir(parents=True, exist_ok=True); outcome_dir.mkdir(parents=True, exist_ok=True)
     a = archive[universe.to_numpy()].reset_index(drop=True)
-    a[issue_cols].to_csv(issue_dir / "cells.csv", index=False)
+    a[issue_cols].to_csv(issue_dir / "cells.csv", index=False, float_format="%.10g")  # portable bytes
     (issue_dir / "inventory.json").write_text(json.dumps(
         {"fire": fire, "issue_date": issue.isoformat(), "columns": inv, **EXPLORATORY}, indent=1) + "\n")
     o = a[["cell_id"] + outcome_cols].copy()
     o["outcome_qa_reason"] = reasons[universe.to_numpy()].reset_index(drop=True).to_numpy()
-    o.to_csv(outcome_dir / "outcomes.csv", index=False)
+    o.to_csv(outcome_dir / "outcomes.csv", index=False, float_format="%.10g")
     return {"issue_cells": int(len(a)), "outcome_rows": int(len(o)),
             "missing_outcome": int((o.outcome_qa_reason != "ok").sum())}

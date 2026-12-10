@@ -206,6 +206,12 @@ experiment driver because it needs no package data), `experiments/dated_replay.p
   *Independent check:* `test_issue_runs_with_outcomes_physically_absent`,
   `test_changed_or_deleted_outcomes_leave_issue_outputs_unchanged` (issue files byte-identical),
   `test_score_refuses_a_tampered_seal`.
+- **Portable seal (E, after the PR opened).** The first CI rebuild on PR 3 matched every pack but not the
+  eight-visit seal: the sealed CSV/GeoJSON/manifest bytes carried full float precision, and the last digits of
+  road distances differ between machines. The sealed files now store floats at 10 significant digits
+  (`SEAL_DIGITS` in `dated_replay.py`; `issue_time.py` prepare does the same). Picks, hits, scores and random
+  draws are unchanged; mean travel distances move by under 0.001 mm. *Independent check:* the CI rebuild job
+  (`compare_build compare --strict`) on the pushed commit, plus `verify_eight_visits.py` (0 mismatches).
 - **Historical diagnostic reproduced:** 22 Jasper cells knowable at a fall-2024 issue were omitted; 156
   labelled cells lie within 300 m and 507 within 600 m. All 22 belong in a dated universe (forest 2021, pass
   the 2023/2024 image rule) and in neighbourhood counts, and would carry a missing-outcome reason at scoring

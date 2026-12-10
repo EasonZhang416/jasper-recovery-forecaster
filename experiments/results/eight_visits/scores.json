@@ -10,8 +10,8 @@
   "an unopened test fire with an archived issue-date perimeter",
   "a locked protocol (this manifest's parameters) registered before outcomes are opened"
  ],
- "seal": "d395b77cc0303a7c41d7bb64a0088fc5fb95d7cdc808d9ea405c4446a9c4192f",
- "outcome_file": "c2991afaa8c1fc05f5738c3d06bb29199cd97346b419ea364695c10ae3f3e587",
+ "seal": "3d5877355c7c27911b91df6bebe640fdecbcc04ba0f9f4e8c17f6e1848e6cb9e",
+ "outcome_file": "438f021e1b8f1d91e28e932bdff3b8dd8fef7ee5436270d62a7aa2879f1be95a",
  "outcome_qa": {
   "ok": 3920,
   "summer-2026 NDVI support < 20/25 valid pixels": 2
@@ -35,7 +35,7 @@
    "achievable_recall": 0.0,
    "any_hit": 1,
    "mean_deficit_share": 0.005952380952380952,
-   "travel_mean_road_m": 469.78997829797163,
+   "travel_mean_road_m": 469.78997825875,
    "travel_tour_km": 11.170204550682469,
    "picks_outside_road_coverage": 1,
    "patch_ids": [
@@ -63,7 +63,7 @@
    "achievable_recall": 0.0,
    "any_hit": 1,
    "mean_deficit_share": 0.041666666666666664,
-   "travel_mean_road_m": 3516.938883175203,
+   "travel_mean_road_m": 3516.938883125,
    "travel_tour_km": 17.967539803844318,
    "picks_outside_road_coverage": 7,
    "patch_ids": [
@@ -91,7 +91,7 @@
    "achievable_recall": 0.2857142857142857,
    "any_hit": 4,
    "mean_deficit_share": 0.3333333333333333,
-   "travel_mean_road_m": 1721.3642558514186,
+   "travel_mean_road_m": 1721.36425587875,
    "travel_tour_km": 15.90696106761377,
    "picks_outside_road_coverage": 3,
    "patch_ids": [

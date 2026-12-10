@@ -1,6 +1,6 @@
 {
  "generated_by": "python -m release.claims build",
- "generated_from_commit": "373aff7970d19dff12b95357ca3a0d933fa3bb12",
+ "generated_from_commit": "9274f3a4c26c787f15ea3d4e5262e039302503a0",
  "note": "generated_from_commit is the commit checked out when the register was built; the register itself is verified against its artifacts in CI.",
  "claims": [
   {

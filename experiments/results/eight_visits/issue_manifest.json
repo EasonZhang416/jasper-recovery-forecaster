@@ -31,7 +31,7 @@
  "issue_date": "2023-10-31",
  "fire": "chetamon_2022",
  "inputs": {
-  "issue_cells_csv": "3c6201ae30660e9ce22eca00334718ff2982080b7cf2cda2596ef75f34128c85",
+  "issue_cells_csv": "945e258f30caf12de72b8b754a6877312ec970c3b90d70683424bb7689ebcbbc",
   "inventory_json": "0f78c431faface11828865aa86497e6924797ac19406d1acdd1a13ead3d7b5ef",
   "roads_geojson": "46c7ab7481414d5151f57276145c7d5a22110ce160aa7978e5485b345292651f"
  },
@@ -143,7 +143,7 @@
   "cells": 3922,
   "green_cells": 982,
   "green_thresholds_ndvi_2023": {
-   "Extreme": 0.38448000000000004,
+   "Extreme": 0.38448,
    "High": 0.403275,
    "Low": 0.52257,
    "Moderate": 0.447005
@@ -164,9 +164,9 @@
   }
  },
  "outputs": {
-  "issue_cells_csv": "49792d82591a874dca4858cb372ec47ad2a102d51de29a250520d99824e88ea9",
-  "patches_csv": "eeacd613621724670d5e2993926325fd38485f2cf4395f84970c1b90a53b2ef3",
-  "patches_geojson": "9643a0cb09b226587b4a0455586caebcd2e43dc59f25a9bc13effa29062804d8"
+  "issue_cells_csv": "70a4e7246b5fd4ef64bd56ee58df163b4da93da8dcfe0fc7c1f863928de3a265",
+  "patches_csv": "07cad1f9ba51f4d17d0fe4907b608b81f80809975c322a3ef9be52078b3ca5bf",
+  "patches_geojson": "b511745916833cc3fd12111626a26b9fb077e4710696f8eeddf00e00a3aa08b7"
  },
  "picks": {
   "proposed": [
