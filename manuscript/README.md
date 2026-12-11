@@ -42,6 +42,17 @@ printed number matched the 8 Dec values: RF AUC .881 / logistic .812, R² .577 /
 `shap_imp.csv` was byte-identical. These are **archived** results (see `release/claims.py →
 ARCHIVED`); the manuscript must not present them as current.
 
+### Rerun the "first full run" in Colab
+
+The methods report labels Q2, Q3, Q4 and the Chetamon transfer test "First full run" and asks for a
+rerun in the team's notebook before submission. `notebooks/first_full_run.ipynb`
+([Open in Colab](https://colab.research.google.com/github/easonzhang416/jasper-recovery-forecaster/blob/main/notebooks/first_full_run.ipynb))
+does it from a fresh clone with no uploads: `python -m manuscript.first_full_run OUT` checks the two
+tables in `data/raw/` against the package by SHA-256, runs `q2.py`, `q4.py` and `q45.py` unchanged,
+and compares 86 report numbers at their printed precision, the whole logs with `legacy/outputs/`,
+and `q4_preds.csv` / `shap_imp.csv` with the 8 Dec originals (`legacy/outputs/archive_2026-12-08/`).
+About 12 minutes on 4 cores, 20 on Colab's free runtime.
+
 Not reproduced (no script or output was supplied): the figure images in the 8 Dec PDF, the
 items the old ledger calls F19, F26, F27 and F28, and the unidentified 14-item list. They stay
 listed in `release/crosswalk.csv` as unknown until the team matches them to a page.
