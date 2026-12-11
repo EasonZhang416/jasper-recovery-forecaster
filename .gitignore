@@ -6,3 +6,6 @@ node_modules
 tests/screenshots/
 .pytest_cache/
 tests/check-output/
+
+# Round 4 reference scripts write here when re-run
+experiments/round4/reference/results/

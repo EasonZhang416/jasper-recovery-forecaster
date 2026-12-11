@@ -56,7 +56,7 @@ PROTOCOL = {
     "useful_visit": "majority (> 0.5) of verified cells in persistent deficit",
     "unverified": "fewer than half of the patch's cells have a verified outcome",
     "random_draws": N_DRAWS, "random_seed_base": SEED,
-    "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are lower bounds (flagged)",
+    "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are upper bounds for the same complete road/trail network (flagged)",
 }
 
 
@@ -230,15 +230,32 @@ def tour_km(xy: np.ndarray) -> float:
     return float(d / 1000)
 
 
-def score_picks(picks: list[int], t: pd.DataFrame, po: pd.DataFrame) -> dict:
+def field_rates(requested: int, selected: int, hits: int, unverified: int) -> dict:
+    """Field-survey counts and rates with separate denominators (Round 4, task 3).
+
+    yield_per_requested   hits / requested visits (abstentions count as visits that found nothing)
+    precision_selected    hits / selected visits (null when nothing was selected)
+    precision_verified    hits / selected visits whose outcome is verified (null when none is);
+                          a separate denominator: unverified picks stay in the counted universe
+                          of the first two rates and are never treated as hits.
+    Example: budget 8, two selected, one useful -> 1/8 and 1/2."""
+    if not 0 <= hits + unverified <= selected <= requested:
+        raise ValueError("need 0 <= hits + unverified <= selected <= requested")
+    verified = selected - unverified
+    return {"requested": int(requested), "selected": int(selected), "verified": int(verified), "hits": int(hits),
+            "misses": int(verified - hits), "unverified": int(unverified), "abstentions": int(requested - selected),
+            "yield_per_requested": hits / requested if requested else None,
+            "precision_selected": hits / selected if selected else None,
+            "precision_verified": hits / verified if verified else None}
+
+
+def score_picks(picks: list[int], t: pd.DataFrame, po: pd.DataFrame, requested: int = BUDGET) -> dict:
     r = po.iloc[picks]
     useful_total = int(po.useful.sum())
     hits = int(r.useful.sum()); unver = int(r.unverified.sum())
-    return {"requested": BUDGET, "selected": len(picks), "abstentions": BUDGET - len(picks),
-            "hits": hits, "misses": int(len(picks) - hits - unver), "unverified": unver,
-            "precision_at_budget": hits / len(picks) if picks else None,
+    return {**field_rates(requested, len(picks), hits, unver),
             "recall": hits / useful_total if useful_total else None,
-            "achievable_recall": hits / min(BUDGET, useful_total) if useful_total else None,
+            "achievable_recall": hits / min(requested, useful_total) if useful_total else None,
             "any_hit": int(r.any_hit.sum()), "mean_deficit_share": float(np.nanmean(r.deficit_share)) if picks else None,
             "travel_mean_road_m": float(t.road_m.iloc[picks].mean()) if picks else None,
             "travel_tour_km": tour_km(t[["visit_x", "visit_y"]].to_numpy(float)[picks]),
@@ -262,7 +279,7 @@ def to_geojson(t: pd.DataFrame, polys: dict, meta: dict) -> dict:
     tf = Transformer.from_crs("EPSG:32611", "EPSG:4326", always_xy=True).transform
     feats = []
     for _, r in t.iterrows():
-        g = transform(tf, polys[r.patch_id])
+        g = shapely.orient_polygons(transform(tf, polys[r.patch_id]).normalize())
         props = {k: (v.item() if hasattr(v, "item") else v) for k, v in r.items() if k != "member_cell_ids"}
         feats.append({"type": "Feature", "geometry": mapping(g), "properties": props})
     return {"type": "FeatureCollection", "metadata": meta, "features": feats}

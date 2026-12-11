@@ -33,9 +33,13 @@ JASPER_HLI = DERIVED / "jasper_heat_load_cells.csv"
 CHETAMON_HLI = DERIVED / "chetamon_heat_load_cells.csv"
 CHETAMON_V2 = DERIVED / "chetamon_100m_cells_v2.csv"
 # Release identity written into report.json, manifest.json and every export.
-RELEASE = "rc3-candidate"  # set by the team when a release is cut; rc2-2026-12-10 is the live release
-REFERENCE_SHA = "3a5fa8a6000943e49f1c2248f3651215034ef5dc"  # audited release this candidate corrects (rc2-2026-12-10)
-PREVIOUS_REFERENCES = {"rc2-2026-12-10": "3a5fa8a6000943e49f1c2248f3651215034ef5dc", "8cf26f2": "8cf26f28471d640028a3a0ff09847e7bba3eb782"}
+# Round 4 (11 Dec 2026): the live release is main 5cdd039, deployed 10 Dec 2026 with the data label
+# "rc3-candidate" (kept in its archived bytes, release/archive/rc3-5cdd039). The team names a final
+# release when one is cut; until then this branch is the next candidate.
+RELEASE = "rc4-candidate"
+REFERENCE_SHA = "5cdd0399cc6ef87972247178d3f1d4f405c468b7"  # deployed release this candidate corrects (rc3-candidate, live 10 Dec 2026)
+PREVIOUS_REFERENCES = {"rc3-candidate (deployed 2026-12-10)": "5cdd0399cc6ef87972247178d3f1d4f405c468b7",
+                       "rc2-2026-12-10": "3a5fa8a6000943e49f1c2248f3651215034ef5dc", "8cf26f2": "8cf26f28471d640028a3a0ff09847e7bba3eb782"}
 # Experiment designations (ticket 1): every score in report.json names one of these.
 EXPERIMENTS = {
     "RETRO-J24": "Within-Jasper retrospective reconstruction: labels from summer 2026, inputs partly published after the fire, spatial block CV.",

@@ -1,0 +1,38 @@
+{
+ "fold_auc": {
+  "per_fold_independent": {
+   "0": 0.89223,
+   "1": 0.87695,
+   "2": 0.88189,
+   "3": 0.93014,
+   "4": 0.93684,
+   "5": 0.92933,
+   "6": 0.88344,
+   "7": 0.92429,
+   "8": 0.92123,
+   "9": 0.91997
+  },
+  "min": {
+   "independent": 0.87695,
+   "report": 0.8769
+  },
+  "max": {
+   "independent": 0.93684,
+   "report": 0.9368
+  },
+  "pooled_oof": {
+   "independent": 0.90857,
+   "report": 0.9086
+  }
+ },
+ "transfer": {
+  "auc_independent": 0.6994,
+  "auc_report": 0.6994,
+  "abs_diff": 0.0,
+  "cells": 3917,
+  "flagged": 2551,
+  "flagged_ids_sha256": "b4385c18f082507c9f32a8f0efbce0300bbe081d1e3f31ad7f4af3b88cad2515",
+  "matches_report_hash": true
+ },
+ "mismatches": []
+}

@@ -1,0 +1,47 @@
+{
+ "version": "v3",
+ "extends": "v2",
+ "built_by": "python -m upstream.build_v3",
+ "changes": [
+  "round 3 WP2: band-specific Chetamon outcome support (NBR pixels per summer, NDVI 2026)",
+  "round 3 WP1: plant-record per-clustering count tables with opaque observer keys"
+ ],
+ "parents_v2": {
+  "biodiversity_sources.json": "9727d54e790cf11a97d787410acc5990239465e8c4c4baac74fc36f941c79fcf",
+  "chetamon_100m_cells_v2.csv": "f80d0a200aba703bbef11686c5006eafbdf3111a1715432be3db5df14ee220b8",
+  "chetamon_cohort_summary.json": "f99c63b167ad1d38436abda98a45c0a6d2f99a08bc02618cbeda5e462db6a01f",
+  "chetamon_heat_load_cells.csv": "689762c6b9033f625844e8b679ad4606b0021d9820d6b76d3bce3c0e7ee79604",
+  "heat_load_summary.json": "f8da29ed74ff3f49dadbb3b4e061f6ee37524b14515f637fb3aadeef1a058e50",
+  "inat_postfire_research_cells.csv": "0a300dee03eeb84954b0301c87b3d432ac4098718f1dc7a72f14e8c5a634dffb",
+  "issue_time_fall2024_extra_cells.csv": "961ba9c27a5400f9e1aa51846255b4d80b31e378310461c4558a67b5fc714f22",
+  "jasper_heat_load_cells.csv": "c93053e697e1e1177264ed61b6ef3abfba86dea1382aaf0a8ec52a81d46d9546"
+ },
+ "parents_package": {
+  "transfer_test/chetamon_2022/sentinel2/s2_nbr_postfire_2022_sep25-oct31_20m_utm11n.tif": "ae970672c093c71e0db22c7fccd60b672f3e5c92f5a0d8655e22e27b9b6cd6c2",
+  "transfer_test/chetamon_2022/sentinel2/s2_nbr_2023_aug15-sep30_20m_utm11n.tif": "6b859c3f06078adf4f163e951bec3a88de2b61c22b0b75b115df417b7f4312b4",
+  "transfer_test/chetamon_2022/sentinel2/s2_nbr_2024_aug15-sep30_20m_utm11n.tif": "e1776dba2110c232a631aa7fa13b38bbfc3f5dcf64d49bf286edc22421c4742d",
+  "transfer_test/chetamon_2022/sentinel2/s2_nbr_2025_aug15-sep30_20m_utm11n.tif": "4b9b60f42fdcde588450f875550bbd036419693df697b114ee1b6407ca1f4bfc",
+  "transfer_test/chetamon_2022/sentinel2/s2_nbr_2026_aug15-sep30_20m_utm11n.tif": "482e367ec25f4e98c4cf7eb2e6a7686445e2dace25af0525983504022d28f42e",
+  "transfer_test/chetamon_2022/sentinel2/s2_ndvi_2026_aug15-sep30_20m_utm11n.tif": "8e70978b1076e491195eb2b22b4065960b901bf0842599c90e0e6d4d6b66a94e",
+  "biodiversity/inaturalist_plants_2018-2026_jasper.csv": "21d354991e2c1ffab71363ad35c18519c05b2b28e17763bb9d93175e9a9de4a5",
+  "biodiversity/gbif_plants_2018-2026_jasper.csv": "0291ce1184ef6d6764041cc4a899f626ee6af4393c54da4ff7400a26ce0e3728",
+  "jasper_100m_forest_cells_analysis.csv": "bc5b378c8dd0fa395f9acd653f3601ce163dd1182d635d8d89e181c5a30aef53"
+ },
+ "environment": {
+  "python": "3.13.5",
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "numpy": "2.4.6",
+  "pandas": "3.1.2",
+  "rasterio": "1.4.4",
+  "gdal": "3.10.3",
+  "proj": "9.5.1"
+ },
+ "files": {
+  "chetamon_outcome_support.csv": "567e2bad72c568bbaeffa370adf7b7ba9f143054f987a7d12964106e27cdf1af",
+  "chetamon_outcome_support.json": "4704873b982568dbf70969e4a3d1e44d6a46ef161817bdb6c6651c659c0d785b",
+  "inat_counts_by_block.csv": "9781f4427df07e2ae485bb0fdfffc1069539f16a945a9c5be671aa328db0027c",
+  "inat_counts_by_cell.csv": "4ea60a0ec45e7a220a4c983b36824a5a9b5fa2267fe6e692223b7030df625ec1",
+  "inat_counts_by_observer.csv": "35807f2254f6a2269f29d4b6888fc5e13f4d7ef2d200923ce507668c3420b593",
+  "inat_counts_summary.json": "873f723faf764c05e0d9a5cd116cf3c4bcfa28648d4e5ff22f631e93e32d9bdc"
+ }
+}

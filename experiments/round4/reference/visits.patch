@@ -1,0 +1,146 @@
+diff --git a/experiments/dated_replay.py b/experiments/dated_replay.py
+index ea879f3..906d018 100644
+--- a/experiments/dated_replay.py
++++ b/experiments/dated_replay.py
+@@ -158,7 +158,8 @@ def cmd_lock(a) -> int:
+         raise SystemExit("judge picks break the budget or the 500 m spacing rule")
+     lock = {"judge": judge.get("name", "judge"), "picks": picks, "abstentions": EV.BUDGET - len(picks), "seal": seal,
+             "lock_hash": IT.sha256_json({"picks": picks, "seal": seal})}
+-    (run / "judge_lock.json").write_text(json.dumps(lock, indent=1) + "\n")
++    with (run / "judge_lock.json").open("x") as locked:
++        locked.write(json.dumps(lock, indent=1) + "\n")
+     print(json.dumps(lock))
+     return 0
+ 
+@@ -182,6 +183,15 @@ def score(run: Path, outcome_dir: Path) -> dict:
+         L = json.loads(lock.read_text())
+         if L["seal"] != seal:
+             raise SystemExit("judge lock belongs to another seal")
++        if L["lock_hash"] != IT.sha256_json({"picks": L["picks"], "seal": seal}):
++            raise SystemExit("judge record differs from its lock")
++        points = t.set_index("patch_id")[["visit_x", "visit_y"]]
++        picks = L["picks"]
++        if len(picks) > EV.BUDGET or len(set(picks)) != len(picks) or any(p not in idx for p in picks):
++            raise SystemExit("invalid locked selection")
++        coords = points.loc[picks].to_numpy(float)
++        if any(np.linalg.norm(a - b) < EV.MIN_SPACING_M for i, a in enumerate(coords) for b in coords[i + 1:]):
++            raise SystemExit("spacing violation in locked selection")
+         res["judge"] = EV.score_picks([idx[p] for p in L["picks"]], t, po) | {"lock_hash": L["lock_hash"]}
+     rnd = {k: [EV.score_picks([idx[p] for p in d], t, po) for d in draws] for k, draws in man["random_picks"].items()}
+     summ = {k: EV.summarize_random(v) for k, v in rnd.items()}
+diff --git a/experiments/eight_visits.py b/experiments/eight_visits.py
+index b5594d1..0099abd 100644
+--- a/experiments/eight_visits.py
++++ b/experiments/eight_visits.py
+@@ -56,7 +56,7 @@ PROTOCOL = {
+     "useful_visit": "majority (> 0.5) of verified cells in persistent deficit",
+     "unverified": "fewer than half of the patch's cells have a verified outcome",
+     "random_draws": N_DRAWS, "random_seed_base": SEED,
+-    "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are lower bounds (flagged)",
++    "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are upper bounds for the same complete road/trail network (flagged)",
+ }
+ 
+ 
+@@ -262,7 +262,7 @@ def to_geojson(t: pd.DataFrame, polys: dict, meta: dict) -> dict:
+     tf = Transformer.from_crs("EPSG:32611", "EPSG:4326", always_xy=True).transform
+     feats = []
+     for _, r in t.iterrows():
+-        g = transform(tf, polys[r.patch_id])
++        g = shapely.orient_polygons(transform(tf, polys[r.patch_id]).normalize())
+         props = {k: (v.item() if hasattr(v, "item") else v) for k, v in r.items() if k != "member_cell_ids"}
+         feats.append({"type": "Feature", "geometry": mapping(g), "properties": props})
+     return {"type": "FeatureCollection", "metadata": meta, "features": feats}
+diff --git a/pipeline/run.py b/pipeline/run.py
+index 68ef1a6..7030aa5 100644
+--- a/pipeline/run.py
++++ b/pipeline/run.py
+@@ -90,9 +90,10 @@ def eight_visits(out) -> dict:
+         g = shape(geom); g = g if g.geom_type == "Polygon" else max(g.geoms, key=lambda q: q.area)
+         return [[round(x, 5), round(y, 5)] for x, y in g.exterior.coords]
+     rings = {f["properties"]["patch_id"]: ring(f["geometry"]) for f in gj["features"]}
++    geometries = {f["properties"]["patch_id"]: f["geometry"] for f in gj["features"]}
+     patches = [{"patch_id": r.patch_id, "label": f"{k + 1}. {int(r.area_ha)} ha at {r.visit_lat:.3f}° N, {abs(r.visit_lon):.3f}° W",
+                 "area_ha": int(r.area_ha), "early_signal_pct": round(float(r.early_signal_pct), 3), "road_m": round(float(r.road_m)),
+-                "road_covered": bool(r.road_covered), "visit_x": float(r.visit_x), "visit_y": float(r.visit_y), "ring": rings[r.patch_id]}
++                "road_covered": bool(r.road_covered), "visit_x": float(r.visit_x), "visit_y": float(r.visit_y), "geometry": geometries[r.patch_id], "ring": rings[r.patch_id]}
+                for k, r in enumerate(pt.sort_values(["visit_y", "visit_x"], ascending=[False, True]).itertuples())]
+     issue = {**{k: man[k] for k in ("status", "why", "protocol", "issue_date", "fire")}, "seal": (res_dir / "SEAL").read_text().strip(),
+              "patches": patches, "patches_outside_road_coverage": int((~pt.road_covered).sum())}
+diff --git a/site/js/visits.js b/site/js/visits.js
+index e4bbaba..7afee47 100644
+--- a/site/js/visits.js
++++ b/site/js/visits.js
+@@ -26,15 +26,17 @@ function mapSvg() {
+   const out = P.map((p, i) => {
+     const r = reveal?.patches[p.patch_id];
+     const fill = picks.includes(i) ? "var(--accent)" : r ? (r.unverified ? "var(--line)" : r.useful ? "var(--pos)" : "var(--axis-strong)") : "var(--axis-strong)";
+-    return `<polygon points="${p.ring.map(c => `${sx(c[0]).toFixed(1)},${sy(c[1]).toFixed(1)}`).join(" ")}" fill="${fill}" fill-opacity="${picks.includes(i) ? 0.95 : 0.55}" stroke="var(--ink)" stroke-width="${picks.includes(i) ? 1.5 : 0.3}"><title>${p.label}</title></polygon>`;
++    const polygons = p.geometry?.type === "MultiPolygon" ? p.geometry.coordinates : [p.geometry?.coordinates || [p.ring]];
++    const path = polygons.flatMap(poly => poly.map(ring => "M" + ring.map(c => `${sx(c[0]).toFixed(1)},${sy(c[1]).toFixed(1)}`).join("L") + "Z")).join("");
++    return `<path d="${path}" fill-rule="evenodd" fill="${fill}" fill-opacity="${picks.includes(i) ? 0.95 : 0.55}" stroke="var(--ink)" stroke-width="${picks.includes(i) ? 1.5 : 0.3}"><title>${p.label}</title></path>`;
+   }).join("");
+   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${P.length} apparently green patches in the 2022 Chetamon burn; your picks are highlighted. North is up. The list below has the same patches.">${out}
+   <text x="${W - 12}" y="20" text-anchor="end">N ↑</text><line x1="12" x2="${12 + (W - 20) * 1000 / ((x1 - x0) * 111320 * Math.cos(53.1 * Math.PI / 180))}" y1="${H - 4}" y2="${H - 4}" stroke="var(--ink)" stroke-width="2"/><text x="14" y="${H - 8}">1 km</text></svg>`;
+ }
+ 
+ function list() {
+-  return `<table class="scores"><caption class="small" style="text-align:left">Patches as known on ${I.issue_date}: area, greenness for their burn severity, and distance to a road or trail. ${I.patches_outside_road_coverage} patches lie north of the road map's edge, so their distance is a lower bound (marked *).</caption>
+-  <thead><tr><th>Pick</th><th>Patch</th><th>Area (ha)</th><th>Green for its severity (percentile)</th><th>Road or trail (m)</th>${reveal ? "<th>Outcome (proxy)</th>" : ""}</tr></thead><tbody>
++  return `<table class="scores"><caption class="small" style="text-align:left">Patches as known on ${I.issue_date}: area, greenness for their burn severity, and distance to a road or trail. ${I.patches_outside_road_coverage} patches lie north of the road map's edge, so their distance to mapped access is an upper bound for the complete network (marked *).</caption>
++  <thead><tr><th>Pick</th><th>Patch</th><th>Area (ha)</th><th>Mean percentile among early-green cells of the same severity</th><th>Road or trail (m)</th>${reveal ? "<th>Outcome (proxy)</th>" : ""}</tr></thead><tbody>
+   ${I.patches.map((p, i) => {
+     const r = reveal?.patches[p.patch_id];
+     return `<tr><td><input type="checkbox" data-i="${i}" aria-label="Pick ${p.label}" ${picks.includes(i) ? "checked" : ""} ${lock ? "disabled" : ""}></td><td>${p.label}</td><td>${p.area_ha}</td><td>${Math.round(p.early_signal_pct * 100)}</td><td>${Math.round(p.road_m)}${p.road_covered ? "" : "*"}</td>${reveal ? `<td>${r.unverified ? "unverified" : r.useful ? "useful visit" : "not useful"} (${r.deficit_cells}/${r.verified_cells})</td>` : ""}</tr>`;
+@@ -42,7 +44,7 @@ function list() {
+ }
+ 
+ function results() {
+-  const S = reveal.selectors, names = { judge: "You", proposed: "Proposed rule (risk + access)", risk_only: "Risk rule only", severity_only: "Burn severity only" };
++  const S = reveal.selectors, names = { judge: "You", proposed: "Proposed rule (risk + access)", risk_only: "Heat, seed-distance and severity rule", severity_only: "Burn severity only" };
+   const rows = Object.entries(names).filter(([k]) => S[k]).map(([k, n]) => [n, `${S[k].selected} of ${S[k].requested}`, S[k].hits, S[k].misses, S[k].unverified, `${S[k].travel_tour_km.toFixed(1)} km`]);
+   for (const [k, n] of [["random_access", "Random, matched on access (1,000 draws)"], ["random_stratified", "Random by severity (1,000 draws)"]]) {
+     const r = reveal.random[k]; rows.push([n, "8", `${r.hits_mean.toFixed(2)} on average (95% of draws ${r.hits_quantiles["0.025"]} to ${r.hits_quantiles["0.975"]})`, "", "", `${r.travel_tour_km_mean.toFixed(1)} km`]);
+@@ -89,7 +91,9 @@ function render() {
+   $("#v-reveal").onclick = async () => {
+     if (busy) return; busy = true; $("#v-status").textContent = "Loading outcomes…";
+     try {
+-      reveal = await D.json("eight_visits_reveal.json");
++      const next = await D.json("eight_visits_reveal.json");
++      if (next.seal !== I.seal) throw new Error("Issue and outcome versions differ");
++      reveal = next;
+       const P = reveal.patches, mine = lock.ids;
+       const hits = mine.filter(p => P[p].useful).length, unv = mine.filter(p => P[p].unverified).length;
+       reveal.selectors.judge = { selected: mine.length, requested: 8, hits, unverified: unv, misses: mine.length - hits - unv,
+@@ -108,8 +112,8 @@ function render() {
+       metadata: { status: I.status, why: I.why, issue_date: I.issue_date, fire: I.fire, seal: I.seal, crs: "EPSG:4326", axis_order: "[longitude, latitude]",
+         visit_point_crs: "EPSG:32611 (UTM 11N, metres)", protocol: I.protocol, outcomes: "not included (issue-time file)" },
+       features: I.patches.map(p => ({ type: "Feature", properties: { patch_id: p.patch_id, label: p.label, area_ha: p.area_ha, early_signal_pct: p.early_signal_pct,
+-        road_m: p.road_m, road_distance_is_lower_bound: !p.road_covered, visit_x: p.visit_x, visit_y: p.visit_y, picked: picks.includes(I.patches.indexOf(p)) },
+-        geometry: { type: "Polygon", coordinates: [p.ring] } })) };
++        road_m: p.road_m, road_distance_is_upper_bound: !p.road_covered, visit_x: p.visit_x, visit_y: p.visit_y, picked: picks.includes(I.patches.indexOf(p)) },
++        geometry: p.geometry ?? { type: "Polygon", coordinates: [p.ring] } })) };
+     const a = document.createElement("a");
+     a.href = URL.createObjectURL(new Blob([JSON.stringify(fc)], { type: "application/geo+json" }));
+     a.download = `chetamon22-patches-${I.issue_date}.geojson`; document.body.appendChild(a); a.click(); a.remove();
+diff --git a/tests/test_round3.py b/tests/test_round3.py
+index 40c92ce..fe68a81 100644
+--- a/tests/test_round3.py
++++ b/tests/test_round3.py
+@@ -132,7 +132,16 @@ def test_eight_visit_outputs_are_labelled_exploratory():
+     assert issue["status"] == "exploratory" and reveal["status"] == "exploratory"
+     # the issue file (what the picker loads) carries no outcome field for any patch
+     keys = set().union(*(p.keys() for p in issue["patches"]))
+-    assert keys == {"patch_id", "label", "area_ha", "early_signal_pct", "road_m", "road_covered", "visit_x", "visit_y", "ring"}
++    assert keys == {"patch_id", "label", "area_ha", "early_signal_pct", "road_m", "road_covered", "visit_x", "visit_y", "ring", "geometry"}
++    for patch in issue["patches"]:
++        geom = patch["geometry"]
++        assert set(geom) == {"type", "coordinates"}
++        assert geom["type"] in {"Polygon", "MultiPolygon"}
++        polygons = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
++        assert all(len(ring) >= 4 and ring[0] == ring[-1] for poly in polygons for ring in poly)
++        assert all(len(point) == 2 and all(isinstance(value, (float, int)) for value in point)
++                   for poly in polygons for ring in poly for point in ring)
++
+     assert set(reveal["patches"]) == {p["patch_id"] for p in issue["patches"]}
+     assert REPORT["eight_visits"]["status"] == "exploratory"
+ 

@@ -1,0 +1,27 @@
+{
+  "records": [
+    {
+      "FIRE_NUMBER": "K20637",
+      "FIRE_YEAR": 2017,
+      "FIRE_SIZE_HECTARES": 192016.5,
+      "FIRE_LABEL": "2017-K20637",
+      "VERSION_NUMBER": 2017091801,
+      "LOAD_DATE": 1505779200000,
+      "OBJECTID": 2190952,
+      "load_date_utc": "2017-09-19"
+    },
+    {
+      "FIRE_NUMBER": "K21001",
+      "FIRE_YEAR": 2021,
+      "FIRE_SIZE_HECTARES": 89626.7,
+      "FIRE_LABEL": "2021-K21001",
+      "VERSION_NUMBER": 2021082001,
+      "LOAD_DATE": 1629504000000,
+      "OBJECTID": 2192273,
+      "load_date_utc": "2021-08-21"
+    }
+  ],
+  "projection": "EPSG:3005",
+  "intersection_ha": 183.05102090996286,
+  "boundary_distance_m": 0.0
+}
