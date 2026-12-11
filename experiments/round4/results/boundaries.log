@@ -1,0 +1,18 @@
+native byte match VERSION.json False
+native byte match chetamon_outcome_support.csv True
+native byte match chetamon_outcome_support.json True
+native byte match inat_counts_by_block.csv True
+native byte match inat_counts_by_cell.csv True
+native byte match inat_counts_by_observer.csv True
+native byte match inat_counts_summary.json True
+original inventory 302 changed []
+sealed replay byte match patches.csv True
+sealed replay byte match issue_cells.csv True
+sealed replay byte match patch_outcomes.csv True
+sealed replay byte match patches.geojson False
+canonical geometry identical
+polygons with holes 4
+drier fold_bands_same_values 618
+drier new_flags 64
+wetter fold_bands_same_values 116
+wetter new_flags 112

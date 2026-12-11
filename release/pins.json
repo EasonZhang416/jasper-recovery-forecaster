@@ -1,0 +1,180 @@
+{
+ "note": "Registered headline values and vintages (Round 4, task 4). `python -m release.claims check` fails when a claim's value, vintage, endpoint family, experiment or population moves. Update only with `python -m release.claims pin` and a release/CHANGELEDGER.md entry that explains the change.",
+ "claims": {
+  "RETRO-J24-AUC": {
+   "value": 0.9086,
+   "vintage": "out-of-fold predictions, inputs published up to May 2026",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "RETRO-J24-R2": {
+   "value": 0.6678,
+   "vintage": "out-of-fold",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "ASOF-J24-AUC": {
+   "value": 0.8948,
+   "vintage": "out-of-fold",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ASOF-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "BENCH-ARITH-AUC": {
+   "value": 0.7266,
+   "vintage": "training-fold medians",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "RETRO-J24-BUFFER1KM": {
+   "value": 0.8725,
+   "vintage": "out-of-fold",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "RETRO-J24-STRIPS": {
+   "value": 0.8351,
+   "vintage": "out-of-fold",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "UPDATE-J25-AUC": {
+   "value": 0.9785,
+   "vintage": "out-of-fold; uses a year of regrowth (2025 images)",
+   "endpoint_family": "first_summer_update",
+   "experiment": "UPDATE-J25",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "TRANSFER-C22-AUC": {
+   "value": 0.6994,
+   "vintage": "initial assessment (Oct 2022)",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "TRANSFER-C22",
+   "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support"
+  },
+  "TRANSFER-C22-FLAGGED": {
+   "value": 0.6513,
+   "vintage": "initial assessment",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "TRANSFER-C22",
+   "population": "3,917 cells"
+  },
+  "TRANSFER-C22-BRIER": {
+   "value": 0.2811,
+   "vintage": "initial assessment",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "TRANSFER-C22",
+   "population": "3,917 cells"
+  },
+  "ADAPT-C22-BRIER": {
+   "value": 0.1722,
+   "vintage": "uses Chetamon labels (labelled-data adaptation)",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ADAPT-C22",
+   "population": "3,917 cells"
+  },
+  "FC-J24-H1-MAE": {
+   "value": 0.0913,
+   "vintage": "issued fall 2024 (replay)",
+   "endpoint_family": "later_forecast",
+   "experiment": "FORECAST-BACKTEST",
+   "population": "27,456 labelled cells"
+  },
+  "FC-J24-H2-MAE": {
+   "value": 0.0776,
+   "vintage": "issued fall 2024 (replay)",
+   "endpoint_family": "later_forecast",
+   "experiment": "FORECAST-BACKTEST",
+   "population": "27,456 labelled cells"
+  },
+  "FC-J24-H2-FOREST-MINUS-STAGE": {
+   "value": 0.0013,
+   "vintage": "fall 2024",
+   "endpoint_family": "later_forecast",
+   "experiment": "FORECAST-BACKTEST",
+   "population": "27,456"
+  },
+  "FC-J24-H2-CURVE-MINUS-FOREST": {
+   "value": -0.0129,
+   "vintage": "fall 2024",
+   "endpoint_family": "later_forecast",
+   "experiment": "FORECAST-BACKTEST",
+   "population": "27,456"
+  },
+  "FC-2030-MEDIAN": {
+   "value": 0.5338,
+   "vintage": "fall 2026",
+   "endpoint_family": "later_forecast",
+   "experiment": "FORECAST-2030",
+   "population": "27,456"
+  },
+  "HEAT-OLS-J24": {
+   "value": -0.026952148886413584,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "27,448 labelled cells with pine share"
+  },
+  "ASPECT-MATCH-J24": {
+   "value": 0.0456892337164751,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "matched north/south pairs within block and severity"
+  },
+  "HEAT-OLS-J24-CLEAROBS": {
+   "value": -0.016021894373038786,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "27,448 labelled cells with pine share"
+  },
+  "ASPECT-MATCH-J24-CLEAROBS": {
+   "value": 0.06641665254237288,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "matched pairs that also agree on 2024 clear-view days"
+  },
+  "MORAN-J24": {
+   "value": 0.36668254808253975,
+   "vintage": "out-of-fold",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "RETRO-J24",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "EIGHT-C22-PROPOSED": {
+   "value": 0.0,
+   "vintage": "issued 31 Oct 2023 (replay on a development fire)",
+   "endpoint_family": "exploratory_trip_policy",
+   "experiment": "EIGHT-VISIT-C22 (exploratory)",
+   "population": "195 green patches at a fall-2023 issue"
+  },
+  "EIGHT-C22-RANDOM": {
+   "value": 0.322,
+   "vintage": "fall 2023",
+   "endpoint_family": "exploratory_trip_policy",
+   "experiment": "EIGHT-VISIT-C22 (exploratory)",
+   "population": "195 green patches"
+  },
+  "EIGHT-C22-SEVERITY": {
+   "value": 2.0,
+   "vintage": "fall 2023",
+   "endpoint_family": "exploratory_trip_policy",
+   "experiment": "EIGHT-VISIT-C22 (exploratory)",
+   "population": "195 green patches"
+  }
+ },
+ "transfer_decision": {
+  "threshold_id": "jasper_oof_cutoff_main",
+  "cutoff_4dp": 0.3837,
+  "flagged_ids_sha256": "b4385c18f082507c9f32a8f0efbce0300bbe081d1e3f31ad7f4af3b88cad2515",
+  "flagged_cells": 2551,
+  "cells": 3917
+ }
+}

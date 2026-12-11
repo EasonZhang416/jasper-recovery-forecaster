@@ -1,0 +1,24 @@
+{
+  "repo": {
+    "seal": "3d5877355c7c27911b91df6bebe640fdecbcc04ba0f9f4e8c17f6e1848e6cb9e",
+    "pick_hash": "dc25c13d4629f16478cd5e745ce96cc0b936472121b59f4a0b4510ba18c8a34d",
+    "hits": {
+      "proposed": 0,
+      "risk_only": 0,
+      "severity_only": 2
+    },
+    "issue_cells_sha": "70a4e7246b5fd4ef64bd56ee58df163b4da93da8dcfe0fc7c1f863928de3a265",
+    "patch_outcomes_sha": "192d957c443868b96bd654d8511490ad7256486fd3288bd587f9cb5906ad2af8"
+  },
+  "patched": {
+    "seal": "4a5ffe1990fb50472dc5fd3d95d835970be2e347554bb9d82d0fd60fb383d35e",
+    "pick_hash": "dc25c13d4629f16478cd5e745ce96cc0b936472121b59f4a0b4510ba18c8a34d",
+    "hits": {
+      "proposed": 0,
+      "risk_only": 0,
+      "severity_only": 2
+    },
+    "issue_cells_sha": "70a4e7246b5fd4ef64bd56ee58df163b4da93da8dcfe0fc7c1f863928de3a265",
+    "patch_outcomes_sha": "192d957c443868b96bd654d8511490ad7256486fd3288bd587f9cb5906ad2af8"
+  }
+}

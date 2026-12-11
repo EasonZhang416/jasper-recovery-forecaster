@@ -132,7 +132,16 @@ def test_eight_visit_outputs_are_labelled_exploratory():
     assert issue["status"] == "exploratory" and reveal["status"] == "exploratory"
     # the issue file (what the picker loads) carries no outcome field for any patch
     keys = set().union(*(p.keys() for p in issue["patches"]))
-    assert keys == {"patch_id", "label", "area_ha", "early_signal_pct", "road_m", "road_covered", "visit_x", "visit_y", "ring"}
+    assert keys == {"patch_id", "label", "area_ha", "early_signal_pct", "road_m", "road_covered", "visit_x", "visit_y", "ring", "geometry"}
+    for patch in issue["patches"]:
+        geom = patch["geometry"]
+        assert set(geom) == {"type", "coordinates"}
+        assert geom["type"] in {"Polygon", "MultiPolygon"}
+        polygons = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        assert all(len(ring) >= 4 and ring[0] == ring[-1] for poly in polygons for ring in poly)
+        assert all(len(point) == 2 and all(isinstance(value, (float, int)) for value in point)
+                   for poly in polygons for ring in poly for point in ring)
+
     assert set(reveal["patches"]) == {p["patch_id"] for p in issue["patches"]}
     assert REPORT["eight_visits"]["status"] == "exploratory"
 

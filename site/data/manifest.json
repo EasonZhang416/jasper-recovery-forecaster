@@ -4,9 +4,9 @@
  "cells": 27465,
  "label": "lagging_q25",
  "target": "nbr_recovery_ratio_2026",
- "release": "rc3-candidate",
+ "release": "rc4-candidate",
  "data_version": "v3",
- "corrects": "3a5fa8a6000943e49f1c2248f3651215034ef5dc",
+ "corrects": "5cdd0399cc6ef87972247178d3f1d4f405c468b7",
  "features": [
   "dnbr_x1000",
   "ndvi_pre",
@@ -1063,8 +1063,8 @@
    "file": "eight_visits_issue.json",
    "script": "experiments/dated_replay.py issue",
    "rows": 195,
-   "bytes": 88012,
-   "sha256": "ef8d06d46277c53da5dba03116ce2fcebe0747a51d40df082951818cca854c89",
+   "bytes": 143357,
+   "sha256": "37a9811316e4ca175eefea64ba6e5e5808d42a812cc38fd126bcf9f929d14ef1",
    "format": "json",
    "rounding_decimals": 5
   },
@@ -1072,8 +1072,8 @@
    "file": "eight_visits_reveal.json",
    "script": "experiments/dated_replay.py score",
    "rows": 195,
-   "bytes": 23141,
-   "sha256": "5592b928f93a4fe89d9e824eed5d0bb0d65f30b5bbaa62c49f833a07ebd7cfa4",
+   "bytes": 23990,
+   "sha256": "3200cf086206146f9e652218781f2effa09d95f9aabf912bf2c35835669ea415",
    "format": "json",
    "rounding_decimals": 5
   },
@@ -1081,8 +1081,8 @@
    "file": "report.json",
    "script": "pipeline/run.py",
    "rows": null,
-   "bytes": 70096,
-   "sha256": "bbba5dd97d7b138bc31029903729defc68f2571c3b51c766e280fe365ea35aad",
+   "bytes": 71823,
+   "sha256": "7136390ebef148a32feadb256f1cb158f25a1d58ec7a7189618cee36004ee41f",
    "format": "json",
    "rounding_decimals": 4
   }

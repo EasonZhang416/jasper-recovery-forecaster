@@ -84,3 +84,14 @@ Before/after numbers, independent checks and commands are in `release/CHANGELEDG
 - **Claims.** Every headline is generated from `release/claims.py` and checked in CI; superseded numbers are archived with their own definitions; retired wording fails the check.
 - **Plant records.** The public v2 record table stays in history (we do not claim it has gone). v3 offers count tables with opaque observer keys that reproduce every published plant-record number. Which form to distribute, keep private and credit is the team's decision.
 - **Canonical environment.** Python 3.13.18 on Linux x86_64 with `requirements.txt` produces the committed bytes; CI now uses Python 3.13. Declared tolerances for other platforms are in `release/tolerances.json` (RF comparator only; none for the boosted model).
+
+## 2026-12-11: Round 4 integration, release candidate rc4-candidate (not merged, not deployed)
+
+Details, commands and before/after evidence: `release/CHANGELEDGER.md → Round 4`.
+
+- **Base.** Main `5cdd039` = audited tree (PR #3 head `54b7c14`); live site byte-identical (29 of 29 files). PR #4 (manuscript follow-ups) stays separate.
+- **Visit patch integrated as tested.** Full patch geometry (holes, MultiPolygon) in the issue file with the old ring kept as fallback; canonical polygon order; exclusive lock; score re-verifies a lock's digest, membership, spacing and budget; site refuses an outcome file from another seal; road distance north of the map's edge is an **upper** bound. New issue seal `4a5ffe19…` (old `3d587735…` archived). Selector results unchanged.
+- **Field rates.** Requested, selected, verified, hits, misses, unverified, abstentions; useful per requested visit and useful per selected visit are separate keys (`precision_at_budget`, which was hits/selected, is retired). Undefined rates are null.
+- **Constraint-matched comparison** (reveal-only): every policy under the same K, spacing, coverage and mean-access cap; the feasible oracle is an after-the-fact ceiling, never a field success.
+- **One transfer model/threshold identifier** for the headline and controlled rows C/D (`jasper_oof_cutoff_main`, 0.3837; 2,551 flagged cells; IDs hash `b4385c18…`), now pinned in `release/pins.json` with every registered headline.
+- **Not decided here (team's call):** manuscript wording (see `release/pdf-discrepancies.md`), field protocol (footprint, K, cost, endpoint), confirmatory fire and custodian, distribution of the v2 observation-level plant file, whether to maintain any Round 4 reference experiment or the field-evidence prototype, release naming/tagging, AI-use disclosure under STEM Fellowship §6.2.

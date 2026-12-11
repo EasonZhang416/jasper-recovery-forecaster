@@ -1,0 +1,79 @@
+{
+ "a": "/private/tmp/jasr4.6n01a5/full/site/data",
+ "b": "site/data",
+ "verify_a": [],
+ "verify_b": [],
+ "layout": [],
+ "files": {
+  "core.bin": {
+   "status": "identical"
+  },
+  "recovery.bin": {
+   "status": "identical"
+  },
+  "risk.bin": {
+   "status": "tolerated",
+   "arrays": {
+    "p_rf": {
+     "max_abs": 0.007499999999999951,
+     "n_changed": 5019,
+     "allowed": 0.0075,
+     "ok": true
+    }
+   }
+  },
+  "explain.bin": {
+   "status": "identical"
+  },
+  "forecast.bin": {
+   "status": "identical"
+  },
+  "scenarios.bin": {
+   "status": "identical"
+  },
+  "priority.bin": {
+   "status": "identical"
+  },
+  "chetamon.bin": {
+   "status": "identical"
+  },
+  "perimeter_jasper.geojson": {
+   "status": "identical"
+  },
+  "perimeter_chetamon.geojson": {
+   "status": "identical"
+  },
+  "hillshade.png": {
+   "status": "identical"
+  },
+  "eight_visits_issue.json": {
+   "status": "failed",
+   "arrays": {},
+   "max_abs": 0.004500000000007276,
+   "structural": [
+    ".seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"
+   ],
+   "allowed": 0.0
+  },
+  "eight_visits_reveal.json": {
+   "status": "failed",
+   "arrays": {},
+   "max_abs": 0.0,
+   "structural": [
+    ".seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"
+   ],
+   "allowed": 0.0
+  },
+  "report.json": {
+   "status": "failed",
+   "arrays": {},
+   "max_abs": 1.0,
+   "structural": [
+    ".eight_visits.seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"
+   ],
+   "allowed": 0.0
+  }
+ },
+ "ok": false,
+ "identical": false
+}

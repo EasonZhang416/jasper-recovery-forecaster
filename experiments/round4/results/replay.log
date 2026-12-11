@@ -1,0 +1,93 @@
+{"issue_cells": 3922, "outcome_rows": 3922, "missing_outcome": 2}
+{"patches": 195, "pick_hash": "dc25c13d4629f16478cd5e745ce96cc0b936472121b59f4a0b4510ba18c8a34d", "seal": "cf5a8a261828647e1ce0c0e11187184fed12a8ec87c48a5255661e4cd6c8f136"}
+{
+ "proposed": {
+  "selected": 8,
+  "hits": 0,
+  "misses": 8,
+  "unverified": 0,
+  "precision_at_budget": 0.0
+ },
+ "risk_only": {
+  "selected": 8,
+  "hits": 0,
+  "misses": 8,
+  "unverified": 0,
+  "precision_at_budget": 0.0
+ },
+ "severity_only": {
+  "selected": 8,
+  "hits": 2,
+  "misses": 6,
+  "unverified": 0,
+  "precision_at_budget": 0.25
+ }
+}
+{
+ "random_access": {
+  "hits_mean": 0.322,
+  "hits_mc_se": 0.016751017777932083,
+  "hits_quantiles": {
+   "0.025": 0.0,
+   "0.25": 0.0,
+   "0.5": 0.0,
+   "0.75": 1.0,
+   "0.975": 2.0
+  }
+ },
+ "random_stratified": {
+  "hits_mean": 0.294,
+  "hits_mc_se": 0.015994368378270514,
+  "hits_quantiles": {
+   "0.025": 0.0,
+   "0.25": 0.0,
+   "0.5": 0.0,
+   "0.75": 1.0,
+   "0.975": 1.0
+  }
+ }
+}
+{
+ "checked": [
+  "seal",
+  "deterministic picks",
+  "random draws from seeds",
+  "patch outcomes",
+  "hits",
+  "travel proxy",
+  "random hit distributions"
+ ],
+ "mismatches": [],
+ "eight_ids": {
+  "proposed": [
+   "chetamon22-P-E428.0N5885.6-c201922",
+   "chetamon22-P-E426.2N5879.8-c203979",
+   "chetamon22-P-E426.3N5880.9-c203566",
+   "chetamon22-P-E425.0N5876.9-c204883",
+   "chetamon22-P-E426.7N5881.6-c203258",
+   "chetamon22-P-E424.7N5877.4-c204745",
+   "chetamon22-P-E424.7N5878.1-c204557",
+   "chetamon22-P-E427.5N5881.4-c203391"
+  ],
+  "risk_only": [
+   "chetamon22-P-E428.0N5885.6-c201922",
+   "chetamon22-P-E421.8N5878.9-c204253",
+   "chetamon22-P-E426.8N5888.4-c200510",
+   "chetamon22-P-E426.5N5887.8-c200865",
+   "chetamon22-P-E427.4N5887.9-c200774",
+   "chetamon22-P-E430.0N5886.9-c201360",
+   "chetamon22-P-E427.7N5887.1-c201230",
+   "chetamon22-P-E431.2N5886.8-c201415"
+  ],
+  "severity_only": [
+   "chetamon22-P-E427.9N5885.4-c202005",
+   "chetamon22-P-E427.7N5886.1-c201646",
+   "chetamon22-P-E426.2N5882.6-c202912",
+   "chetamon22-P-E427.4N5887.9-c200774",
+   "chetamon22-P-E425.0N5876.9-c204883",
+   "chetamon22-P-E421.8N5878.9-c204253",
+   "chetamon22-P-E424.3N5876.6-c204936",
+   "chetamon22-P-E426.3N5880.9-c203566"
+  ]
+ }
+}

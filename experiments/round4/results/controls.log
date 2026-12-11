@@ -1,0 +1,4 @@
+fallback exact/elevation/global before [27456, 0, 0]
+fallback exact/elevation/global after [27456, 0, 0]
+controls spatial and prefire QA / with 2026 QA / packaged 47126 46682 45570
+deficit median shift, max abs, labels switched 2.3539752960211047e-05 0.029438243427276634 92

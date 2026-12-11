@@ -1,0 +1,27 @@
+{
+ "ok": false,
+ "identical": false,
+ "layout": [],
+ "verify_a": [],
+ "verify_b": [],
+ "files": {
+  "core.bin": "identical",
+  "recovery.bin": "identical",
+  "risk.bin": "tolerated",
+  "explain.bin": "identical",
+  "forecast.bin": "identical",
+  "scenarios.bin": "identical",
+  "priority.bin": "identical",
+  "chetamon.bin": "identical",
+  "perimeter_jasper.geojson": "identical",
+  "perimeter_chetamon.geojson": "identical",
+  "hillshade.png": "identical",
+  "eight_visits_issue.json": "failed",
+  "eight_visits_reveal.json": "failed",
+  "report.json": "failed"
+ }
+}
+risk.bin {"arrays": {"p_rf": {"max_abs": 0.007499999999999951, "n_changed": 5019, "allowed": 0.0075, "ok": true}}}
+eight_visits_issue.json {"arrays": {}, "max_abs": 0.004500000000007276, "structural": [".seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"], "allowed": 0.0}
+eight_visits_reveal.json {"arrays": {}, "max_abs": 0.0, "structural": [".seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"], "allowed": 0.0}
+report.json {"arrays": {}, "max_abs": 1.0, "structural": [".eight_visits.seal: 'cf5a8a261828647e1ce0c0e11187184fed12a8ec' vs '3d5877355c7c27911b91df6bebe640fdecbcc04b'"], "allowed": 0.0}

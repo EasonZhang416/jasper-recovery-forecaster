@@ -54,8 +54,19 @@ THRESHOLD_ORIGIN = ("out-of-fold development cutoff: the 75th percentile of Jasp
                     "block-CV probabilities for this model (25% flagged in development)")
 
 
-def declared_threshold(name: str, value: float, model: str) -> dict:
-    return {"name": name, "value": float(value), "origin": THRESHOLD_ORIGIN, "model": model}
+# Round 4 (task 4): the headline TRANSFER-C22 model and controlled rows C/D are the same fit
+# (same rows, features, hyper-parameters and seed), so they share ONE model and threshold ID.
+TRANSFER_MAIN_MODEL_ID = "TRANSFER-C22:gbm-10-transfer-factors-corrected-heat"
+TRANSFER_MAIN_THRESHOLD_ID = "jasper_oof_cutoff_main"
+
+
+def declared_threshold(name: str, value: float, model: str, model_id: str | None = None, aliases: list | None = None) -> dict:
+    out = {"name": name, "value": float(value), "origin": THRESHOLD_ORIGIN, "model": model}
+    if model_id:
+        out["model_id"] = model_id
+    if aliases:
+        out["aliases"] = aliases
+    return out
 
 
 def _budget_metrics(y, p, thr: dict, share=C.LABEL_SHARE) -> dict:
@@ -96,7 +107,10 @@ def controlled_comparison(t: pd.DataFrame, c: pd.DataFrame) -> dict:
         oof = M.run_classifier(frame, F, with_shap=False, with_rf=False)["metrics_main"]["cutoff"]
         insample = float(np.quantile(clf.predict_proba(X)[:, 1], 1 - C.LABEL_SHARE))
         fits[key] = {"clf": clf, "reg": reg,
-                     "threshold": declared_threshold(f"jasper_oof_cutoff_{key}", oof, f"GBM on {len(F)} transfer factors, {key.replace('_', ' ')}"),
+                     "threshold": (declared_threshold(TRANSFER_MAIN_THRESHOLD_ID, oof, f"GBM on {len(F)} transfer factors, corrected heat",
+                                                      TRANSFER_MAIN_MODEL_ID, ["jasper_oof_cutoff_corrected_heat"]) if key == "corrected_heat" else
+                                   declared_threshold(f"jasper_oof_cutoff_{key}", oof, f"GBM on {len(F)} transfer factors, {key.replace('_', ' ')}",
+                                                      "TRANSFER-C22-CONTROLLED:gbm-10-transfer-factors-legacy-heat")),
                      "diagnostic_in_sample_cutoff": insample}
     A = _released_rows(c)
     B = A.copy(); B["seed_source_dist_m"] = B.seed_source_dist_initial_m
@@ -179,7 +193,9 @@ def run(t: pd.DataFrame, c: pd.DataFrame) -> dict:
     gb = M.gbm_classifier().fit(XJ, J.y_lag); rf = M.rf_classifier().fit(XJ, J.y_lag); lr = M.lr_classifier().fit(XJ, J.y_lag)
     for key, mdl in (("main", gb), ("rf", rf), ("lr", lr)):
         # One declared Jasper threshold per model: its out-of-fold development cutoff
-        thr = declared_threshold(f"jasper_oof_cutoff_{key}", cj[f"metrics_{key}"]["cutoff"], f"{key} on {len(F)} transfer factors")
+        thr = declared_threshold(f"jasper_oof_cutoff_{key}", cj[f"metrics_{key}"]["cutoff"], f"{key} on {len(F)} transfer factors",
+                                 TRANSFER_MAIN_MODEL_ID if key == "main" else f"TRANSFER-C22:{key}-10-transfer-factors-corrected-heat",
+                                 ["jasper_oof_cutoff_corrected_heat"] if key == "main" else None)
         p = mdl.predict_proba(K[F].to_numpy(float))[:, 1]
         res = {"threshold": thr, "jasper_cv": _slim(cj[f"metrics_{key}"], thr),
                "chetamon": _score(K.y_lag.to_numpy(), p, thr, K.block_2km_merged.to_numpy())}
