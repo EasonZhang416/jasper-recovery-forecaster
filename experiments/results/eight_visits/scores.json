@@ -10,7 +10,7 @@
   "an unopened test fire with an archived issue-date perimeter",
   "a locked protocol (this manifest's parameters) registered before outcomes are opened"
  ],
- "seal": "3d5877355c7c27911b91df6bebe640fdecbcc04ba0f9f4e8c17f6e1848e6cb9e",
+ "seal": "4a5ffe1990fb50472dc5fd3d95d835970be2e347554bb9d82d0fd60fb383d35e",
  "outcome_file": "438f021e1b8f1d91e28e932bdff3b8dd8fef7ee5436270d62a7aa2879f1be95a",
  "outcome_qa": {
   "ok": 3920,
@@ -26,11 +26,14 @@
   "proposed": {
    "requested": 8,
    "selected": 8,
-   "abstentions": 0,
+   "verified": 8,
    "hits": 0,
    "misses": 8,
    "unverified": 0,
-   "precision_at_budget": 0.0,
+   "abstentions": 0,
+   "yield_per_requested": 0.0,
+   "precision_selected": 0.0,
+   "precision_verified": 0.0,
    "recall": 0.0,
    "achievable_recall": 0.0,
    "any_hit": 1,
@@ -54,11 +57,14 @@
   "risk_only": {
    "requested": 8,
    "selected": 8,
-   "abstentions": 0,
+   "verified": 8,
    "hits": 0,
    "misses": 8,
    "unverified": 0,
-   "precision_at_budget": 0.0,
+   "abstentions": 0,
+   "yield_per_requested": 0.0,
+   "precision_selected": 0.0,
+   "precision_verified": 0.0,
    "recall": 0.0,
    "achievable_recall": 0.0,
    "any_hit": 1,
@@ -82,11 +88,14 @@
   "severity_only": {
    "requested": 8,
    "selected": 8,
-   "abstentions": 0,
+   "verified": 8,
    "hits": 2,
    "misses": 6,
    "unverified": 0,
-   "precision_at_budget": 0.25,
+   "abstentions": 0,
+   "yield_per_requested": 0.25,
+   "precision_selected": 0.25,
+   "precision_verified": 0.25,
    "recall": 0.2857142857142857,
    "achievable_recall": 0.2857142857142857,
    "any_hit": 4,
@@ -172,6 +181,25 @@
    "severity_only"
   ],
   "note": "None means no such case occurred; no example was manufactured."
+ },
+ "constrained_comparison": {
+  "constraints": {
+   "coverage": "all_reported",
+   "budget": 8,
+   "max_mean_road_m": 500.0,
+   "min_spacing_m": 500.0
+  },
+  "hits": {
+   "severity": 1,
+   "proposed": 0,
+   "risk_only": 0,
+   "feasible_oracle": 3,
+   "any_k_patches_ceiling": 7,
+   "random_constrained": 0.23
+  },
+  "label": "reveal-only retrospective comparison on the development fire; the feasible oracle uses outcomes and is not a deployable policy or an observed field success",
+  "table": "budget.csv",
+  "site_random_access_draws_match": "the proposed rule's picks, by access tercile (counts per tercile), under spacing and budget only; they are not matched on the mean-access cap used here"
  },
  "replication_unit": "one fire: no claim across fires is possible (fires, not cells, are the replication unit)",
  "reading": "Compare each selector with the random distributions and with each other; with one fire and 8 visits an advantage must clear the random spread and the block interval before it is called real."

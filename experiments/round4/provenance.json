@@ -1,0 +1,81 @@
+{
+  "audit_dates_local": [
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "repo_url": "https://github.com/easonzhang416/jasper-recovery-forecaster",
+  "audited_head": "54b7c1440b9dbf8aeecd250e836c83ea292aecf3",
+  "tree": "c6659ffeb97866aad3cbdce2d05233f53e5c0e28",
+  "deployed_main": "5cdd0399cc6ef87972247178d3f1d4f405c468b7",
+  "prior_main": "3a5fa8a6000943e49f1c2248f3651215034ef5dc",
+  "open_pr4": "a02282c835b5551bcb5c3ed85a268201a894e431",
+  "report": {
+    "name": "Jasper 2024 wildfire recovery full project report (2).pdf",
+    "sha256": "b9f31a4629fba754ed4efb8ffccb0b8fb1c3c43a556fc52652a067688710b736"
+  },
+  "original_inventory": {
+    "count": 302,
+    "path": "package-inventory.csv",
+    "sha256": "61752010bae0387f2606ae22d7ce765eb7d65ffe580db0400032fb3f410f50e6"
+  },
+  "environment": {
+    "python": "3.13.5 (v3.13.5:6cb20a219a8, Jun 11 2025, 12:23:45) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "shap": "0.51.0",
+      "quantile-forest": "1.5.0",
+      "rasterio": "1.4.4",
+      "shapely": "2.2.0",
+      "pyproj": "3.7.2",
+      "Pillow": "13.0.0",
+      "pytest": "9.2.0"
+    }
+  },
+  "tracked_inputs": {
+    "data/derived/v2/VERSION.json": "3d93e8ea3e5a62370d26475555ab8f026eb1c2ba46d093fa3574166549645c94",
+    "data/derived/v2/inat_postfire_research_cells.csv": "0a300dee03eeb84954b0301c87b3d432ac4098718f1dc7a72f14e8c5a634dffb",
+    "data/derived/v2/jasper_heat_load_cells.csv": "c93053e697e1e1177264ed61b6ef3abfba86dea1382aaf0a8ec52a81d46d9546",
+    "data/derived/v2/chetamon_100m_cells_v2.csv": "f80d0a200aba703bbef11686c5006eafbdf3111a1715432be3db5df14ee220b8",
+    "data/derived/v2/chetamon_cohort_summary.json": "f99c63b167ad1d38436abda98a45c0a6d2f99a08bc02618cbeda5e462db6a01f",
+    "data/derived/v2/heat_load_summary.json": "f8da29ed74ff3f49dadbb3b4e061f6ee37524b14515f637fb3aadeef1a058e50",
+    "data/derived/v2/chetamon_heat_load_cells.csv": "689762c6b9033f625844e8b679ad4606b0021d9820d6b76d3bce3c0e7ee79604",
+    "data/derived/v2/biodiversity_sources.json": "9727d54e790cf11a97d787410acc5990239465e8c4c4baac74fc36f941c79fcf",
+    "data/derived/v2/issue_time_fall2024_extra_cells.csv": "961ba9c27a5400f9e1aa51846255b4d80b31e378310461c4558a67b5fc714f22",
+    "data/derived/v3/VERSION.json": "3bb5fc0ab1ee12863781d9c216725e8a35dceec3eb42a4c10ee41d0d72cce4bd",
+    "data/derived/v3/inat_counts_by_block.csv": "9781f4427df07e2ae485bb0fdfffc1069539f16a945a9c5be671aa328db0027c",
+    "data/derived/v3/inat_counts_by_cell.csv": "4ea60a0ec45e7a220a4c983b36824a5a9b5fa2267fe6e692223b7030df625ec1",
+    "data/derived/v3/chetamon_outcome_support.json": "4704873b982568dbf70969e4a3d1e44d6a46ef161817bdb6c6651c659c0d785b",
+    "data/derived/v3/inat_counts_by_observer.csv": "35807f2254f6a2269f29d4b6888fc5e13f4d7ef2d200923ce507668c3420b593",
+    "data/derived/v3/chetamon_outcome_support.csv": "567e2bad72c568bbaeffa370adf7b7ba9f143054f987a7d12964106e27cdf1af",
+    "data/derived/v3/inat_counts_summary.json": "873f723faf764c05e0d9a5cd116cf3c4bcfa28648d4e5ff22f631e93e32d9bdc",
+    "experiments/results/folds.csv": "11e104e4a92fce06e66701d82b672e184e256a8a8127bb65d1b474b485f1f413",
+    "tests/fixtures/source_sample/terrain_3483_30m.npz": "622fa4d24f2e8980378ff9b5591372642e36e37341db70333646aa0c58f3b996",
+    "tests/fixtures/source_sample/12504_2026.npz": "23897c2926cddbdf0a4416cbcd5f327ea12dac43956e194656fd61527003792a",
+    "tests/fixtures/source_sample/3483_2024.npz": "1bcbd1f6d4b0c63b773c39e817d70f01553c6f463c6052c3851575f838b4baa0",
+    "site/data/manifest.json": "4bf385009e3af5d18581b367f827bf3dfb8ed5a092050b34d7c1548ca32f8c2f",
+    "requirements.txt": "36ea77ed842c3f900088e97651a6e44b70eadf1ac27a494095e7d4444432eb1b",
+    "package-lock.json": "eb7b68e8cb78d653c4cff1ffa445affd44169d3fc27bb5ee22fba9c85d4812cc"
+  },
+  "deploy_runs": {
+    "failure": 48632530534,
+    "success": 48633820314
+  },
+  "browser_versions": {
+    "playwright": "1.65.2",
+    "engine_manifest": [
+      [
+        "firefox",
+        "159.0"
+      ],
+      [
+        "webkit",
+        "27.2"
+      ]
+    ]
+  },
+  "candidate_fire_scope": "Incident boundaries and metadata only. No new-fire recovery data or target values accessed."
+}

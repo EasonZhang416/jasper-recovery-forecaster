@@ -76,7 +76,7 @@ def eight_visits(out) -> dict:
         if v.returncode:
             raise RuntimeError("eight-visit verification failed: " + v.stdout[-2000:])
         res_dir.mkdir(parents=True, exist_ok=True)
-        for f in ("issue_manifest.json", "SEAL", "patches.csv", "patches.geojson", "issue_cells.csv", "scores.json", "patch_outcomes.csv"):
+        for f in ("issue_manifest.json", "SEAL", "patches.csv", "patches.geojson", "issue_cells.csv", "scores.json", "patch_outcomes.csv", "budget.csv"):
             (res_dir / f).write_bytes((t / "run" / f).read_bytes())
         (res_dir / "outcomes.csv").write_bytes((t / "outcome" / "outcomes.csv").read_bytes())
         (res_dir / "verification.json").write_text(v.stdout)
@@ -90,9 +90,10 @@ def eight_visits(out) -> dict:
         g = shape(geom); g = g if g.geom_type == "Polygon" else max(g.geoms, key=lambda q: q.area)
         return [[round(x, 5), round(y, 5)] for x, y in g.exterior.coords]
     rings = {f["properties"]["patch_id"]: ring(f["geometry"]) for f in gj["features"]}
+    geometries = {f["properties"]["patch_id"]: f["geometry"] for f in gj["features"]}
     patches = [{"patch_id": r.patch_id, "label": f"{k + 1}. {int(r.area_ha)} ha at {r.visit_lat:.3f}° N, {abs(r.visit_lon):.3f}° W",
                 "area_ha": int(r.area_ha), "early_signal_pct": round(float(r.early_signal_pct), 3), "road_m": round(float(r.road_m)),
-                "road_covered": bool(r.road_covered), "visit_x": float(r.visit_x), "visit_y": float(r.visit_y), "ring": rings[r.patch_id]}
+                "road_covered": bool(r.road_covered), "visit_x": float(r.visit_x), "visit_y": float(r.visit_y), "geometry": geometries[r.patch_id], "ring": rings[r.patch_id]}
                for k, r in enumerate(pt.sort_values(["visit_y", "visit_x"], ascending=[False, True]).itertuples())]
     issue = {**{k: man[k] for k in ("status", "why", "protocol", "issue_date", "fire")}, "seal": (res_dir / "SEAL").read_text().strip(),
              "patches": patches, "patches_outside_road_coverage": int((~pt.road_covered).sum())}
@@ -105,16 +106,17 @@ def eight_visits(out) -> dict:
     reveal = {"status": sc["status"], "outcome_sha256": sc["outcome_file"], "seal": sc["seal"],
               "patches": {pid: {"useful": bool(r.useful), "unverified": bool(r.unverified), "deficit_cells": int(r.deficit_cells),
                                 "verified_cells": int(r.verified_cells)} for pid, r in po.iterrows()},
-              "patches_summary": sc["patches"], "selectors": {k: {kk: v[kk] for kk in ("requested", "selected", "hits", "misses", "unverified", "travel_tour_km", "precision_at_budget")}
+              "patches_summary": sc["patches"], "selectors": {k: {kk: v[kk] for kk in ("requested", "selected", "verified", "hits", "misses", "unverified", "abstentions",
+                                                                                           "yield_per_requested", "precision_selected", "precision_verified", "travel_tour_km")}
                                                               for k, v in sc["selectors"].items()},
               "random": {k: {kk: v[kk] for kk in ("hits_mean", "hits_mc_se", "hits_quantiles", "hits_distribution", "travel_tour_km_mean", "infeasible_draws")}
                          for k, v in sc["random"].items()},
-              "reading": sc["reading"], "examples_text": ex_text}
+              "constrained": sc["constrained_comparison"], "reading": sc["reading"], "examples_text": ex_text}
     ents = [E.write_json(out, "eight_visits_issue.json", issue, "experiments/dated_replay.py issue", len(patches), nd=5),
             E.write_json(out, "eight_visits_reveal.json", reveal, "experiments/dated_replay.py score", len(patches), nd=5)]
     return {"experiment": "EIGHT-VISIT-C22", "status": "exploratory", "seal": issue["seal"], "pick_hash": man["pick_hash"],
             "patches": sc["patches"], "selectors": reveal["selectors"], "random": reveal["random"],
-            "examples": ex, "protocol": man["protocol"], "results_dir": "experiments/results/eight_visits", "entries": ents}
+            "examples": ex, "constrained": sc["constrained_comparison"], "protocol": man["protocol"], "results_dir": "experiments/results/eight_visits", "entries": ents}
 
 
 def main() -> int:

@@ -20,7 +20,7 @@ Examples
   python -m release.compare_build verify site/data
   JASPER_OUT=rebuilt python -m pipeline.run && python -m release.compare_build compare site/data rebuilt --json rebuilt/compare.json
   python -m release.compare_build fetch https://easonzhang416.github.io/jasper-recovery-forecaster/data/ /tmp/live
-  python -m release.compare_build compare /tmp/live --target 3a5fa8a6000943e49f1c2248f3651215034ef5dc
+  python -m release.compare_build compare /tmp/live --target 5cdd0399cc6ef87972247178d3f1d4f405c468b7
 """
 from __future__ import annotations
 

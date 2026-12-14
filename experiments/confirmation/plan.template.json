@@ -1,0 +1,14 @@
+{
+ "heldout_fire": "TEAM DECISION (e.g. a fire kept sealed; see reports/D)",
+ "issue_date": "YYYY-MM-DD (TEAM DECISION)",
+ "mode": "historical_replay",
+ "endpoint": "TEAM DECISION (ratio / absolute NBR / control-adjusted deficit / field observation)",
+ "patch_rule": "TEAM DECISION (observable footprint, connectivity, minimum size)",
+ "horizon": "TEAM DECISION",
+ "objective": "TEAM DECISION (what a crew visit observes and what counts as useful)",
+ "comparison": "TEAM DECISION (e.g. severity and random policies at equal K, spacing, coverage and cost)",
+ "missingness": "TEAM DECISION (unverified patches stay in the counted universe)",
+ "uncertainty": "TEAM DECISION",
+ "student_approval": "TEAM DECISION (name of the student custodian and date, written by them)",
+ "model_sha256": "64-hex SHA-256 of the frozen model artifact"
+}

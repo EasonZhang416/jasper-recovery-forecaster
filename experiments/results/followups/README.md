@@ -44,15 +44,15 @@ package are Earth Engine notebooks), so `notebooks/manuscript_followups.ipynb` i
 | Q3 | heat load with the 2025 moisture control (challengers.json) | −0.0291 | −0.0291 | yes |
 | Transfer | TRANSFER-C22-AUC | 0.6994 (0.6309–0.7506) | 0.6994 (0.6309–0.7506) | yes |
 
-All nine match exactly. Q3 has no registered claim. The rerun gives the summer-2025 CMI anomaly a coefficient of
+All eight match exactly. Q3 has no registered claim. The rerun gives the summer-2025 CMI anomaly a coefficient of
 +0.087 per SD (0.056 to 0.118) on the 2026 NBR ratio, ΔAIC −1,721, R² +0.049. The 8 Dec value was +0.0868
 (0.0554 to 0.1183), which used the old heat load, so the moisture result survives the heat-load correction.
 Daymet 2025 was released in 2026, so this association is retrospective.
 
 ## 2. One more summer (2025 NBR and CMI): large gain, mostly persistence
 
-Same 27,456 cells, the same 10 spatial folds and 1,000 block draws. **Issue time is part of each row.** The fall-2024
-warning is ASOF-J24. Any row with 2025 inputs can only be issued after summer 2025, so it warns one summer ahead of
+Same 27,456 cells, the same 10 spatial folds and 1,000 block draws. **Issue time is part of each row.** The fall-2024-inputs
+model is ASOF-J24. Any row with 2025 inputs can only be issued after summer 2025, so it warns one summer ahead of
 the 2026 outcome instead of two.
 
 | Row | Issued | AUC (95% block interval) | minus ASOF-J24 | Precision in top 25% |
@@ -69,7 +69,7 @@ Reading:
 - Most of that gain is persistence. The no-model rule "flag the lowest 2025 recovery ratios" reaches 0.942. The
   model with 2025 NBR and CMI beats it by +0.031 (+0.024 to +0.039), which is a real but smaller gain.
 - The label uses NBR 2026 measured from the same 2023 and 2024 baseline, so a 2025 NBR value one year closer to the
-  outcome is partly the answer already. Earlier warning (fall 2024) and better accuracy (fall 2025) trade off.
+  outcome is partly the answer already. Earlier scoring (fall 2024) and better accuracy (fall 2025) trade off.
 - A real fall-2025 issue could not use Daymet 2025 (released 2026). It would need a near-real-time source such as
   ERA5-Land, and the CMI gain is small enough that leaving it out costs little (0.972 without it).
 
@@ -85,7 +85,7 @@ not an issued warning.
 ## 4. Q2 robustness: the heat-load sign holds, the size depends on spatial and clear-view controls
 
 31 specifications (`q2_robust.json`, `figures/q2_spec_curve.png`), each with 1,000 block draws. All 31 are negative
-(hotter slopes recovered less). In 26 of them the interval excludes zero, and in none is it positive. The median is
+(higher heat load, lower recovery ratio). In 26 of them the interval excludes zero, and in none is it positive. The median is
 −0.027 per SD (registered −0.0270).
 
 | Change from the registered model | Coefficient per SD (95%) |
@@ -106,7 +106,7 @@ not an issued warning.
 
 Five intervals cross zero: the two clear-view rows above, the one-summer outcome, the non-declining subset and the
 small moderate class. Larger bootstrap blocks (4 km, 8 km) widen the interval a little but keep it below zero. The
-safe manuscript wording is: hotter slopes recovered less across outcomes, samples and spatial scales, but about half
+safe manuscript wording is: the heat-load coefficient was negative across outcomes, samples and spatial scales, but about half
 of the effect overlaps with satellite clear-view counts and with location within the fire, so its size is uncertain.
 The "NBR drop ≥ 0.1" row equals the main row because no labelled cell with pine share has a smaller drop.
 

@@ -1,0 +1,16 @@
+[00:00:33] Loading and validating inputs
+[00:00:38] Lagging-risk models (block CV + TreeSHAP)
+[00:03:03] Recovery models (block CV)
+[00:06:38] Intervals (block bootstrap)
+[00:07:50] Benchmark ladder, buffered CV, label checks
+[00:12:05] Methods-only comparison: adding first-summer (2025) images
+[00:13:05] As-of model: only inputs that were public by fall 2024
+[00:14:24] What-if cases (same fold models as the map)
+[00:14:37] Forecast 2027-2030 and backtests
+[00:16:23] Replanting priority
+[00:16:23] Transfer test (Chetamon 2022) and controlled comparison
+[00:18:14] Biodiversity records, stress tests and terrain checks
+[00:19:13] Writing packs
+[00:19:14] Eight-visit exploratory demo (sealed issue step, separate scoring process)
+[00:19:18] Writing report.json
+[00:19:18] Done. 14 files; first-view data 0.71 MB

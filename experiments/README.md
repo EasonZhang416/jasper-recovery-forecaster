@@ -33,4 +33,4 @@ must not be reported as confirmatory.
 `transfer_std`, `shap_heat` or `all` (about 12 minutes on 4 cores). Results, figures, findings and the before/after
 numbers are in `results/followups/README.md`; the Colab version is `notebooks/manuscript_followups.ipynb`. `confirm`
 re-derives the registered Q2, Q3, Q4 and transfer numbers and exits 1 if any differs. Everything else is
-**exploratory**, and rows that use 2025 inputs are a fall-2025 update, never a fall-2024 warning.
+**exploratory**, and rows that use 2025 inputs are a fall-2025 update, never a fall-2024 model.

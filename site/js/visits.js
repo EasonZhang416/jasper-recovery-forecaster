@@ -26,15 +26,17 @@ function mapSvg() {
   const out = P.map((p, i) => {
     const r = reveal?.patches[p.patch_id];
     const fill = picks.includes(i) ? "var(--accent)" : r ? (r.unverified ? "var(--line)" : r.useful ? "var(--pos)" : "var(--axis-strong)") : "var(--axis-strong)";
-    return `<polygon points="${p.ring.map(c => `${sx(c[0]).toFixed(1)},${sy(c[1]).toFixed(1)}`).join(" ")}" fill="${fill}" fill-opacity="${picks.includes(i) ? 0.95 : 0.55}" stroke="var(--ink)" stroke-width="${picks.includes(i) ? 1.5 : 0.3}"><title>${p.label}</title></polygon>`;
+    const polygons = p.geometry?.type === "MultiPolygon" ? p.geometry.coordinates : [p.geometry?.coordinates || [p.ring]];
+    const path = polygons.flatMap(poly => poly.map(ring => "M" + ring.map(c => `${sx(c[0]).toFixed(1)},${sy(c[1]).toFixed(1)}`).join("L") + "Z")).join("");
+    return `<path d="${path}" fill-rule="evenodd" fill="${fill}" fill-opacity="${picks.includes(i) ? 0.95 : 0.55}" stroke="var(--ink)" stroke-width="${picks.includes(i) ? 1.5 : 0.3}"><title>${p.label}</title></path>`;
   }).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${P.length} apparently green patches in the 2022 Chetamon burn; your picks are highlighted. North is up. The list below has the same patches.">${out}
   <text x="${W - 12}" y="20" text-anchor="end">N ↑</text><line x1="12" x2="${12 + (W - 20) * 1000 / ((x1 - x0) * 111320 * Math.cos(53.1 * Math.PI / 180))}" y1="${H - 4}" y2="${H - 4}" stroke="var(--ink)" stroke-width="2"/><text x="14" y="${H - 8}">1 km</text></svg>`;
 }
 
 function list() {
-  return `<table class="scores"><caption class="small" style="text-align:left">Patches as known on ${I.issue_date}: area, greenness for their burn severity, and distance to a road or trail. ${I.patches_outside_road_coverage} patches lie north of the road map's edge, so their distance is a lower bound (marked *).</caption>
-  <thead><tr><th>Pick</th><th>Patch</th><th>Area (ha)</th><th>Green for its severity (percentile)</th><th>Road or trail (m)</th>${reveal ? "<th>Outcome (proxy)</th>" : ""}</tr></thead><tbody>
+  return `<table class="scores"><caption class="small" style="text-align:left">Patches as known on ${I.issue_date}: area, greenness for their burn severity, and distance to a road or trail. ${I.patches_outside_road_coverage} patches lie north of the road map's edge, so their distance to mapped access is an upper bound for the complete network (marked *).</caption>
+  <thead><tr><th>Pick</th><th>Patch</th><th>Area (ha)</th><th>Mean percentile among early-green cells of the same severity</th><th>Road or trail (m)</th>${reveal ? "<th>Outcome (proxy)</th>" : ""}</tr></thead><tbody>
   ${I.patches.map((p, i) => {
     const r = reveal?.patches[p.patch_id];
     return `<tr><td><input type="checkbox" data-i="${i}" aria-label="Pick ${p.label}" ${picks.includes(i) ? "checked" : ""} ${lock ? "disabled" : ""}></td><td>${p.label}</td><td>${p.area_ha}</td><td>${Math.round(p.early_signal_pct * 100)}</td><td>${Math.round(p.road_m)}${p.road_covered ? "" : "*"}</td>${reveal ? `<td>${r.unverified ? "unverified" : r.useful ? "useful visit" : "not useful"} (${r.deficit_cells}/${r.verified_cells})</td>` : ""}</tr>`;
@@ -42,15 +44,20 @@ function list() {
 }
 
 function results() {
-  const S = reveal.selectors, names = { judge: "You", proposed: "Proposed rule (risk + access)", risk_only: "Risk rule only", severity_only: "Burn severity only" };
-  const rows = Object.entries(names).filter(([k]) => S[k]).map(([k, n]) => [n, `${S[k].selected} of ${S[k].requested}`, S[k].hits, S[k].misses, S[k].unverified, `${S[k].travel_tour_km.toFixed(1)} km`]);
-  for (const [k, n] of [["random_access", "Random, matched on access (1,000 draws)"], ["random_stratified", "Random by severity (1,000 draws)"]]) {
-    const r = reveal.random[k]; rows.push([n, "8", `${r.hits_mean.toFixed(2)} on average (95% of draws ${r.hits_quantiles["0.025"]} to ${r.hits_quantiles["0.975"]})`, "", "", `${r.travel_tour_km_mean.toFixed(1)} km`]);
+  const S = reveal.selectors, names = { judge: "You", proposed: "Proposed rule (risk + access)", risk_only: "Heat, seed-distance and severity rule", severity_only: "Burn severity only" };
+  const rate = (n, d) => d ? `${n} of ${d}` : "none selected";
+  const rows = Object.entries(names).filter(([k]) => S[k]).map(([k, n]) => [n, `${S[k].selected} of ${S[k].requested}`, S[k].hits, S[k].misses, S[k].unverified,
+    S[k].requested - S[k].selected, rate(S[k].hits, S[k].requested), rate(S[k].hits, S[k].selected), `${S[k].travel_tour_km.toFixed(1)} km`]);
+  for (const [k, n] of [["random_access", "Random, matched to the proposed rule's access (1,000 draws)"], ["random_stratified", "Random by severity (1,000 draws)"]]) {
+    const r = reveal.random[k]; rows.push([n, "8", `${r.hits_mean.toFixed(2)} on average (95% of draws ${r.hits_quantiles["0.025"]} to ${r.hits_quantiles["0.975"]})`, "", "", "", "", "", `${r.travel_tour_km_mean.toFixed(1)} km`]);
   }
+  const C = reveal.constrained, ch = C?.hits;
   const dist = reveal.random.random_access.hits_distribution;
   return `<h2>How many useful visits did eight buy?</h2>
   <p>A visit is "useful" when most of the patch's checked squares were in the worst quarter of greenness deficit for their burn severity in 2026, four summers after the fire (a satellite proxy, not a field measurement). ${reveal.patches_summary.useful} of ${reveal.patches_summary.count} patches qualify.</p>
-  ${K.table(["Selector", "Visits", "Useful", "Not useful", "Unverified", "Travel (route proxy)"], rows).outerHTML}
+  ${K.table(["Selector", "Visits", "Useful", "Not useful", "Unverified", "Not used", "Useful per requested visit", "Useful per selected visit", "Travel (route proxy)"], rows).outerHTML}
+  <p class="small">"Useful per requested visit" counts unused picks as visits that found nothing; "useful per selected visit" divides by the picks actually made. Unverified picks are never counted as useful.</p>
+  ${ch ? `<p>With the same ${C.constraints.budget} visits, ${C.constraints.min_spacing_m} m spacing and an average of at most ${C.constraints.max_mean_road_m} m to a mapped road or trail, burn severity alone finds ${ch.severity}, the proposed rule ${ch.proposed}, and random picks ${ch.random_constrained.toFixed(2)} on average. Knowing the answers in advance, the best possible set under those limits finds ${ch.feasible_oracle} (an after-the-fact ceiling, not something a crew could have done, and not a field result).</p>` : ""}
   <p class="small">Lock code ${lock.hash.slice(0, 16)}…, made before the outcomes were loaded. Outcome file SHA-256 ${reveal.outcome_sha256.slice(0, 16)}….</p>
   <div id="v-dist"></div>
   <p>${reveal.reading}</p>
@@ -89,10 +96,14 @@ function render() {
   $("#v-reveal").onclick = async () => {
     if (busy) return; busy = true; $("#v-status").textContent = "Loading outcomes…";
     try {
-      reveal = await D.json("eight_visits_reveal.json");
+      const next = await D.json("eight_visits_reveal.json");
+      if (next.seal !== I.seal) throw new Error("Issue and outcome versions differ");
+      reveal = next;
       const P = reveal.patches, mine = lock.ids;
       const hits = mine.filter(p => P[p].useful).length, unv = mine.filter(p => P[p].unverified).length;
-      reveal.selectors.judge = { selected: mine.length, requested: 8, hits, unverified: unv, misses: mine.length - hits - unv,
+      reveal.selectors.judge = { selected: mine.length, requested: 8, verified: mine.length - unv, hits, unverified: unv, misses: mine.length - hits - unv,
+        abstentions: 8 - mine.length, yield_per_requested: hits / 8, precision_selected: mine.length ? hits / mine.length : null,
+        precision_verified: mine.length - unv ? hits / (mine.length - unv) : null,
         travel_tour_km: tour(mine.map(p => I.patches.find(q => q.patch_id === p))) };
       render();
       const d = reveal.random.random_access.hits_distribution;
@@ -106,10 +117,11 @@ function render() {
   $("#v-dl").onclick = () => {
     const fc = { type: "FeatureCollection", name: "chetamon22_green_patches_issue_" + I.issue_date,
       metadata: { status: I.status, why: I.why, issue_date: I.issue_date, fire: I.fire, seal: I.seal, crs: "EPSG:4326", axis_order: "[longitude, latitude]",
-        visit_point_crs: "EPSG:32611 (UTM 11N, metres)", protocol: I.protocol, outcomes: "not included (issue-time file)" },
+        visit_point_crs: "EPSG:32611 (UTM 11N, metres)", protocol: I.protocol, outcomes: "not included (issue-time file)",
+        export_version: 2, export_changes: "Version 2 (Round 4): full Polygon/MultiPolygon geometry including holes (version 1 had only the outer ring of the largest part); road_distance_is_upper_bound replaces road_distance_is_lower_bound (same values, corrected direction: the road map is incomplete north of 53.1 N, so the mapped distance can only overstate the true distance)." },
       features: I.patches.map(p => ({ type: "Feature", properties: { patch_id: p.patch_id, label: p.label, area_ha: p.area_ha, early_signal_pct: p.early_signal_pct,
-        road_m: p.road_m, road_distance_is_lower_bound: !p.road_covered, visit_x: p.visit_x, visit_y: p.visit_y, picked: picks.includes(I.patches.indexOf(p)) },
-        geometry: { type: "Polygon", coordinates: [p.ring] } })) };
+        road_m: p.road_m, road_distance_is_upper_bound: !p.road_covered, visit_x: p.visit_x, visit_y: p.visit_y, picked: picks.includes(I.patches.indexOf(p)) },
+        geometry: p.geometry ?? { type: "Polygon", coordinates: [p.ring] } })) };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(fc)], { type: "application/geo+json" }));
     a.download = `chetamon22-patches-${I.issue_date}.geojson`; document.body.appendChild(a); a.click(); a.remove();

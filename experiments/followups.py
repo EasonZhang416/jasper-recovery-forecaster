@@ -9,10 +9,10 @@ numbers can be compared with release/claims.json. Nothing here changes a shipped
   confirm        Q2 (heat load, aspect), Q3 (summer-2025 moisture), Q4 (RETRO-J24 and ASOF-J24
                  risk models) and the Chetamon transfer, recomputed from scratch and compared with
                  the claim register (exact match expected in the canonical environment).
-  early_warning  Does one more summer (2025 NBR, 2025 CMI anomaly) improve the fall-2024 warning?
+  early_warning  Does one more summer (2025 NBR, 2025 CMI anomaly) improve on the fall-2024-inputs model (ASOF-J24)?
                  Every row names its issue time: fall-2024 rows use inputs public by 31 Oct 2024;
                  rows with 2025 inputs are a fall-2025 update with a one-summer lead, not a
-                 fall-2024 warning.
+                 fall-2024 model.
   lagmap         Lag-risk map figure (out-of-fold probabilities, flags at the declared cutoff,
                  agreement with the observed label) and a per-cell CSV.
   q2_robust      Specification curve for the heat-load coefficient (outcome, controls, sample,
@@ -244,9 +244,9 @@ def early_warning(out: Path) -> dict:
             r["minus_persistence"] = paired(y, p, P["PERSIST-2025"], g)
         rows.append(r)
         log(f"  {sid}: AUC {r['auc']:.4f} ({r['auc_ci']['lo']:.4f}-{r['auc_ci']['hi']:.4f})")
-    res = {"status": STATUS, "question": "Does one more summer of data (2025 NBR and 2025 CMI anomaly) improve the early warning?",
+    res = {"status": STATUS, "question": "Does one more summer of data (2025 NBR and 2025 CMI anomaly) improve the early warning? (The main models are retrospective reconstructions; no warning was issued.)",
            "endpoint": "lagging_q25 (bottom 25% of the 2026 NBR recovery ratio within severity class); 27,456 cells; 10-fold spatial block CV; 1,000 block draws",
-           "issue_time_rule": "ASOF-J24 is the fall-2024 warning (inputs public by 31 Oct 2024; still uses the 2026 perimeter and the 2023-2026 clear-view rule). Any row with a 2025 input is a fall-2025 update: it can only be issued after summer 2025 and warns one summer ahead of the 2026 outcome, not two. The CMI anomaly comes from Daymet 2025 (released 2026); a real fall-2025 issue would need a near-real-time source such as ERA5-Land.",
+           "issue_time_rule": "ASOF-J24 is the fall-2024-inputs model (inputs public by 31 Oct 2024; still uses the 2026 perimeter and the 2023-2026 clear-view rule). Any row with a 2025 input is a fall-2025 update: it can only be issued after summer 2025 and warns one summer ahead of the 2026 outcome, not two. The CMI anomaly comes from Daymet 2025 (released 2026); a real fall-2025 issue would need a near-real-time source such as ERA5-Land.",
            "label_coupling": "The label uses NBR 2026 relative to NBR 2023 and 2024. NBR 2025 is one year closer to the outcome, so most of its gain is persistence; the PERSIST-2025 row measures how much the model adds beyond it.",
            "ratio_2025_missing": int(m.ratio_2025.isna().sum()), "rows": rows}
     jdump(res, out / "early_warning.json")
@@ -270,8 +270,8 @@ def plot_early(res, out: Path):
     ax.invert_yaxis(); ax.set_xlabel("AUC, slow-recovery label (95% block-bootstrap interval)")
     ax.set_title("Out-of-fold AUC by input set and issue time", loc="left", fontsize=10)
     from matplotlib.lines import Line2D
-    ax.legend(handles=[Line2D([], [], color=BLUE, marker="o", lw=2, label="Issued fall 2024"),
-                       Line2D([], [], color=ORANGE, marker="o", lw=2, label="Issued fall 2025 (one summer later)"),
+    ax.legend(handles=[Line2D([], [], color=BLUE, marker="o", lw=2, label="Fall-2024 inputs"),
+                       Line2D([], [], color=ORANGE, marker="o", lw=2, label="Adds 2025 inputs (one summer later)"),
                        Line2D([], [], color=INK2, marker="o", lw=2, label="Retrospective (later inputs)")],
               loc="upper center", bbox_to_anchor=(0.4, -0.2), ncol=3, fontsize=7, frameon=False)
     fig.text(0, -0.2, "Jasper 2024, 27,456 cells, 10-fold spatial block CV. Retrospective and exploratory.", fontsize=7, color=INK2)
