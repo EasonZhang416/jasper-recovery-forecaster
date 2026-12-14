@@ -1,7 +1,7 @@
 # Manuscript follow-up analyses (10 Dec 2026)
 
 Made by `experiments/followups.py` on top of release candidate `rc3-candidate` (data v3). Nothing here changes a
-shipped number: the site, `report.json` and every existing claim are untouched. Seven new entries were added to the
+shipped number: the site, `report.json` and every existing claim are untouched. Six new entries were added to the
 claim register (`release/claims.py`), each marked exploratory.
 
 **Status.** Everything except section 1 is exploratory and retrospective: it uses Jasper 2024 (and Chetamon 2022
