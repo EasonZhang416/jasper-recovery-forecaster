@@ -18,7 +18,7 @@ from release import claims as CL  # noqa: E402
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
     """A copy of just the files the register reads, so edits never touch the repository."""
-    files = {CL.REPORT, CL.CHAL, CL.EIGHT, "release/claims.json", "README.md", *CL.SCAN}
+    files = {CL.REPORT, CL.CHAL, CL.EIGHT, *CL.FOLLOWUPS, "release/claims.json", "README.md", *CL.SCAN}
     for f in files:
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, tmp_path / f)

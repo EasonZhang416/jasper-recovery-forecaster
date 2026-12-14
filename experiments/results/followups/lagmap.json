@@ -1,0 +1,19 @@
+{
+ "status": "figure of registered out-of-fold predictions (RETRO-J24 and ASOF-J24); retrospective",
+ "auc_retro": 0.9085724064385394,
+ "auc_asof": 0.8948408646845512,
+ "cutoff_retro": 0.390062,
+ "cutoff_asof": 0.391039,
+ "registered_auc_retro": 0.9086,
+ "agreement_counts_retro": {
+  "correct pass": 18527,
+  "hit": 4800,
+  "missed": 2065,
+  "false alarm": 2064
+ },
+ "flags_agree_retro_vs_asof": 0.9373543123543123,
+ "files": [
+  "figures/lag_risk_map.png",
+  "lag_risk_cells.csv"
+ ]
+}

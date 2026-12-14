@@ -1,0 +1,121 @@
+{
+ "status": "re-derivation of registered claims (claims register values are the reference)",
+ "rows": [
+  {
+   "question": "Q4",
+   "claim": "RETRO-J24-AUC",
+   "rerun": 0.9085724135128157,
+   "rerun_lo": 0.8931823619846497,
+   "rerun_hi": 0.922353972292635,
+   "registered": 0.9086,
+   "registered_lo": 0.8932,
+   "registered_hi": 0.9224,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q4",
+   "claim": "ASOF-J24-AUC",
+   "rerun": 0.8948408823702418,
+   "rerun_lo": 0.8770920559371568,
+   "rerun_hi": 0.9110794717015964,
+   "registered": 0.8948,
+   "registered_lo": 0.8771,
+   "registered_hi": 0.9111,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q2",
+   "claim": "HEAT-OLS-J24",
+   "rerun": -0.026952148886413584,
+   "rerun_lo": -0.04043283716618797,
+   "rerun_hi": -0.013344128411149637,
+   "registered": -0.026952148886413584,
+   "registered_lo": -0.04043283716618797,
+   "registered_hi": -0.013344128411149637,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q2",
+   "claim": "HEAT-OLS-J24-CLEAROBS",
+   "rerun": -0.016021894373038786,
+   "rerun_lo": -0.030764513274789827,
+   "rerun_hi": 4.014392198814074e-05,
+   "registered": -0.016021894373038786,
+   "registered_lo": -0.030764513274789827,
+   "registered_hi": 4.014392198814074e-05,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q2",
+   "claim": "ASPECT-MATCH-J24",
+   "rerun": 0.0456892337164751,
+   "rerun_lo": 0.012744609068705568,
+   "rerun_hi": 0.07727472329684716,
+   "registered": 0.0456892337164751,
+   "registered_lo": 0.012744609068705568,
+   "registered_hi": 0.07727472329684716,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q2",
+   "claim": "ASPECT-MATCH-J24-CLEAROBS",
+   "rerun": 0.06641665254237288,
+   "rerun_lo": 0.0363709594859018,
+   "rerun_hi": 0.09385539408150972,
+   "registered": 0.06641665254237288,
+   "registered_lo": 0.0363709594859018,
+   "registered_hi": 0.09385539408150972,
+   "match": true,
+   "note": ""
+  },
+  {
+   "question": "Q3",
+   "claim": "challengers.json heat_load_ols.add_moisture (heat load with moisture control)",
+   "rerun": -0.029122625887097197,
+   "rerun_lo": -0.04089751093438462,
+   "rerun_hi": -0.017199659935600478,
+   "registered": -0.029122625887097197,
+   "registered_lo": -0.04089751093438462,
+   "registered_hi": -0.017199659935600478,
+   "match": true,
+   "note": "not a registered claim; compared with experiments/results/challengers.json"
+  },
+  {
+   "question": "Transfer",
+   "claim": "TRANSFER-C22-AUC",
+   "rerun": 0.6994006699497538,
+   "rerun_lo": 0.6309391079930098,
+   "rerun_hi": 0.7505706607854282,
+   "registered": 0.6994,
+   "registered_lo": 0.6309,
+   "registered_hi": 0.7506,
+   "match": true,
+   "note": ""
+  }
+ ],
+ "all_match": true,
+ "q3_moisture_coefficient": {
+  "rows": 27448,
+  "per_sd": 0.08721751318592437,
+  "lo": 0.05636789404697821,
+  "hi": 0.11821275268053591,
+  "draws": 200,
+  "blocks": 91,
+  "aic": -95235.9476813818,
+  "r2": 0.2449715074289831,
+  "delta_aic_vs_without": -1721.1555336134625,
+  "adj_r2_gain": 0.048919352271810324,
+  "definition": "standardized OLS coefficient of the summer-2025 CMI anomaly on the 2026 NBR recovery ratio, with the 8 Q2 predictors; 200 block draws",
+  "issue_time": "retrospective (Daymet 2025 released in 2026)"
+ },
+ "tolerance": "5e-5 absolute on value and interval ends",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "linux"
+ }
+}

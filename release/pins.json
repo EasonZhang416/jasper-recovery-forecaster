@@ -168,6 +168,48 @@
    "endpoint_family": "exploratory_trip_policy",
    "experiment": "EIGHT-VISIT-C22 (exploratory)",
    "population": "195 green patches"
+  },
+  "UPDATE-F25-AUC": {
+   "value": 0.97268424537085,
+   "vintage": "out-of-fold; a fall-2025 update (needs summer-2025 images and moisture), not a fall-2024 model",
+   "endpoint_family": "first_summer_update",
+   "experiment": "UPDATE-F25 (exploratory)",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "PERSIST-F25-AUC": {
+   "value": 0.9419374702593002,
+   "vintage": "fall 2025",
+   "endpoint_family": "first_summer_update",
+   "experiment": "UPDATE-F25 (exploratory)",
+   "population": "27,456 labelled burned forest cells (100 m)"
+  },
+  "TRANSFER-C22-SEVZ-AUC": {
+   "value": 0.68714290872629,
+   "vintage": "initial assessment (Oct 2022)",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "TRANSFER-C22 (exploratory variant)",
+   "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support"
+  },
+  "HEAT-OLS-J24-BLOCKFE": {
+   "value": -0.017800882129614944,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "27,448 labelled cells with pine share"
+  },
+  "SEED-OLS-J24": {
+   "value": 0.07877929314282842,
+   "vintage": "retrospective",
+   "endpoint_family": "two_year_recovery_ratio",
+   "experiment": "ECOLOGY-J24",
+   "population": "27,448 labelled cells with pine share"
+  },
+  "SEED-OLS-J24-ADJDEFICIT": {
+   "value": -0.0008945987629783107,
+   "vintage": "retrospective",
+   "endpoint_family": "control_deficit",
+   "experiment": "ECOLOGY-J24",
+   "population": "27,448 labelled cells with pine share"
   }
  },
  "transfer_decision": {

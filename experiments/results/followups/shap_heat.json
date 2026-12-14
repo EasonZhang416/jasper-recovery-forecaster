@@ -1,0 +1,260 @@
+{
+ "status": "exploratory, retrospective, development data (Jasper 2024; Chetamon 2022 for transfer); not confirmatory",
+ "models": "RETRO-J24 boosted classifier (log-odds SHAP) and boosted recovery-ratio regressor (ratio-unit SHAP), each from its out-of-fold model (cell predicted by the fold model that did not see its block)",
+ "mean_abs_shap": {
+  "risk_logodds": 0.17110818647426615,
+  "ratio": 0.007166240219660601
+ },
+ "spearman_heat_vs_shap": {
+  "risk": 0.6464560453890599,
+  "ratio": -0.23920467314956656
+ },
+ "spearman_clear_obs_2024_vs_heat": -0.04346076487465544,
+ "top_minus_bottom_bin": {
+  "risk_logodds": 0.5215336634018068,
+  "ratio": -0.008032281404480496
+ },
+ "curve_20_quantile_bins": [
+  {
+   "heat_load_lo": 0.16548,
+   "heat_load_hi": 0.3843775,
+   "heat_load_mid": 0.34913,
+   "cells": 1373,
+   "shap_risk_logodds_mean": -0.47892466044131354,
+   "shap_risk_fold_min": -0.6613253965149171,
+   "shap_risk_fold_max": -0.391696928873207,
+   "shap_ratio_mean": 0.021736752301413857,
+   "shap_ratio_fold_min": 0.01425793782307445,
+   "shap_ratio_fold_max": 0.030667049447962873
+  },
+  {
+   "heat_load_lo": 0.3843775,
+   "heat_load_hi": 0.44053,
+   "heat_load_mid": 0.41364,
+   "cells": 1373,
+   "shap_risk_logodds_mean": -0.46058302118996897,
+   "shap_risk_fold_min": -0.6449720515698949,
+   "shap_risk_fold_max": -0.38457645607374613,
+   "shap_ratio_mean": 0.012668303524985346,
+   "shap_ratio_fold_min": 0.00799118957541769,
+   "shap_ratio_fold_max": 0.021749894343531653
+  },
+  {
+   "heat_load_lo": 0.44053,
+   "heat_load_hi": 0.48350000000000004,
+   "heat_load_mid": 0.46315,
+   "cells": 1373,
+   "shap_risk_logodds_mean": -0.34027702722561626,
+   "shap_risk_fold_min": -0.48293123263099846,
+   "shap_risk_fold_max": -0.2729778311529981,
+   "shap_ratio_mean": 0.005822915061301386,
+   "shap_ratio_fold_min": 0.002336360374861353,
+   "shap_ratio_fold_max": 0.011789002775030073
+  },
+  {
+   "heat_load_lo": 0.48350000000000004,
+   "heat_load_hi": 0.51826,
+   "heat_load_mid": 0.5015149999999999,
+   "cells": 1372,
+   "shap_risk_logodds_mean": -0.17626274077681475,
+   "shap_risk_fold_min": -0.2588221661593876,
+   "shap_risk_fold_max": -0.12063821026227987,
+   "shap_ratio_mean": 0.0007902967047626693,
+   "shap_ratio_fold_min": -0.0023594326333896925,
+   "shap_ratio_fold_max": 0.00494581720800103
+  },
+  {
+   "heat_load_lo": 0.51826,
+   "heat_load_hi": 0.54837,
+   "heat_load_mid": 0.53395,
+   "cells": 1373,
+   "shap_risk_logodds_mean": -0.02441807869311811,
+   "shap_risk_fold_min": -0.06857965530288251,
+   "shap_risk_fold_max": 0.026294396824927492,
+   "shap_ratio_mean": 0.0001085814809671497,
+   "shap_ratio_fold_min": -0.002805369668170516,
+   "shap_ratio_fold_max": 0.004144213621494434
+  },
+  {
+   "heat_load_lo": 0.54837,
+   "heat_load_hi": 0.57272,
+   "heat_load_mid": 0.5615300000000001,
+   "cells": 1372,
+   "shap_risk_logodds_mean": 0.016514471062032937,
+   "shap_risk_fold_min": -0.019449428799705612,
+   "shap_risk_fold_max": 0.06003696359081987,
+   "shap_ratio_mean": -0.0035020155853433396,
+   "shap_ratio_fold_min": -0.0046455081044939,
+   "shap_ratio_fold_max": -0.0017530162486740482
+  },
+  {
+   "heat_load_lo": 0.57272,
+   "heat_load_hi": 0.5910650000000001,
+   "heat_load_mid": 0.583275,
+   "cells": 1374,
+   "shap_risk_logodds_mean": 0.08780521963771899,
+   "shap_risk_fold_min": 0.051969142888484185,
+   "shap_risk_fold_max": 0.11589520347663021,
+   "shap_ratio_mean": -0.0066866978027116915,
+   "shap_ratio_fold_min": -0.009624860930973691,
+   "shap_ratio_fold_max": -0.005845171584154776
+  },
+  {
+   "heat_load_lo": 0.5910650000000001,
+   "heat_load_hi": 0.60092,
+   "heat_load_mid": 0.59836,
+   "cells": 1371,
+   "shap_risk_logodds_mean": 0.1303753653281062,
+   "shap_risk_fold_min": 0.09940517673128334,
+   "shap_risk_fold_max": 0.1689399308749269,
+   "shap_ratio_mean": -0.006978049754764874,
+   "shap_ratio_fold_min": -0.010410281335298652,
+   "shap_ratio_fold_max": -0.006000510915622109
+  },
+  {
+   "heat_load_lo": 0.60092,
+   "heat_load_hi": 0.614285,
+   "heat_load_mid": 0.606805,
+   "cells": 1374,
+   "shap_risk_logodds_mean": 0.1175843918595902,
+   "shap_risk_fold_min": 0.08877125634925587,
+   "shap_risk_fold_max": 0.16120768490895762,
+   "shap_ratio_mean": -0.006946211792387028,
+   "shap_ratio_fold_min": -0.009827513650212014,
+   "shap_ratio_fold_max": -0.00577152131997239
+  },
+  {
+   "heat_load_lo": 0.614285,
+   "heat_load_hi": 0.634235,
+   "heat_load_mid": 0.62327,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.10298579929827689,
+   "shap_risk_fold_min": 0.07052583607481468,
+   "shap_risk_fold_max": 0.13941512270882084,
+   "shap_ratio_mean": -0.0066721772112707965,
+   "shap_ratio_fold_min": -0.009741282499990426,
+   "shap_ratio_fold_max": -0.004927876061007869
+  },
+  {
+   "heat_load_lo": 0.634235,
+   "heat_load_hi": 0.6590250000000001,
+   "heat_load_mid": 0.64611,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.07685961671865425,
+   "shap_risk_fold_min": 0.028885366869336685,
+   "shap_risk_fold_max": 0.11282285944111785,
+   "shap_ratio_mean": -0.004822470332065904,
+   "shap_ratio_fold_min": -0.007543485134657123,
+   "shap_ratio_fold_max": -0.0034351179729953975
+  },
+  {
+   "heat_load_lo": 0.6590250000000001,
+   "heat_load_hi": 0.68502,
+   "heat_load_mid": 0.672075,
+   "cells": 1372,
+   "shap_risk_logodds_mean": 0.06945273073492336,
+   "shap_risk_fold_min": 0.023613533230030577,
+   "shap_risk_fold_max": 0.10465921878358322,
+   "shap_ratio_mean": -0.0030995008112523143,
+   "shap_ratio_fold_min": -0.0048255578629902,
+   "shap_ratio_fold_max": -0.00061444523925407
+  },
+  {
+   "heat_load_lo": 0.68502,
+   "heat_load_hi": 0.710055,
+   "heat_load_mid": 0.69776,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.07474829437931184,
+   "shap_risk_fold_min": 0.02854713268029774,
+   "shap_risk_fold_max": 0.1038509610611598,
+   "shap_ratio_mean": -0.0034303437867067113,
+   "shap_ratio_fold_min": -0.005046772097848743,
+   "shap_ratio_fold_max": -0.0010655651571697675
+  },
+  {
+   "heat_load_lo": 0.710055,
+   "heat_load_hi": 0.73431,
+   "heat_load_mid": 0.72251,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.08998928309819994,
+   "shap_risk_fold_min": 0.028398048576643336,
+   "shap_risk_fold_max": 0.12105102452798967,
+   "shap_ratio_mean": -0.004461769071799851,
+   "shap_ratio_fold_min": -0.007143484620856208,
+   "shap_ratio_fold_max": -0.0008205689601261041
+  },
+  {
+   "heat_load_lo": 0.73431,
+   "heat_load_hi": 0.75759,
+   "heat_load_mid": 0.745905,
+   "cells": 1372,
+   "shap_risk_logodds_mean": 0.17947918984149,
+   "shap_risk_fold_min": 0.12406807331178635,
+   "shap_risk_fold_max": 0.24591140688458893,
+   "shap_ratio_mean": -0.005615461677656012,
+   "shap_ratio_fold_min": -0.009242579379364693,
+   "shap_ratio_fold_max": -0.0025734727135317066
+  },
+  {
+   "heat_load_lo": 0.75759,
+   "heat_load_hi": 0.78051,
+   "heat_load_mid": 0.76902,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.2057539197726546,
+   "shap_risk_fold_min": 0.15491070592868847,
+   "shap_risk_fold_max": 0.295894390685883,
+   "shap_ratio_mean": -0.005825776962168425,
+   "shap_ratio_fold_min": -0.009674048133357808,
+   "shap_ratio_fold_max": -0.0021688981139110714
+  },
+  {
+   "heat_load_lo": 0.78051,
+   "heat_load_hi": 0.804675,
+   "heat_load_mid": 0.792,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.21243095711426357,
+   "shap_risk_fold_min": 0.17412431993055177,
+   "shap_risk_fold_max": 0.309634005492948,
+   "shap_ratio_mean": -0.006276460068656922,
+   "shap_ratio_fold_min": -0.010998576685079498,
+   "shap_ratio_fold_max": -0.0036166705999395913
+  },
+  {
+   "heat_load_lo": 0.804675,
+   "heat_load_hi": 0.83308,
+   "heat_load_mid": 0.81828,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.18928047237830098,
+   "shap_risk_fold_min": 0.12400886188557224,
+   "shap_risk_fold_max": 0.30944271980006416,
+   "shap_ratio_mean": -0.004501188292389012,
+   "shap_ratio_fold_min": -0.009731183756682438,
+   "shap_ratio_fold_max": -0.0006814694699462573
+  },
+  {
+   "heat_load_lo": 0.83308,
+   "heat_load_hi": 0.8725100000000002,
+   "heat_load_mid": 0.85116,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.13322447829204076,
+   "shap_risk_fold_min": 0.08957598282365511,
+   "shap_risk_fold_max": 0.2772571377069762,
+   "shap_ratio_mean": 0.003730394666938046,
+   "shap_ratio_fold_min": -0.0015170001444192434,
+   "shap_ratio_fold_max": 0.008633215928274212
+  },
+  {
+   "heat_load_lo": 0.8725100000000002,
+   "heat_load_hi": 1.00816,
+   "heat_load_mid": 0.90325,
+   "cells": 1373,
+   "shap_risk_logodds_mean": 0.04260900296049325,
+   "shap_risk_fold_min": -0.03204475061973454,
+   "shap_risk_fold_max": 0.10601979530569933,
+   "shap_ratio_mean": 0.01370447089693336,
+   "shap_ratio_fold_min": 0.00668451614979138,
+   "shap_ratio_fold_max": 0.019363165718560425
+  }
+ ],
+ "reading": "SHAP shows how the fitted model uses heat load given the other 42 factors (including clear-view counts and neighbourhood terms); it is not a causal effect."
+}

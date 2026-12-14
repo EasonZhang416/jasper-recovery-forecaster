@@ -1,0 +1,161 @@
+{
+ "status": "exploratory, retrospective, development data (Jasper 2024; Chetamon 2022 for transfer); not confirmatory; zero-shot transfer except that standardizing uses Chetamon's own predictor distribution (no labels)",
+ "endpoint": "bottom 25% of the summer-2024 NBR recovery ratio within severity class (Chetamon labels unchanged; class cut-offs use absolute dNBR as registered)",
+ "cells": {
+  "jasper": 27456,
+  "chetamon": 3917,
+  "chetamon_blocks": 18
+ },
+ "severity_distributions": {
+  "jasper": {
+   "mean": 704.4882951478729,
+   "sd": 178.6768082366761,
+   "median": 705.128025
+  },
+  "chetamon": {
+   "mean": 675.2348985065101,
+   "sd": 198.88950144056312,
+   "median": 697.44946
+  },
+  "ndvi_post": {
+   "jasper_median": 0.19194,
+   "chetamon_median": 0.18333
+  }
+ },
+ "chetamon_auc_of_raw_dnbr_alone": 0.4725708071894608,
+ "rows": [
+  {
+   "id": "registered",
+   "name": "Registered TRANSFER-C22: raw dNBR",
+   "auc": 0.6994006699497538,
+   "auc_ci": {
+    "lo": 0.6309391079930098,
+    "hi": 0.7505706607854282,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.6512637222364054,
+   "top25": {
+    "precision": 0.4402451481103167,
+    "recall": 0.43934760448521915
+   },
+   "brier": 0.28105979437779377
+  },
+  {
+   "id": "dnbr_z",
+   "name": "dNBR as a z-score within each fire (the test asked for)",
+   "auc": 0.68714290872629,
+   "auc_ci": {
+    "lo": 0.6155975995596812,
+    "hi": 0.7390438139561373,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.6507531273934133,
+   "top25": {
+    "precision": 0.424923391215526,
+    "recall": 0.4240570846075433
+   },
+   "brier": 0.28232582803344114,
+   "minus_registered": {
+    "difference": -0.012257761223463781,
+    "lo": -0.018588364630036526,
+    "hi": -0.0077731267132611645,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "dnbr_pct",
+   "name": "dNBR as a percentile rank within each fire",
+   "auc": 0.6876317609512619,
+   "auc_ci": {
+    "lo": 0.6163053784431649,
+    "hi": 0.738691239457989,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.6653050804186877,
+   "top25": {
+    "precision": 0.424923391215526,
+    "recall": 0.4240570846075433
+   },
+   "brier": 0.2869040690256801,
+   "minus_registered": {
+    "difference": -0.011768908998491923,
+    "lo": -0.01916415040697714,
+    "hi": -0.005806262790426146,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "dnbr_ndvi_post_z",
+   "name": "dNBR and NDVI just after, z-scored within each fire",
+   "auc": 0.7046395131476251,
+   "auc_ci": {
+    "lo": 0.6343473323547701,
+    "hi": 0.7576535840183248,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.5608884350268062,
+   "top25": {
+    "precision": 0.4576098059244127,
+    "recall": 0.4566768603465851
+   },
+   "brier": 0.24138299345923583,
+   "minus_registered": {
+    "difference": 0.005238843197871268,
+    "lo": -0.013062751792789798,
+    "hi": 0.03073173622449614,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "all_spectral_z",
+   "name": "dNBR, NDVI before and NDVI just after, z-scored within each fire",
+   "auc": 0.7013078185802731,
+   "auc_ci": {
+    "lo": 0.6035108741751095,
+    "hi": 0.767552404921749,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.3313760531018637,
+   "top25": {
+    "precision": 0.4627170582226762,
+    "recall": 0.4617737003058104
+   },
+   "brier": 0.18591598826740888,
+   "minus_registered": {
+    "difference": 0.0019071486305193286,
+    "lo": -0.04114896767238949,
+    "hi": 0.041329323746710715,
+    "draws": 1000
+   }
+  },
+  {
+   "id": "all_z",
+   "name": "All 10 transfer factors z-scored within each fire",
+   "auc": 0.6992881783866209,
+   "auc_ci": {
+    "lo": 0.6066100986450483,
+    "hi": 0.7681482473922503,
+    "n": 1000
+   },
+   "jasper_cv_auc": 0.8587321701265832,
+   "flagged_share_at_jasper_oof_cutoff": 0.24253255042124075,
+   "top25": {
+    "precision": 0.45045965270684374,
+    "recall": 0.44954128440366975
+   },
+   "brier": 0.18070989514289743,
+   "minus_registered": {
+    "difference": -0.00011249156313286601,
+    "lo": -0.05654287364647845,
+    "hi": 0.04600848790230534,
+    "draws": 1000
+   }
+  }
+ ],
+ "note": "Within-fire z-scores use each fire's own mean and SD over the scored cells; this uses Chetamon's unlabelled predictor distribution, which is available at issue time."
+}
