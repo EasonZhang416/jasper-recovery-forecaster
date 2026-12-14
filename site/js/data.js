@@ -62,3 +62,16 @@ export function pack(name) {
 }
 
 export const report = () => json("report.json");
+
+// Match exact response bytes to the release manifest. This detects accidental mixing
+// and corruption. It cannot authenticate a compromised origin serving both files.
+export function verifiedVisit(name) {
+  return cached(jsonCache, "verified:" + name, async () => {
+    const entry = (await manifest()).files.find(f => f.file === name);
+    const bytes = await get(BASE + name, "bytes");
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+      v => v.toString(16).padStart(2, "0")).join("");
+    if (!entry || digest !== entry.sha256) throw new Error("Visit asset digest mismatch");
+    return JSON.parse(new TextDecoder().decode(bytes));
+  });
+}

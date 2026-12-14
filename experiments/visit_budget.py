@@ -61,7 +61,7 @@ def solve(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: fl
         return None
     u = np.asarray(utility, float)
     span = float(np.ptp(u)) or 1.0
-    u = u / span - 1e-7 * np.arange(n) / n  # deterministic tie-break: earlier patch ID wins
+    u = u / span - 1e-7 * np.arange(n) / n  # secondary preference only, not guaranteed lexicographic
     pm = _spacing_rows(np.asarray(xy, float), gap)
     rows, lo, hi = [csr_matrix(np.ones((1, n)))], [k], [k]
     if mean_cap is not None:
@@ -70,7 +70,16 @@ def solve(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: fl
         rows.append(pm); lo += [-np.inf] * pm.shape[0]; hi += [1] * pm.shape[0]
     sol = milp(-u, integrality=np.ones(n), bounds=Bounds(0, 1), options={"mip_rel_gap": 1e-9},
                constraints=LinearConstraint(vstack(rows, format="csr"), np.array(lo, float), np.array(hi, float)))
-    return np.flatnonzero(sol.x > 0.5) if sol.success else None
+    if sol.status == 2:  # HiGHS proved infeasibility
+        return None
+    if not sol.success:
+        raise RuntimeError(f"indeterminate visit optimization: {sol.message}")
+    chosen = np.flatnonzero(sol.x > 0.5)
+    if len(chosen) != k or (pm @ (sol.x > .5) > 1).any():
+        raise RuntimeError("invalid spacing or budget")
+    if mean_cap is not None and np.mean(np.asarray(cost)[chosen]) > mean_cap + 1e-7:
+        raise RuntimeError("invalid cost")
+    return chosen
 
 
 def solve_or_abstain(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: float | None = None) -> np.ndarray:
@@ -80,6 +89,42 @@ def solve_or_abstain(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, m
         if sel is not None:
             return sel
     return np.array([], int)
+
+
+def canonical_oracle(p, useful, xy, cost, k, cap):
+    """Maximise count then hits, finally prefer inclusion of earlier IDs in exact binary chunks."""
+    first = solve_or_abstain(useful.astype(float), xy, cost, k, mean_cap=cap)
+    size, n = len(first), len(p)
+    if not size:
+        return first
+    if not p.patch_id.is_unique:
+        raise ValueError("duplicate patch ID")
+    order = np.argsort(p.patch_id.to_numpy(str))
+    goal = int(useful[first].sum())
+    pm = _spacing_rows(xy, EV.MIN_SPACING_M)
+    constraints = [LinearConstraint(np.ones(n), size, size), LinearConstraint(useful.astype(float), goal, goal)]
+    if pm.shape[0]:
+        constraints.append(LinearConstraint(pm, -np.inf, 1))
+    if cap is not None:
+        constraints.append(LinearConstraint(cost, -np.inf, size * cap))
+    lo, hi = np.zeros(n), np.ones(n)
+    for offset in range(0, n, 14):
+        ix = order[offset:offset + 14]
+        weights = np.zeros(n)
+        weights[ix] = 2.0 ** np.arange(len(ix) - 1, -1, -1)
+        res = milp(-weights, integrality=np.ones(n), bounds=Bounds(lo, hi), constraints=constraints,
+                   options={"mip_rel_gap": 0.0})
+        if not res.success:
+            raise RuntimeError(f"tie resolution failed: {res.message}")
+        lo[ix] = hi[ix] = np.rint(res.x[ix])
+        if lo.sum() == size:
+            break
+    sel = order[lo[order] == 1]
+    if len(sel) != size or useful[sel].sum() != goal or (pm @ lo > 1).any():
+        raise RuntimeError("oracle feasibility changed")
+    if cap is not None and cost[sel].mean() > cap + 1e-7:
+        raise RuntimeError("oracle exceeded cap")
+    return sel
 
 
 def _row(name, sel, p, useful, unverified, k, coverage, cap, deployable):
@@ -106,7 +151,7 @@ def compare(t: pd.DataFrame, po: pd.DataFrame, budgets=BUDGETS, caps=MEAN_ROAD_C
             for cap in caps:
                 for name, u in scores.items():
                     out.append(_row(name, solve_or_abstain(u, xy, cost, k, mean_cap=cap), p, useful, unverified, k, coverage, cap, True))
-                oracle = solve_or_abstain(useful.astype(float), xy, cost, k, mean_cap=cap)
+                oracle = canonical_oracle(p, useful, xy, cost, k, cap)
                 out.append(_row("feasible_oracle", oracle, p, useful, unverified, k, coverage, cap, False))
                 ceiling = min(k, int(useful.sum()))
                 out.append({"coverage": coverage, "budget": k, "max_mean_road_m": cap, "policy": "any_k_patches_ceiling",

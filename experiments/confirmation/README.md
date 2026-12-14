@@ -20,3 +20,21 @@ geometry: those are the team's decisions (see `experiments/round4/reports/D-Stud
 
 The tests in `tests/test_round4.py` use synthetic fixtures (`synthetic=True`). A placeholder approval is
 accepted only there.
+
+## Digest schema 2 (Round 5, 14 Dec 2026)
+
+`freeze.py` now prints a **schema 2** digest. The envelope is `{"schema": 2, "synthetic": <bool>, "plan", "inputs"}`
+serialised as strict JSON (`allow_nan=False`), so field *types* are bound (the number `0` and the string `"0"`
+give different digests) and a synthetic test digest can never equal a real one. A real (non-synthetic) run now
+also requires, for every inventory row:
+
+- non-empty, non-placeholder `fire`, `version`, `uri` and `availability_evidence` (dated release evidence);
+- for `model` rows, a `training_data_cutoff`, even when the model was trained on earlier fires;
+- for `training` rows, a measured, finite, non-negative `overlap_with_heldout_ha` (write `0` when there is none:
+  a missing value is refused). A positive overlap needs `overlap_excluded` to be the Boolean `true` (the string
+  `"false"` or any other truthy value is refused) and a 64-hex `mask_sha256` of the exclusion mask;
+- a non-blank `student_approval` and other required plan fields (whitespace-only values are refused).
+
+Check the formal evidence (URIs, release dates) and the mask bytes separately: the digest proves only that these
+records did not change after the freeze, not that they are true. Schema 1 digests (Round 4 tests and any v1
+archive) are not recomputed or rewritten; keep them as they are. Never pass `synthetic=True` for a real study.

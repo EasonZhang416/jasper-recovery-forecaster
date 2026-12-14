@@ -1,10 +1,8 @@
 # Manuscript sources (round 3)
 
-Status (11 Dec 2026): the **live** release is `rc3-candidate`, main commit `5cdd039` (PR #3, deployed 10 Dec 2026,
-data version v3). Round 4 is a separate candidate, `rc4-candidate`, on a review branch: it does not change any
-model headline; it fixes the eight-visit export and lock checks, adds field-survey rates with separate
-denominators and a constraint-matched comparison, and pins every registered headline. The rc2 ledger and
-data (`3a5fa8a`) are kept as a dated snapshot in `release/archive/rc2-2026-12-10/`.
+On 14 December 2026, PR #5 deployed `rc4-candidate` (main `eecbe11`, data v3), replacing PR #3 (`5cdd039`).
+Round 4 keeps the previous model headlines, corrects the visit export and lock checks, adds separate rate denominators and pins the registered headlines.
+The previous release and the rc2 snapshot are in `release/archive/`.
 
 Endpoints are not interchangeable. Each claim in `release/claims.json` carries an `endpoint_family`: two-year
 recovery ratio, absolute NBR (challenger), control deficit, first-summer update (never issued), later forecast,

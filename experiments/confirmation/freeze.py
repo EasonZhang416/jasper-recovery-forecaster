@@ -28,6 +28,7 @@ exploratory run.
 """
 from __future__ import annotations
 
+import math
 import hashlib
 import json
 import re
@@ -52,7 +53,7 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
     if any(not plan.get(k) for k in REQUIRED):
         raise PreflightError("incomplete protocol")
     if not synthetic:
-        bad = [k for k in REQUIRED if isinstance(plan[k], str) and PLACEHOLDERS.search(plan[k])]
+        bad = [k for k in REQUIRED if isinstance(plan[k], str) and (not plan[k].strip() or PLACEHOLDERS.search(plan[k]))]
         if bad:
             raise PreflightError(f"placeholder values are for synthetic tests only: {bad}")
     issue = date.fromisoformat(plan["issue_date"])
@@ -68,8 +69,20 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
             raise PreflightError("future material (e.g. outcomes) in the input inventory")
         if row["role"] == "training" and row["fire"] == plan["heldout_fire"]:
             raise PreflightError("held-out fire used in development")
-        if row["role"] == "training" and float(row.get("overlap_with_heldout_ha", 0) or 0) > 0 and not row.get("overlap_excluded"):
-            raise PreflightError("training area overlaps the held-out fire; exclude the overlap (plus the declared buffer)")
+        if not synthetic:
+            for key in ("fire", "version", "uri", "availability_evidence"):
+                if not isinstance(row.get(key), str) or not row[key].strip() or PLACEHOLDERS.search(row[key]):
+                    raise PreflightError("missing or placeholder inventory field " + key)
+            if row["role"] == "model" and not row.get("training_data_cutoff"):
+                raise PreflightError("all real models need a training cutoff")
+        if row["role"] == "training":
+            area = row.get("overlap_with_heldout_ha", 0 if synthetic else None)
+            if type(area) not in (int, float) or not math.isfinite(area) or area < 0:
+                raise PreflightError("declare measured nonnegative overlap, including zero")
+            if area > 0 and row.get("overlap_excluded") is not True:
+                raise PreflightError("exclude overlap plus declared buffer")
+            if area > 0 and not synthetic and not re.fullmatch("[0-9a-f]{64}", str(row.get("mask_sha256", ""))):
+                raise PreflightError("missing exclusion mask digest")
         if row["role"] == "issue" and row["fire"] != plan["heldout_fire"]:
             raise PreflightError("wrong issue universe")
         if not row.get("version") or not row.get("availability_evidence"):
@@ -87,9 +100,9 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
         actual = hashlib.sha256(Path(row["path"]).read_bytes()).hexdigest()
         if actual != row["sha256"] or (row["role"] == "model" and actual != plan["model_sha256"]):
             raise PreflightError("asset digest mismatch")
-    inventory = [{k: str(v) for k, v in row.items() if k != "path"} for row in inputs]
-    envelope = {"plan": plan, "inputs": sorted(inventory, key=lambda r: (r["role"], r["fire"], r["sha256"]))}
-    return hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    inventory = [{k: v for k, v in row.items() if k != "path"} for row in inputs]
+    envelope = {"schema": 2, "synthetic": synthetic, "plan": plan, "inputs": sorted(inventory, key=lambda r: json.dumps(r, sort_keys=True, allow_nan=False))}
+    return hashlib.sha256(json.dumps(envelope, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def main(argv: list[str]) -> int:

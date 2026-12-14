@@ -1,10 +1,9 @@
 # Change ledger
 
-- **Round 4 candidate `rc4-candidate`** (this section, 11 Dec 2026): branch `claude/project-thread-ljcat8`,
-  pull request for review. **Not merged, not deployed.**
-- **Live release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
+- **Live release on 14 December 2026**. PR #5 merged as `eecbe11136442d0ef8fb4d3b7966fac09ec85e91` and deployed `rc4-candidate` (data v3) in [Pages run 49307640259](https://github.com/easonzhang416/jasper-recovery-forecaster/actions/runs/49307640259). The comparisons below describe the pre-merge review against PR #3.
+- **Previous release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
   `c6659ffe…`, identical to PR #3 head `54b7c14`), deployed to GitHub Pages on 10 Dec 2026 (Pages run 48632530534
-  failed, 48633820314 succeeded). The served data still say `rc3-candidate`; there is no git tag. Its seals, manifests
+  failed, 48633820314 succeeded). That snapshot says `rc3-candidate`; there is no git tag. Its seals, manifests
   and scores are archived unchanged in `release/archive/rc3-5cdd039/`. The Round 3 section below was written before
   that deployment; where it says "not merged, not deployed", read "deployed 10 Dec 2026 as 5cdd039".
 - **`rc2-2026-12-10`** (`3a5fa8a`, PR #2): dated snapshot in `release/archive/rc2-2026-12-10/`.
