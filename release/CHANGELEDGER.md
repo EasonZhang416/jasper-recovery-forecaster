@@ -1,5 +1,104 @@
 # Change ledger
 
+- **Round 4 candidate `rc4-candidate`** (this section, 11 Dec 2026): branch `claude/project-thread-ljcat8`,
+  pull request for review. **Not merged, not deployed.**
+- **Live release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
+  `c6659ffe…`, identical to PR #3 head `54b7c14`), deployed to GitHub Pages on 10 Dec 2026 (Pages run 48632530534
+  failed, 48633820314 succeeded). The served data still say `rc3-candidate`; there is no git tag. Its seals, manifests
+  and scores are archived unchanged in `release/archive/rc3-5cdd039/`. The Round 3 section below was written before
+  that deployment; where it says "not merged, not deployed", read "deployed 10 Dec 2026 as 5cdd039".
+- **`rc2-2026-12-10`** (`3a5fa8a`, PR #2): dated snapshot in `release/archive/rc2-2026-12-10/`.
+
+## Round 4: inputs and identities (task 1)
+
+| Input | Identity | Check on 11 Dec 2026 |
+|---|---|---|
+| Round 4 ZIP | 82 entries, `MANIFEST.sha256` | 81 of 81 listed files OK (`sha256sum -c`) |
+| Base | main `5cdd039`, tree `c6659ffe…` | equal to the audited SHA and tree in `provenance.json`; no commits on main since; PR #4 (`a02282c`) open and separate |
+| Live site | 29 assets | all 29 fetched from GitHub Pages match `results/deployment.json` and `5cdd039` byte for byte |
+| Data version | v3 (`data/derived/v3`) | `python -m upstream.build_v3` from the original package: every output identical except the environment line of `VERSION.json` (kernel build string); that file was restored |
+| Original package | 302 files (`package-inventory.csv`) | 302 of 302 SHA-256 identical, no missing or extra files |
+| Tracked repo inputs | 23 digests in `provenance.json` | 23 of 23 identical |
+| Patch base | `visits.patch` against `5cdd039` | `git apply --check` clean |
+
+Environment (canonical): Python 3.13.18, Linux x86_64, `requirements.txt` (numpy 2.4.6, pandas 3.1.2, scikit-learn
+1.9.1, scipy 1.17.1, shapely 2.2.0, pyproj 3.7.2, rasterio 1.4.4), 4 cores; Node 22.23.5, Playwright 1.63.0 with
+Chromium (Firefox and WebKit not installed in this environment).
+
+## Round 4: what changed
+
+| # | Change | Files | Kind | Evidence |
+|---|---|---|---|---|
+| 2a | Patch geometry kept whole in the issue file (`geometry`: Polygon/MultiPolygon, holes), old `ring` kept as display fallback | `pipeline/run.py`, `site/js/visits.js` | E | 195 geometries match the source to < 1e-5°, 4 with holes; MultiPolygon regression test |
+| 2b | Canonical polygon order and winding (exterior CCW, holes CW) before serialization | `experiments/eight_visits.py` | E | canonical-geometry digest of `patches.geojson` before and after the patch: `3f435c16…` both; raw bytes differ |
+| 2c | Lock file created exclusively; scoring recomputes the lock digest and re-checks membership, spacing and budget | `experiments/dated_replay.py` | E | second lock refused; edited IDs with the original digest refused; valid lock scores (`check_patch.py`, `tests/test_round4.py`) |
+| 2d | Road distance north of 53.1 N is an **upper** bound for the same complete network (was "lower") | `experiments/eight_visits.py`, `site/js/visits.js` | W | export property `road_distance_is_upper_bound` replaces `road_distance_is_lower_bound`; export now `export_version: 2` with a change note; archived downloads keep version 1 |
+| 2e | Site refuses an outcome file whose seal differs from the issue file | `site/js/visits.js` | E | `browser_patch.cjs`: mixed-release reveal refused; download keeps 4 holes |
+| 2f | Column wording: "mean percentile among early-green cells of the same severity"; "Heat, seed-distance and severity rule" for the arithmetic risk heuristic | `site/js/visits.js` | W | |
+| 3a | Field rates with separate denominators: requested, selected, verified, hits, misses, unverified, abstentions; `yield_per_requested`, `precision_selected`, `precision_verified` (null when undefined). `precision_at_budget` (it was hits/selected) is retired | `experiments/eight_visits.py`, `dated_replay.py`, `verify_eight_visits.py`, `pipeline/run.py`, `site/js/visits.js` | E | fixture budget 8, 2 selected, 1 useful → 1/8 and 1/2; 0/8 and 2/8 retained; independent verifier recomputes the rates |
+| 3b | Constraint-matched comparison: severity, proposed, risk-only and random (200 integer programs per cell) vs the reveal-only feasible oracle and the unconstrained "any K" ceiling, on identical K, spacing, coverage and mean-access cap; abstention when K is infeasible | `experiments/visit_budget.py` (new), `experiments/results/eight_visits/budget.csv` | N | all 54 rows of the package's `budget.csv` reproduced exactly; default (K 8, 500 m, all patches): severity 1, proposed 0, feasible oracle 3, random 0.23, any-K ceiling 7 |
+| 4a | Headline transfer model and rows C/D carry one model ID and threshold ID (`jasper_oof_cutoff_main`, alias `jasper_oof_cutoff_corrected_heat`) | `pipeline/transfer.py` | E | values unchanged: 0.3837, 2,551 of 3,917 flagged, IDs `b4385c18…` |
+| 4b | Registered headlines and vintages pinned (`release/pins.json`, `python -m release.claims pin`); every claim has an `endpoint_family`; ASPECT-MATCH-J24 is displayed with its quality-adjusted interval; new retired wording (AI early warning, "information available in fall 2024", hot-slope mechanism, inputs "available at the issue date") | `release/claims.py`, `claims.json`, `pins.json`, README block | E/W | moving any headline, vintage, endpoint family or the transfer decision fails CI even after `claims build` |
+| 4c | Release identity: `rc4-candidate`, corrects `5cdd039`; README release table; manuscript README; site ASOF sentence says "not a dated replay" | `pipeline/config.py`, `README.md`, `manuscript/README.md`, `site/js/app.js`, `DECISIONS.md` | W | |
+| 4d | External report discrepancy list (cover, working title, ecological conclusion, competition-rule passage) | `release/pdf-discrepancies.md`, `release/crosswalk.csv` X21–X24 | W | students decide wording |
+| 4e | v2 observation-level plant file `data/derived/v2/inat_postfire_research_cells.csv` (930 records with observer login, licence and cell; SHA-256 `0a300dee…`) **is present in the current main tree (`5cdd039`) and in history since `3a5fa8a`**. Not removed or rewritten; stewardship is a team decision | `README.md` | W | |
+| 5 | Round 4 reference package kept as delivered (scripts, results, reports, prototype) + an independent metric check | `experiments/round4/` | N | byte-identical to the ZIP manifest (test); `independent_check.py`: pooled OOF AUC 0.90857 vs 0.9086, fold min/max 0.87695/0.93684 vs 0.8769/0.9368, Chetamon AUC 0.6994 = 0.6994, 2,551 flagged, hash match |
+| 6 | Confirmation preflight (`freeze.py`), protocol template, placeholder guard, overlap rule | `experiments/confirmation/` | N | synthetic tests only; refuses outcomes, late assets, immature targets, backdated models, held-out leakage, unexcluded overlap, template values |
+
+## Round 4: seals and release comparison
+
+| | Deployed `5cdd039` | This branch |
+|---|---|---|
+| Eight-visit issue seal | `3d5877355c7c27911b91df6bebe640fdecbcc04ba0f9f4e8c17f6e1848e6cb9e` | `4a5ffe1990fb50472dc5fd3d95d835970be2e347554bb9d82d0fd60fb383d35e` (equals the seal the audit produced on macOS from the same patch: portable) |
+| Pick hash | `dc25c13d…` | `dc25c13d…` (unchanged) |
+| Issue cells / patches.csv / outcomes / patch outcomes | | byte-identical |
+| Selector hits | proposed 0, risk-only 0, severity 2; random access .32, severity .29 | unchanged |
+| `eight_visits_issue.json` size | 88,012 B | 143,357 B (full geometry added beside the ring) |
+
+Full production rebuild (`python -m pipeline.run`, 17 min 21 s on 4 cores) then
+`python -m release.compare_build compare site/data --target 5cdd039…`: **11 of 14 files byte-identical**, including
+`risk.bin` (no RF drift on the canonical platform), `report.json`, `eight_visits_issue.json` and `eight_visits_reveal.json`
+fail as expected. `python -m release.round4_diff` (narrow, allowlisted field comparison; nothing else relaxed) shows every
+changed field is one of the intended ones and nothing else moved: report.json 45 fields (release id/corrects, threshold
+IDs, eight-visit seal/rates/constrained/wording), issue 195 geometries + 195 rings that start at a different vertex
+(identical after normalization) + seal + wording, reveal 20 fields. Evidence: `release/evidence/round4-release-diff.json`.
+
+**Platform differences.** On this Linux host no RF diagnostic moved, so the audit's 143 macOS RF-only report differences
+could not be reproduced here. Release generation stays on the canonical Linux environment; no new tolerance was added
+and no JSON comparison was relaxed. The new seal matches the audit's macOS seal, so the canonical geometry is portable
+across the two platforms tested.
+
+## Round 4: commands
+
+```bash
+# inputs
+(cd /tmp/r4pkg && sha256sum -c MANIFEST.sha256)
+JASPER_PACKAGE=/path/to/Jasper_Project_Package python -m upstream.build_v3      # then git diff data/ (environment line only)
+# patch
+git apply --check visits.patch && git apply visits.patch
+python -c "from pathlib import Path; from pipeline.run import eight_visits; eight_visits(Path('site/data'))"
+python -I experiments/round4/reference/check_patch.py .
+PLAYWRIGHT_MODULE=$PWD/node_modules/playwright PATCHED_ROOT=$PWD/site node experiments/round4/reference/browser_patch.cjs
+# release
+python -m pipeline.run
+python -m release.claims build && python -m release.claims check      # `pin` only for a deliberate, ledgered change
+python -m pytest -q                                                   # 136 passed, 1 skipped, 1 deselected (slow)
+python -m release.compare_build verify site/data
+python -m release.compare_build compare site/data --target 5cdd0399cc6ef87972247178d3f1d4f405c468b7   # 11/14 identical
+python -m release.round4_diff --json release/evidence/round4-release-diff.json                        # ok
+python -m experiments.round4.independent_check > release/evidence/round4-independent-check.json
+node tests/site/exports.test.mjs && node tests/site/checks.mjs http://127.0.0.1:8000/ tests/check-output --no-links
+node tests/site/legacy62.mjs http://127.0.0.1:8000/
+```
+
+## Round 4: still open (team decisions)
+
+Manuscript wording and the PDF discrepancies; field protocol (observable footprint, K, spacing, cost, endpoint,
+verified fraction); confirmatory fire, custodian and source-availability evidence; stewardship of the v2
+observation-level file; which Round 4 experiments and whether the field-evidence prototype to maintain; release name,
+tag and deployment; AI-use disclosure under STEM Fellowship §6.2. Branded Safari, Firefox/WebKit (here) and physical
+devices untested.
+
 - **Round 3 candidate `rc3-candidate`** (this section, 10 Dec 2026): branch `claude/project-thread-l1t07m`,
   pull request for review. **Not merged, not deployed.**
 - **Published release `rc2-2026-12-10`**: public main `3a5fa8a6000943e49f1c2248f3651215034ef5dc` (squash of

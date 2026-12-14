@@ -1,4 +1,4 @@
-"""Claim register (round 3, work package 1): python -m release.claims build | check
+"""Claim register (round 3, work package 1): python -m release.claims build | check | pin
 
 Every headline number the project publishes (site, README, manuscript) has one entry here with
 a stable ID, its experiment, fire, protocol, model and feature family, endpoint and units,
@@ -104,7 +104,8 @@ CLAIMS: list[dict] = [
      "model": "greedy 1:1 caliper matching (exploratory)", "features": "NDVI 2023, elevation, slope, dNBR calipers", "endpoint": "NBR recovery ratio 2026, north minus south",
      "units": "ratio difference", "vintage": "retrospective", "issue_status": "exploratory association", "uncertainty": "4,000 block-bootstrap draws",
      "value": [CHAL, "aspect_matching", "main", "mean"], "interval": [CHAL, "aspect_matching", "main"],
-     "text": "Matched north minus south recovery ratio {v:+.4f} ({lo:+.4f} to {hi:+.4f}); clear-view imbalance reported beside it"},
+     "with": {"value": [CHAL, "aspect_matching", "with_exact_clear_obs_2024", "mean"], "interval": [CHAL, "aspect_matching", "with_exact_clear_obs_2024"]},
+     "text": "Matched north minus south recovery ratio {v:+.4f} ({lo:+.4f} to {hi:+.4f}); with 2024 clear-view days matched exactly (quality-adjusted) {v2:+.4f} ({lo2:+.4f} to {hi2:+.4f})"},
     {"id": "HEAT-OLS-J24-CLEAROBS", "experiment": "ECOLOGY-J24", **COMMON_J, "population": "27,448 labelled cells with pine share", "split": "OLS on all rows",
      "model": "OLS, 8 standardized predictors + clear-view days 2023 and 2024", "features": "as HEAT-OLS-J24 plus clear_obs_2023, clear_obs_2024",
      "endpoint": "nbr_recovery_ratio_2026", "units": "ratio per SD of heat load", "vintage": "retrospective", "issue_status": "retrospective association (sensitivity)",
@@ -136,6 +137,31 @@ CLAIMS: list[dict] = [
      "text": "Severity-only selection found {v:.0f} of 8"},
 ]
 
+# Round 4 (task 4): every claim belongs to exactly one endpoint family, so a two-year recovery
+# ratio is never read as an absolute NBR, a control deficit, a first-summer update, a later
+# forecast, the historical random forest or the exploratory trip policy.
+ENDPOINT_FAMILIES = {
+    "two_year_recovery_ratio": "bottom-quartile or continuous NBR recovery ratio, 2026 (Jasper) or 2024 (Chetamon), within severity class",
+    "absolute_nbr": "future NBR itself (challenger endpoint; see experiments/results/challengers_table.csv)",
+    "control_deficit": "control-adjusted greenness deficit (used by the eight-visit proxy endpoint)",
+    "first_summer_update": "model that also uses a year of regrowth images (2025); retrospective, never issued",
+    "later_forecast": "NDVI forecasts and their replays (FORECAST-BACKTEST, FORECAST-2030)",
+    "historical_rf": "archived 8 Dec manuscript random forest and other superseded values",
+    "exploratory_trip_policy": "eight-visit field-planning replay on a development fire (exploratory)",
+}
+ENDPOINT_FAMILY = {
+    "RETRO-J24-AUC": "two_year_recovery_ratio", "RETRO-J24-R2": "two_year_recovery_ratio", "ASOF-J24-AUC": "two_year_recovery_ratio",
+    "BENCH-ARITH-AUC": "two_year_recovery_ratio", "RETRO-J24-BUFFER1KM": "two_year_recovery_ratio", "RETRO-J24-STRIPS": "two_year_recovery_ratio",
+    "UPDATE-J25-AUC": "first_summer_update", "TRANSFER-C22-AUC": "two_year_recovery_ratio", "TRANSFER-C22-FLAGGED": "two_year_recovery_ratio",
+    "TRANSFER-C22-BRIER": "two_year_recovery_ratio", "ADAPT-C22-BRIER": "two_year_recovery_ratio",
+    "FC-J24-H1-MAE": "later_forecast", "FC-J24-H2-MAE": "later_forecast", "FC-J24-H2-FOREST-MINUS-STAGE": "later_forecast",
+    "FC-J24-H2-CURVE-MINUS-FOREST": "later_forecast", "FC-2030-MEDIAN": "later_forecast",
+    "HEAT-OLS-J24": "two_year_recovery_ratio", "ASPECT-MATCH-J24": "two_year_recovery_ratio", "HEAT-OLS-J24-CLEAROBS": "two_year_recovery_ratio",
+    "ASPECT-MATCH-J24-CLEAROBS": "two_year_recovery_ratio", "MORAN-J24": "two_year_recovery_ratio",
+    "EIGHT-C22-PROPOSED": "exploratory_trip_policy", "EIGHT-C22-RANDOM": "exploratory_trip_policy", "EIGHT-C22-SEVERITY": "exploratory_trip_policy",
+}
+PINS = ROOT / "release" / "pins.json"  # registered headline values and vintages; edit only with a ledger entry
+
 ARCHIVED = [
     {"id": "LEGACY-RF-881", "status": "archived", "value": 0.881, "definition": "manuscript random forest (q4.py): 15 inputs incl. 2023/2024 NBR, 400 trees, min leaf 5, balanced class weights, 10-fold block CV, flags at 0.5; uses SCANFI (retrospective)", "replaced_by": "RETRO-J24-AUC"},
     {"id": "LEGACY-TRANSFER-595", "status": "archived", "value": 0.595, "definition": "q45.py transfer: random forest on the package transfer table (Chetamon described from summer 2023, extended dNBR and seed distance)", "replaced_by": "TRANSFER-C22-AUC"},
@@ -158,8 +184,14 @@ RETIRED = [
     (r"issued (?:a |an )?(?:historical )?warning", "no warning was ever issued"),
     (r"\b0\.881\b", "superseded manuscript random forest; cite LEGACY-RF-881 only as history"),
     (r"\b0\.595\b", "superseded transfer; cite LEGACY-TRANSFER-595 only as history"),
+    # Round 4 (task 4): no release text may claim that a retrospectively harmonized input was actually
+    # available at the issue date without evidence, or call the reconstruction an early warning.
+    (r"(?:was|were) (?:actually )?available (?:at|by|on) (?:the )?issue (?:date|time)", "availability at issue needs a dated source record (experiments/issue_time.py)"),
+    (r"information available in fall 2024", "the fall-2024 model restricts input types; the perimeter, cell rule and harmonized products are later"),
+    (r"(?<!not an )(?<!no )\bAI early[- ]warning", "the main model is a retrospective reconstruction; no warning was issued"),
+    (r"hot,? south-facing slopes recover more slowly", "the heat-load interval reaches zero once clear-view days are controlled; lead with the matched aspect result"),
 ]
-SCAN = ["site/js/app.js", "site/js/text.js", "site/index.html", "README.md"]
+SCAN = ["site/js/app.js", "site/js/text.js", "site/js/visits.js", "site/index.html", "README.md", "manuscript/README.md"]
 
 
 def _find(o, k):
@@ -192,20 +224,26 @@ def materialize() -> list[dict]:
     for c in CLAIMS:
         v = float(get(c["value"]))
         lo, hi = interval(c["interval"]) if "interval" in c else (None, None)
-        r = {k: c[k] for k in c if k not in ("value", "interval", "text")}
+        r = {k: c[k] for k in c if k not in ("value", "interval", "text", "with")}
+        extra = {}
+        if "with" in c:
+            v2 = float(get(c["with"]["value"])); lo2, hi2 = interval(c["with"]["interval"])
+            extra = {"v2": v2, "lo2": lo2, "hi2": hi2}
+            r["displayed_with"] = {"pointer": c["with"]["value"][1:], "value": v2, "lo": lo2, "hi": hi2}
         r |= {"status": "current", "release": rep["release"]["id"], "data_version": rep["release"]["data_version"],
+              "endpoint_family": ENDPOINT_FAMILY[c["id"]],
               "artifact": c["value"][0], "pointer": c["value"][1:],
               "value": v, "lo": lo, "hi": hi,
-              "headline": c["text"].format(v=v, lo=lo if lo is not None else float("nan"), hi=hi if hi is not None else float("nan"))}
+              "headline": c["text"].format(v=v, lo=lo if lo is not None else float("nan"), hi=hi if hi is not None else float("nan"), **extra)}
         rows.append(r)
     return rows
 
 
 def readme_block(rows: list[dict]) -> str:
     lines = ["<!-- claims:start (generated by `python -m release.claims build`; do not edit by hand) -->",
-             "| ID | Headline | Experiment | Issue status | Artifact |", "|---|---|---|---|---|"]
+             "| ID | Headline | Endpoint family | Experiment | Issue status | Artifact |", "|---|---|---|---|---|---|"]
     for r in rows:
-        lines.append(f"| `{r['id']}` | {r['headline']} | {r['experiment']} | {r['issue_status']} | `{r['artifact']}` |")
+        lines.append(f"| `{r['id']}` | {r['headline']} | {r['endpoint_family']} | {r['experiment']} | {r['issue_status']} | `{r['artifact']}` |")
     lines.append("<!-- claims:end -->")
     return "\n".join(lines)
 
@@ -214,7 +252,7 @@ def build() -> int:
     rows = materialize()
     out = {"generated_by": "python -m release.claims build", "generated_from_commit": commit(),
            "note": "generated_from_commit is the commit checked out when the register was built; the register itself is verified against its artifacts in CI.",
-           "claims": rows, "archived": ARCHIVED, "retired_wording": [{"pattern": p, "why": w} for p, w in RETIRED]}
+           "endpoint_families": ENDPOINT_FAMILIES, "claims": rows, "archived": ARCHIVED, "retired_wording": [{"pattern": p, "why": w} for p, w in RETIRED]}
     (ROOT / "release" / "claims.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     rd = (ROOT / "README.md").read_text()
     block = readme_block(rows)
@@ -256,6 +294,29 @@ def problems() -> list[str]:
     if rc is None or rc["threshold"]["value"] != thr["value"] or rc["flagged_share"] != head["flagged_share"] \
             or rc.get("flagged_cell_ids_sha256") != t.get("chetamon_flagged_ids_sha256"):
         bad.append("transfer: headline and controlled row C use different cutoffs or flag different cells")
+    if thr.get("name") != "jasper_oof_cutoff_main" or (rc and rc["threshold"].get("name") != thr.get("name")) \
+            or (rc and rc["threshold"].get("model_id") != thr.get("model_id")):
+        bad.append("transfer: headline and row C must carry one model and threshold identifier")
+    for row in t["controlled_comparison"]["rows"]:
+        if row["id"].startswith("D") and row["threshold"]["value"] != thr["value"]:
+            bad.append(f"transfer: QA row {row['id']} lost the shared cutoff")
+    # registered headlines and vintages: a changed value, vintage or endpoint family fails until the
+    # pin is deliberately updated with a ledger entry
+    pins = json.loads(PINS.read_text())
+    for cid, pin in pins["claims"].items():
+        r = by.get(cid)
+        if r is None:
+            bad.append(f"{cid}: pinned claim missing from the register"); continue
+        if abs(r["value"] - pin["value"]) > pin.get("tolerance", 1e-12):
+            bad.append(f"{cid}: value {r['value']} differs from its registered pin {pin['value']}")
+        for k in ("vintage", "endpoint_family", "experiment", "population"):
+            if r.get(k) != pin[k]:
+                bad.append(f"{cid}: {k} changed from its registered pin")
+    tp = pins["transfer_decision"]
+    if round(thr["value"], 4) != tp["cutoff_4dp"] or t.get("chetamon_flagged_ids_sha256") != tp["flagged_ids_sha256"] \
+            or head["confusion"]["tp"] + head["confusion"]["fp"] != tp["flagged_cells"] \
+            or sum(head["confusion"][k] for k in ("tp", "fp", "fn", "tn")) != tp["cells"]:
+        bad.append("transfer: registered cutoff .3837, flagged-ID hash b4385c18... or 2,551 flagged cells changed")
     rd = (ROOT / "README.md").read_text()
     m = re.search(r"<!-- claims:start.*?<!-- claims:end -->", rd, flags=re.S)
     if not m or m.group(0) != readme_block(reg["claims"]):
@@ -268,6 +329,24 @@ def problems() -> list[str]:
     return bad
 
 
+def pin() -> int:
+    """Write release/pins.json from the current register. Run only for a deliberate, ledgered change."""
+    reg = json.loads((ROOT / "release" / "claims.json").read_text())
+    t = json.loads((ROOT / REPORT).read_text())["transfer"]
+    conf = t["class_main"]["chetamon"]["confusion"]
+    out = {"note": "Registered headline values and vintages (Round 4, task 4). `python -m release.claims check` fails when a claim's "
+                   "value, vintage, endpoint family, experiment or population moves. Update only with `python -m release.claims pin` "
+                   "and a release/CHANGELEDGER.md entry that explains the change.",
+           "claims": {r["id"]: {"value": r["value"], "vintage": r["vintage"], "endpoint_family": r["endpoint_family"],
+                                "experiment": r["experiment"], "population": r["population"]} for r in reg["claims"]},
+           "transfer_decision": {"threshold_id": t["class_main"]["threshold"]["name"], "cutoff_4dp": round(t["class_main"]["threshold"]["value"], 4),
+                                 "flagged_ids_sha256": t["chetamon_flagged_ids_sha256"], "flagged_cells": conf["tp"] + conf["fp"],
+                                 "cells": sum(conf[k] for k in ("tp", "fp", "fn", "tn"))}}
+    PINS.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    print(f"pinned {len(out['claims'])} claims")
+    return 0
+
+
 def check() -> int:
     bad = problems()
     print("claims OK" if not bad else "\n".join(bad))
@@ -275,4 +354,4 @@ def check() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit({"build": build, "check": check}[sys.argv[1] if len(sys.argv) > 1 else "check"]())
+    sys.exit({"build": build, "check": check, "pin": pin}[sys.argv[1] if len(sys.argv) > 1 else "check"]())
