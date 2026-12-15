@@ -1,0 +1,11 @@
+..............................................                           [100%]
+=============================== warnings summary ===============================
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_multipolygon_geometry_survives_issue_and_fallback_ring
+  $WORK/patched/experiments/eight_visits.py:282: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+    g = shapely.orient_polygons(transform(tf, polys[r.patch_id]).normalize())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+46 passed, 4 warnings in 34.96s

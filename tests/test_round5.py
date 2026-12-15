@@ -70,3 +70,56 @@ def test_budget_oracle_witnesses_only_changed_in_round5():
     assert set(new[changed.any(axis=1)].policy) <= {"feasible_oracle"}
     assert set(changed.columns[changed.any()]) <= {"patch_ids", "mean_road_m"}
     assert changed.any(axis=1).sum() == 22
+
+
+def _slope_lab():
+    import json, re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "site" / "Slope-Lab.html").read_text()
+    m = re.search(r"const D=(\{.*?\}), \$=", html, re.S)
+    assert m, "embedded data block not found"
+    return root, html, json.loads(m.group(1))
+
+
+def test_slope_lab_is_the_delivered_file_and_self_contained():
+    import hashlib, re
+    root, html, _ = _slope_lab()
+    rows = [l.split(",") for l in (root / "experiments/round5/SOURCE-MAP.csv").read_text().splitlines()]
+    want = next(r[2] for r in rows if r[1] == "Slope-Lab.html")
+    assert hashlib.sha256((root / "site/Slope-Lab.html").read_bytes()).hexdigest() == want
+    assert not re.search(r"https?://", html), "Slope Lab must not load anything from the network"
+    index = (root / "site/index.html").read_text()
+    assert "Slope-Lab" not in index, "keep the lab off the initial request path"
+
+
+def test_slope_lab_signs_match_source_ids():
+    """Every pair in the lab is north minus south, with values that match the evidence tables by cell ID."""
+    import numpy as np
+    import pandas as pd
+    root, _, D = _slope_lab()
+    names = {"S2": "S2", "Landsat": "Landsat", "dual": "dual", "balanced": "balanced", "dual_start": "dual_start", "dual_history": "dual_history"}
+    for design, pairs in D["pairs"].items():
+        t = pd.read_csv(root / "experiments/round5/results" / f"cross_{names[design]}.csv").set_index(["north_id", "south_id"])
+        assert len(pairs) == len(t)
+        for n, s in pairs:
+            a, b = D["cells"][str(n)], D["cells"][str(s)]
+            row = t.loc[(n, s)]
+            assert np.isclose(a[2] - b[2], row.ratio, atol=2e-6), (design, n, s)
+            if not np.isnan(row.LR):
+                assert np.isclose(a[3] - b[3], row.LR, atol=2e-6), (design, n, s)
+    assert len(D["pairs"]["S2"]) == 542
+
+
+def test_round5_evidence_is_byte_identical_to_the_kit():
+    """experiments/round5 keeps the delivered kit files unchanged (negative results included)."""
+    import csv, hashlib
+    from pathlib import Path
+    base = Path(__file__).resolve().parents[1] / "experiments/round5"
+    rows = list(csv.DictReader(open(base / "SOURCE-MAP.csv")))
+    assert len(rows) == 178
+    for r in rows:
+        if r["repo_path"].startswith("../"):
+            continue
+        assert hashlib.sha256((base / r["repo_path"]).read_bytes()).hexdigest() == r["sha256"], r["repo_path"]
+        assert r["matches_kit_manifest"] in ("True", "manifest"), r["repo_path"]

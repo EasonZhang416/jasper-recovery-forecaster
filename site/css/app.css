@@ -232,3 +232,5 @@ main:focus { outline: none; }
   table.scores { font-size: 12.5px; }
   table.scores th, table.scores td { padding: 6px 4px; overflow-wrap: anywhere; hyphens: auto; }
 }
+
+#tile-message { background: var(--surface); color: inherit; padding: .5rem; max-width: 13rem; font-size: .85rem; border-radius: .4rem; }

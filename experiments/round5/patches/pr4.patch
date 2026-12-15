@@ -1,0 +1,751 @@
+diff --git a/experiments/followups.py b/experiments/followups.py
+index bec872c..ba35933 100644
+--- a/experiments/followups.py
++++ b/experiments/followups.py
+@@ -57,7 +57,15 @@ def log(msg):
+ 
+ 
+ def jdump(obj, path: Path):
+-    path.write_text(json.dumps(obj, indent=1, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o)) + "\n")
++    def clean(v):
++        if isinstance(v, dict):
++            return {k: clean(x) for k, x in v.items()}
++        if isinstance(v, (list, tuple)):
++            return [clean(x) for x in v]
++        if isinstance(v, (float, np.floating)) and not np.isfinite(v):
++            return None
++        return v
++    path.write_text(json.dumps(clean(obj), allow_nan=False, indent=1, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o)) + "\n")
+ 
+ 
+ def data():
+@@ -183,7 +191,16 @@ def confirm(out: Path) -> dict:
+     base = ols_coef(z, C.TARGET, HEAT_COLS, "heat_load_index")
+     q3 = ols_coef(z, C.TARGET, HEAT_COLS + ["gs_cmi_anom_2025_mm"], "gs_cmi_anom_2025_mm")
+     q3["delta_aic_vs_without"] = q3["aic"] - base["aic"]
+-    q3["adj_r2_gain"] = q3["r2"] - base["r2"]
++    # Equal complete-case rows, intercept plus 8 or 9 full-rank regressors.
++    def adjusted(record, p):
++        n = record["rows"]
++        return 1 - (1 - record["r2"]) * (n - 1) / (n - p - 1)
++    if base["rows"] != q3["rows"]:
++        raise ValueError("compare models on the same rows")
++    q3["raw_r2_gain"] = q3["r2"] - base["r2"]
++    q3["adj_r2_base"] = adjusted(base, len(HEAT_COLS))
++    q3["adj_r2"] = adjusted(q3, len(HEAT_COLS) + 1)
++    q3["adj_r2_gain"] = q3["adj_r2"] - q3["adj_r2_base"]
+ 
+     log("Transfer: Jasper (10 transfer factors) -> Chetamon 2022 at initial assessment")
+     tr = load.load_transfer(); che = load.load_chetamon()
+@@ -509,6 +526,9 @@ def seed(out: Path) -> dict:
+         n = near.loc[f.index]
+         res["near_vs_far_within_severity"].append({
+             "severity": s, "cells": int(len(f)),
++            "n_near": int(n.sum()), "n_far": int((~n).sum()),
++            "distance_median_m": float(f.seed_source_dist_m.median()),
++            "estimable": bool(n.any() and (~n).any()),
+             "near_further_decline_2025": float(f[n].further_decline_2025.mean()), "far_further_decline_2025": float(f[~n].further_decline_2025.mean()),
+             "near_nbr_drop": float(f[n].nbr_drop.mean()), "far_nbr_drop": float(f[~n].nbr_drop.mean()),
+             "near_ratio": float(f[n][C.TARGET].mean()), "far_ratio": float(f[~n][C.TARGET].mean()),
+@@ -550,11 +570,12 @@ def seed(out: Path) -> dict:
+     for s in sev:
+         f = z[z.severity_class_cfs == s]; nn = near.loc[f.index]
+         yrs = [2023, 2024, 2025, 2026]
+-        axs[2].plot(yrs, [f[nn][f"nbr_{y}"].mean() for y in yrs], "--", color=cols[s], lw=1.5)
++        if nn.any():
++            axs[2].plot(yrs, [f[nn][f"nbr_{y}"].mean() for y in yrs], "--", color=cols[s], lw=1.5)
+         axs[2].plot(yrs, [f[~nn][f"nbr_{y}"].mean() for y in yrs], "-", color=cols[s], lw=2)
+     axs[2].set_xticks([2023, 2024, 2025, 2026]); axs[2].set_title("C  Mean NBR, near (dashed) vs far (solid)", loc="left", fontsize=9)
+     axs[2].set_ylabel("NBR")
+-    fig.text(0, -0.06, "Bins with fewer than 100 cells hidden. Near/far split at each severity class's median distance. Jasper 2024, 27,448 cells; retrospective.",
++    fig.text(0, -0.06, "Bins with fewer than 100 cells hidden. Below median vs at or above. Empty groups omitted. Jasper 2024, 27,448 cells; retrospective.",
+              fontsize=7, color=INK2)
+     fig.savefig(out / "figures" / "seed_distance.png"); plt.close(fig)
+     return res
+@@ -567,6 +588,11 @@ def transfer_std(out: Path) -> dict:
+     tr = load.load_transfer(); che = load.load_chetamon()
+     J, K = transfer_rows(tr, che)
+     F = C.FEATURES_TRANSFER
++    # Compute transforms without the outcome verification filter.
++    issue, _ = T.cohorts.chetamon_initial(che)
++    ref = issue.loc[issue.sev != "Unburned or unchanged"].set_index("cell_id", verify_integrity=True)[F]
++    if not K.cell_id.is_unique or not K.cell_id.isin(ref.index).all():
++        raise ValueError("score universe is not a unique subset of issue rows")
+     yk = K.y_lag.to_numpy(); gk = K.block_2km_merged.to_numpy()
+ 
+     def z(v, ref):
+@@ -587,9 +613,9 @@ def transfer_std(out: Path) -> dict:
+         Jv, Kv = J[F].copy(), K[F].copy()
+         for f, fn in tfm.items():
+             if fn == "pct":
+-                Jv[f] = pct(J[f].to_numpy()); Kv[f] = pct(K[f].to_numpy())
++                Jv[f] = pct(J[f].to_numpy()); Kv[f] = ref[f].rank(pct=True).loc[K.cell_id].to_numpy()
+             else:
+-                Jv[f] = fn(J[f], J[f]); Kv[f] = fn(K[f], K[f])
++                Jv[f] = fn(J[f], J[f]); Kv[f] = fn(K[f], ref[f])
+         clf = M.gbm_classifier().fit(Jv.to_numpy(float), J.y_lag)
+         p = clf.predict_proba(Kv.to_numpy(float))[:, 1]
+         cv = M.run_classifier(J.assign(**{c: Jv[c] for c in F}), F, with_shap=False, with_rf=False)
+@@ -611,8 +637,9 @@ def transfer_std(out: Path) -> dict:
+     res = {"status": STATUS + "; zero-shot transfer except that standardizing uses Chetamon's own predictor distribution (no labels)",
+            "endpoint": "bottom 25% of the summer-2024 NBR recovery ratio within severity class (Chetamon labels unchanged; class cut-offs use absolute dNBR as registered)",
+            "cells": {"jasper": int(len(J)), "chetamon": int(len(K)), "chetamon_blocks": int(len(np.unique(gk)))},
+-           "severity_distributions": sev_cmp, "chetamon_auc_of_raw_dnbr_alone": sev_only, "rows": rows,
+-           "note": "Within-fire z-scores use each fire's own mean and SD over the scored cells; this uses Chetamon's unlabelled predictor distribution, which is available at issue time."}
++           "severity_distributions": sev_cmp, "chetamon_auc_of_raw_dnbr_alone": sev_only, "rows": rows}
++    res["cells"]["target_reference"] = len(ref)
++    res["note"] = "Target transformations use all issue-eligible predictors before verification filtering. Retrospective covariate vintages. Jasper CV is descriptive. Chetamon is development data."
+     jdump(res, out / "transfer_std.json")
+     return res
+ 
+diff --git a/experiments/results/followups/README.md b/experiments/results/followups/README.md
+index 068c4b6..d886ec3 100644
+--- a/experiments/results/followups/README.md
++++ b/experiments/results/followups/README.md
+@@ -147,26 +147,18 @@ seed limitation two summers after the fire."
+ 
+ ## 6. Transfer with severity standardized within each fire: no gain in ranking; calibration improves without labels
+ 
+-Jasper fit on its 10 transfer factors, scored zero-shot on 3,917 Chetamon cells (18 blocks). The Chetamon labels and
+-cohort are unchanged. Standardizing uses each fire's own mean and SD (or rank) over its scored cells. That needs
+-Chetamon's predictor values but no Chetamon labels, so it is available at issue time.
+-
+-| Variant | Chetamon AUC (95%) | minus registered (95%) | Flagged at Jasper cutoff | Brier |
+-|---|---|---|---|---|
+-| Registered TRANSFER-C22: raw dNBR | 0.699 (0.631–0.751) | | 65.1% | 0.281 |
+-| **dNBR z-score within each fire (TRANSFER-C22-SEVZ-AUC)** | **0.687 (0.616–0.739)** | **−0.012 (−0.019 to −0.008)** | 65.1% | 0.282 |
+-| dNBR percentile within each fire | 0.688 (0.616–0.739) | −0.012 (−0.019 to −0.006) | 66.5% | 0.287 |
+-| dNBR and NDVI just after, z-scored | 0.705 (0.634–0.758) | +0.005 (−0.013 to +0.031) | 56.1% | 0.241 |
+-| dNBR, NDVI before and after, z-scored | 0.701 (0.604–0.768) | +0.002 (−0.041 to +0.041) | 33.1% | 0.186 |
+-| All 10 factors z-scored | 0.699 (0.607–0.768) | −0.000 (−0.057 to +0.046) | 24.3% | 0.181 |
+-
+-The severity distributions already agree (Jasper mean dNBR 704, SD 179; Chetamon 675, SD 199), so rescaling dNBR moves
+-little, and the AUC drops slightly. The negative result holds: severity scaling does not explain the weak transfer.
+-Standardizing every factor fixes most of the calibration, though: the share flagged falls from 65% to 24% (target 25%)
+-and the Brier score from 0.281 to 0.181, close to the labelled-data recalibration ADAPT-C22 (0.172), but without
+-using any Chetamon labels. Within Jasper these transforms are affine, so the Jasper CV AUC is unchanged (0.859).
+-Only the six rows above were run. The all-factor variant was not pre-declared, so treat it as a lead to test on a
+-third fire.
++The updated exploratory comparison uses 3,922 eligible Chetamon predictor rows before the outcome filter. Scoring still uses 3,917 verified rows in 18 blocks. Transformation uses target predictors. Historical availability of all inputs is unproven.
++
++| Variant | Chetamon AUC (95%) | Flagged at Jasper cutoff | Brier |
++|---|---|---|---|
++| registered | 0.699 (0.631–0.751) | 65.1% | 0.281 |
++| dnbr_z | 0.687 (0.616–0.739) | 65.1% | 0.282 |
++| dnbr_pct | 0.688 (0.616–0.739) | 66.5% | 0.287 |
++| dnbr_ndvi_post_z | 0.705 (0.635–0.758) | 56.1% | 0.241 |
++| all_spectral_z | 0.701 (0.604–0.767) | 33.1% | 0.186 |
++| all_z | 0.699 (0.607–0.768) | 24.3% | 0.181 |
++
++Severity-only normalization slightly lowers discrimination. All-feature normalization moves the mean predicted risk toward the observed prevalence. Ranking is almost unchanged and calibration slope is still far below one. Chetamon has informed development.
+ 
+ ## 7. SHAP dependence for heat load
+ 
+diff --git a/experiments/results/followups/confirm.json b/experiments/results/followups/confirm.json
+index 7826293..2970a5d 100644
+--- a/experiments/results/followups/confirm.json
++++ b/experiments/results/followups/confirm.json
+@@ -28,9 +28,9 @@
+   {
+    "question": "Q2",
+    "claim": "HEAT-OLS-J24",
+-   "rerun": -0.026952148886413584,
+-   "rerun_lo": -0.04043283716618797,
+-   "rerun_hi": -0.013344128411149637,
++   "rerun": -0.02695214888641344,
++   "rerun_lo": -0.04043283716618875,
++   "rerun_hi": -0.013344128411148168,
+    "registered": -0.026952148886413584,
+    "registered_lo": -0.04043283716618797,
+    "registered_hi": -0.013344128411149637,
+@@ -40,9 +40,9 @@
+   {
+    "question": "Q2",
+    "claim": "HEAT-OLS-J24-CLEAROBS",
+-   "rerun": -0.016021894373038786,
+-   "rerun_lo": -0.030764513274789827,
+-   "rerun_hi": 4.014392198814074e-05,
++   "rerun": -0.01602189437304749,
++   "rerun_lo": -0.030764513274790538,
++   "rerun_hi": 4.014392198556886e-05,
+    "registered": -0.016021894373038786,
+    "registered_lo": -0.030764513274789827,
+    "registered_hi": 4.014392198814074e-05,
+@@ -76,9 +76,9 @@
+   {
+    "question": "Q3",
+    "claim": "challengers.json heat_load_ols.add_moisture (heat load with moisture control)",
+-   "rerun": -0.029122625887097197,
+-   "rerun_lo": -0.04089751093438462,
+-   "rerun_hi": -0.017199659935600478,
++   "rerun": -0.029122625887097,
++   "rerun_lo": -0.040897510934384734,
++   "rerun_hi": -0.017199659935601193,
+    "registered": -0.029122625887097197,
+    "registered_lo": -0.04089751093438462,
+    "registered_hi": -0.017199659935600478,
+@@ -101,21 +101,24 @@
+  "all_match": true,
+  "q3_moisture_coefficient": {
+   "rows": 27448,
+-  "per_sd": 0.08721751318592437,
+-  "lo": 0.05636789404697821,
+-  "hi": 0.11821275268053591,
++  "per_sd": 0.08721751318592533,
++  "lo": 0.05636789404698936,
++  "hi": 0.11821275268054147,
+   "draws": 200,
+   "blocks": 91,
+-  "aic": -95235.9476813818,
+-  "r2": 0.2449715074289831,
+-  "delta_aic_vs_without": -1721.1555336134625,
+-  "adj_r2_gain": 0.048919352271810324,
++  "aic": -95235.94768138182,
++  "r2": 0.24497150742898322,
++  "delta_aic_vs_without": -1721.155533613477,
++  "raw_r2_gain": 0.048919352271810546,
++  "adj_r2_base": 0.19581775948828006,
++  "adj_r2": 0.2447238488374991,
++  "adj_r2_gain": 0.04890608934921903,
+   "definition": "standardized OLS coefficient of the summer-2025 CMI anomaly on the 2026 NBR recovery ratio, with the 8 Q2 predictors; 200 block draws",
+   "issue_time": "retrospective (Daymet 2025 released in 2026)"
+  },
+  "tolerance": "5e-5 absolute on value and interval ends",
+  "environment": {
+-  "python": "3.13.18",
+-  "platform": "linux"
++  "python": "3.13.5",
++  "platform": "darwin"
+  }
+ }
+diff --git a/experiments/results/followups/seed_distance.json b/experiments/results/followups/seed_distance.json
+index 4de63d7..9a2061b 100644
+--- a/experiments/results/followups/seed_distance.json
++++ b/experiments/results/followups/seed_distance.json
+@@ -4,49 +4,49 @@
+  "ols_log_seed": {
+   "ratio_2026": {
+    "rows": 27448,
+-   "per_sd": 0.07877929314282842,
+-   "lo": 0.0627144220828301,
+-   "hi": 0.09302536239979095,
++   "per_sd": 0.07877929314282872,
++   "lo": 0.06271442208282574,
++   "hi": 0.09302536239979109,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -93514.79214776834,
+-   "r2": 0.19605215515717278
++   "r2": 0.19605215515717267
+   },
+   "ratio_2026_plus_clear_moist": {
+    "rows": 27448,
+-   "per_sd": 0.06352912099699476,
+-   "lo": 0.04912714648271144,
+-   "hi": 0.0771497807931456,
++   "per_sd": 0.06352912099699508,
++   "lo": 0.04912714648270846,
++   "hi": 0.07714978079314436,
+    "draws": 1000,
+    "blocks": 91,
+-   "aic": -96382.02014753963,
+-   "r2": 0.2759536273817391
++   "aic": -96382.02014753965,
++   "r2": 0.27595362738173934
+   },
+   "ratio_2026_block_fe": {
+    "rows": 27448,
+-   "per_sd": 0.053465150923734286,
+-   "lo": 0.03930944532198538,
++   "per_sd": 0.05346515092373423,
++   "lo": 0.0393094453219854,
+    "hi": 0.06680659073713596,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -101560.30465601078,
+-   "r2": 0.13552512831181274
++   "r2": 0.13552512831181251
+   },
+   "ratio_2026_dnbr_decile_fe": {
+    "rows": 27448,
+-   "per_sd": 0.07439678975885751,
+-   "lo": 0.05632445154647707,
+-   "hi": 0.08872582564087451,
++   "per_sd": 0.07439678975885755,
++   "lo": 0.05632445154647699,
++   "hi": 0.08872582564087449,
+    "draws": 1000,
+    "blocks": 91,
+-   "aic": -93596.33751476178,
+-   "r2": 0.15335281533955358
++   "aic": -93596.33751476179,
++   "r2": 0.1533528153395538
+   },
+   "nbr_gain_2026": {
+    "rows": 27448,
+-   "per_sd": 0.046886915702381064,
+-   "lo": 0.03710730227653927,
+-   "hi": 0.05535861379736256,
++   "per_sd": 0.04688691570238104,
++   "lo": 0.03710730227654066,
++   "hi": 0.05535861379736319,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -117705.24452663686,
+@@ -54,59 +54,59 @@
+   },
+   "ratio_2026_ctrl_post_nbr": {
+    "rows": 27448,
+-   "per_sd": 0.03579169278704864,
+-   "lo": 0.020640984651674882,
+-   "hi": 0.049297575946663195,
++   "per_sd": 0.03579169278704839,
++   "lo": 0.020640984651671756,
++   "hi": 0.049297575946636044,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -98294.86080085125,
+-   "r2": 0.324644859022186
++   "r2": 0.3246448590221862
+   },
+   "nbr_gain_2026_ctrl_post_nbr": {
+    "rows": 27448,
+-   "per_sd": 0.020695214963509404,
+-   "lo": 0.011641667998504496,
+-   "hi": 0.028397649972527913,
++   "per_sd": 0.020695214963509147,
++   "lo": 0.011641667998473658,
++   "hi": 0.028397649972544934,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -121950.22602004447,
+-   "r2": 0.48120701281061906
++   "r2": 0.48120701281061895
+   },
+   "nbr_2026_level_ctrl_post": {
+    "rows": 27448,
+-   "per_sd": 0.02070350909707171,
+-   "lo": 0.011664962444347084,
+-   "hi": 0.028406058522924934,
++   "per_sd": 0.020703509097071554,
++   "lo": 0.01166496244434695,
++   "hi": 0.02840605852292495,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -121951.84056682655,
+-   "r2": 0.23475079720472336
++   "r2": 0.23475079720472314
+   },
+   "neg_deficit_2026_adj": {
+    "rows": 27448,
+-   "per_sd": -0.0008945987629783107,
+-   "lo": -0.007681497352106585,
+-   "hi": 0.005168830848359184,
++   "per_sd": -0.0008945987629783476,
++   "lo": -0.007681497352108381,
++   "hi": 0.005168830848360597,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -139070.33616810766,
+-   "r2": 0.21737332910472185
++   "r2": 0.2173733291047214
+   },
+   "ndvi_ratio_2026": {
+    "rows": 27446,
+-   "per_sd": 0.03293235505799047,
+-   "lo": 0.016982881320584543,
+-   "hi": 0.046863949908173295,
++   "per_sd": 0.03293235505799036,
++   "lo": 0.016982881320582927,
++   "hi": 0.04686394990817077,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -98087.15138460774,
+-   "r2": 0.14221080489740456
++   "r2": 0.14221080489740434
+   },
+   "nbr_change_2024_2025": {
+    "rows": 27448,
+-   "per_sd": 0.039068492990695425,
+-   "lo": 0.031463353410545,
+-   "hi": 0.04570128112747098,
++   "per_sd": 0.039068492990695376,
++   "lo": 0.031463353410543606,
++   "hi": 0.045701281127469635,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -124324.94937257605,
+@@ -392,6 +392,10 @@
+   {
+    "severity": "Extreme",
+    "cells": 16701,
++   "n_near": 8328,
++   "n_far": 8373,
++   "distance_median_m": 291.0,
++   "estimable": true,
+    "near_further_decline_2025": 0.005403458213256484,
+    "far_further_decline_2025": 0.00011943150603129105,
+    "near_nbr_drop": 0.812525808117195,
+@@ -406,6 +410,10 @@
+   {
+    "severity": "High",
+    "cells": 8779,
++   "n_near": 4356,
++   "n_far": 4423,
++   "distance_median_m": 189.0,
++   "estimable": true,
+    "near_further_decline_2025": 0.02800734618916437,
+    "far_further_decline_2025": 0.0022609088853719197,
+    "near_nbr_drop": 0.5583037144168963,
+@@ -420,20 +428,28 @@
+   {
+    "severity": "Low",
+    "cells": 294,
+-   "near_further_decline_2025": NaN,
++   "n_near": 0,
++   "n_far": 294,
++   "distance_median_m": 0.0,
++   "estimable": false,
++   "near_further_decline_2025": null,
+    "far_further_decline_2025": 0.24149659863945577,
+-   "near_nbr_drop": NaN,
++   "near_nbr_drop": null,
+    "far_nbr_drop": 0.2147602721088435,
+-   "near_ratio": NaN,
++   "near_ratio": null,
+    "far_ratio": 0.2556004421768707,
+-   "near_nbr_gain": NaN,
++   "near_nbr_gain": null,
+    "far_nbr_gain": 0.05711231292517008,
+-   "near_nbr_2026": NaN,
++   "near_nbr_2026": null,
+    "far_nbr_2026": 0.07673414965986396
+   },
+   {
+    "severity": "Moderate",
+    "cells": 1674,
++   "n_near": 804,
++   "n_far": 870,
++   "distance_median_m": 28.0,
++   "estimable": true,
+    "near_further_decline_2025": 0.1256218905472637,
+    "far_further_decline_2025": 0.09310344827586207,
+    "near_nbr_drop": 0.3523075248756218,
+@@ -449,54 +465,54 @@
+  "far_minus_near_fine_strata": {
+   "ratio_2026_dnbr_decile_x_pine": {
+    "rows": 27448,
+-   "per_sd": 0.03915637782275249,
+-   "lo": 0.027717796284634277,
++   "per_sd": 0.039156377822752865,
++   "lo": 0.027717796284634274,
+    "hi": 0.04863168192110298,
+    "draws": 1000,
+    "blocks": 91,
+    "aic": -91923.07643035105,
+-   "r2": 0.09208412574556213
++   "r2": 0.0920841257455618
+   },
+   "nbr_gain_dnbr_decile_x_pine": {
+    "rows": 27448,
+-   "per_sd": 0.02781452627862541,
++   "per_sd": 0.027814526278625653,
+    "lo": 0.019603760304919317,
+-   "hi": 0.034693967749896956,
++   "hi": 0.03469396774989697,
+    "draws": 1000,
+    "blocks": 91,
+-   "aic": -116105.52460617041,
+-   "r2": 0.09158911907312806
++   "aic": -116105.52460617044,
++   "r2": 0.09158911907312828
+   },
+   "ratio_2026_by_pine_tercile": {
+    "low": {
+     "rows": 9150,
+-    "per_sd": 0.03501182500529293,
+-    "lo": 0.023062422857008234,
+-    "hi": 0.045402568975578296,
++    "per_sd": 0.03501182500529223,
++    "lo": 0.023062422857008238,
++    "hi": 0.04540256897557838,
+     "draws": 1000,
+     "blocks": 91,
+     "aic": -30352.16461945895,
+-    "r2": 0.08082539294254376
++    "r2": 0.08082539294254365
+    },
+    "mid": {
+     "rows": 9149,
+-    "per_sd": 0.0433104172347466,
+-    "lo": 0.029889258945252524,
+-    "hi": 0.05359247447498351,
++    "per_sd": 0.043310417234746455,
++    "lo": 0.029889258945252527,
++    "hi": 0.05359247447498332,
+     "draws": 1000,
+     "blocks": 91,
+-    "aic": -29951.430662887993,
+-    "r2": 0.0866690957056876
++    "aic": -29951.430662887997,
++    "r2": 0.08666909570568715
+    },
+    "high": {
+     "rows": 9149,
+-    "per_sd": 0.035599408565630604,
+-    "lo": 0.020779902711873695,
+-    "hi": 0.0492827606904903,
++    "per_sd": 0.03559940856563064,
++    "lo": 0.02077990271187369,
++    "hi": 0.04928276069049026,
+     "draws": 1000,
+     "blocks": 90,
+-    "aic": -32135.469932240063,
+-    "r2": 0.1534398774054747
++    "aic": -32135.46993224007,
++    "r2": 0.15343987740547527
+    }
+   },
+   "unit": "far minus near indicator coefficient x SD of the indicator (so per_sd/0.5 ~ mean difference)"
+diff --git a/experiments/results/followups/transfer_std.json b/experiments/results/followups/transfer_std.json
+index 8f582a6..7386281 100644
+--- a/experiments/results/followups/transfer_std.json
++++ b/experiments/results/followups/transfer_std.json
+@@ -4,7 +4,8 @@
+  "cells": {
+   "jasper": 27456,
+   "chetamon": 3917,
+-  "chetamon_blocks": 18
++  "chetamon_blocks": 18,
++  "target_reference": 3922
+  },
+  "severity_distributions": {
+   "jasper": {
+@@ -44,118 +45,118 @@
+   {
+    "id": "dnbr_z",
+    "name": "dNBR as a z-score within each fire (the test asked for)",
+-   "auc": 0.68714290872629,
++   "auc": 0.6872151255322517,
+    "auc_ci": {
+-    "lo": 0.6155975995596812,
+-    "hi": 0.7390438139561373,
++    "lo": 0.6156160526860771,
++    "hi": 0.7391036848554923,
+     "n": 1000
+    },
+    "jasper_cv_auc": 0.8587321701265832,
+    "flagged_share_at_jasper_oof_cutoff": 0.6507531273934133,
+    "top25": {
+-    "precision": 0.424923391215526,
+-    "recall": 0.4240570846075433
++    "precision": 0.42390194075587334,
++    "recall": 0.4230377166156983
+    },
+-   "brier": 0.28232582803344114,
++   "brier": 0.28225589475168983,
+    "minus_registered": {
+-    "difference": -0.012257761223463781,
+-    "lo": -0.018588364630036526,
+-    "hi": -0.0077731267132611645,
++    "difference": -0.012185544417502081,
++    "lo": -0.018539331709712146,
++    "hi": -0.007684531942622944,
+     "draws": 1000
+    }
+   },
+   {
+    "id": "dnbr_pct",
+    "name": "dNBR as a percentile rank within each fire",
+-   "auc": 0.6876317609512619,
++   "auc": 0.6876314137550794,
+    "auc_ci": {
+-    "lo": 0.6163053784431649,
+-    "hi": 0.738691239457989,
++    "lo": 0.6162644546343807,
++    "hi": 0.7386752618489988,
+     "n": 1000
+    },
+    "jasper_cv_auc": 0.8587321701265832,
+-   "flagged_share_at_jasper_oof_cutoff": 0.6653050804186877,
++   "flagged_share_at_jasper_oof_cutoff": 0.6650497829971918,
+    "top25": {
+     "precision": 0.424923391215526,
+     "recall": 0.4240570846075433
+    },
+-   "brier": 0.2869040690256801,
++   "brier": 0.2868940497830548,
+    "minus_registered": {
+-    "difference": -0.011768908998491923,
+-    "lo": -0.01916415040697714,
+-    "hi": -0.005806262790426146,
++    "difference": -0.011769256194674393,
++    "lo": -0.01917588117690693,
++    "hi": -0.005819519089003012,
+     "draws": 1000
+    }
+   },
+   {
+    "id": "dnbr_ndvi_post_z",
+    "name": "dNBR and NDVI just after, z-scored within each fire",
+-   "auc": 0.7046395131476251,
++   "auc": 0.7047849883480961,
+    "auc_ci": {
+-    "lo": 0.6343473323547701,
+-    "hi": 0.7576535840183248,
++    "lo": 0.6345840567924396,
++    "hi": 0.7576812822214959,
+     "n": 1000
+    },
+    "jasper_cv_auc": 0.8587321701265832,
+-   "flagged_share_at_jasper_oof_cutoff": 0.5608884350268062,
++   "flagged_share_at_jasper_oof_cutoff": 0.5606331376053102,
+    "top25": {
+-    "precision": 0.4576098059244127,
+-    "recall": 0.4566768603465851
++    "precision": 0.45658835546475995,
++    "recall": 0.45565749235474007
+    },
+-   "brier": 0.24138299345923583,
++   "brier": 0.24118771920618925,
+    "minus_registered": {
+-    "difference": 0.005238843197871268,
+-    "lo": -0.013062751792789798,
+-    "hi": 0.03073173622449614,
++    "difference": 0.005384318398342303,
++    "lo": -0.012906423129181804,
++    "hi": 0.030830642919870734,
+     "draws": 1000
+    }
+   },
+   {
+    "id": "all_spectral_z",
+    "name": "dNBR, NDVI before and NDVI just after, z-scored within each fire",
+-   "auc": 0.7013078185802731,
++   "auc": 0.7013810769747825,
+    "auc_ci": {
+-    "lo": 0.6035108741751095,
+-    "hi": 0.767552404921749,
++    "lo": 0.6035850071269683,
++    "hi": 0.7674328298493812,
+     "n": 1000
+    },
+    "jasper_cv_auc": 0.8587321701265832,
+-   "flagged_share_at_jasper_oof_cutoff": 0.3313760531018637,
++   "flagged_share_at_jasper_oof_cutoff": 0.3308654582588716,
+    "top25": {
+     "precision": 0.4627170582226762,
+     "recall": 0.4617737003058104
+    },
+-   "brier": 0.18591598826740888,
++   "brier": 0.1857800406787378,
+    "minus_registered": {
+-    "difference": 0.0019071486305193286,
+-    "lo": -0.04114896767238949,
+-    "hi": 0.041329323746710715,
++    "difference": 0.001980407025028663,
++    "lo": -0.041193494133985396,
++    "hi": 0.04152002285810588,
+     "draws": 1000
+    }
+   },
+   {
+    "id": "all_z",
+    "name": "All 10 transfer factors z-scored within each fire",
+-   "auc": 0.6992881783866209,
++   "auc": 0.6994083082657689,
+    "auc_ci": {
+-    "lo": 0.6066100986450483,
+-    "hi": 0.7681482473922503,
++    "lo": 0.6066312989891025,
++    "hi": 0.768310144824077,
+     "n": 1000
+    },
+    "jasper_cv_auc": 0.8587321701265832,
+-   "flagged_share_at_jasper_oof_cutoff": 0.24253255042124075,
++   "flagged_share_at_jasper_oof_cutoff": 0.24304314526423282,
+    "top25": {
+-    "precision": 0.45045965270684374,
+-    "recall": 0.44954128440366975
++    "precision": 0.449438202247191,
++    "recall": 0.44852191641182465
+    },
+-   "brier": 0.18070989514289743,
++   "brier": 0.18077072242446235,
+    "minus_registered": {
+-    "difference": -0.00011249156313286601,
+-    "lo": -0.05654287364647845,
+-    "hi": 0.04600848790230534,
++    "difference": 7.638316015134983e-06,
++    "lo": -0.05567930668058226,
++    "hi": 0.046285739453939184,
+     "draws": 1000
+    }
+   }
+  ],
+- "note": "Within-fire z-scores use each fire's own mean and SD over the scored cells; this uses Chetamon's unlabelled predictor distribution, which is available at issue time."
++ "note": "Target transformations use all issue-eligible predictors before verification filtering. Retrospective covariate vintages. Jasper CV is descriptive. Chetamon is development data."
+ }
+diff --git a/release/claims.json b/release/claims.json
+index 4bef726..4e568d5 100644
+--- a/release/claims.json
++++ b/release/claims.json
+@@ -790,12 +790,12 @@
+    "experiment": "TRANSFER-C22 (exploratory variant)",
+    "fire": "Chetamon 2022 (trained on Jasper 2024)",
+    "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support",
+-   "split": "zero-shot: one fit on all Jasper transfer cells",
++   "split": "one Jasper fit, 3,922 Chetamon predictors for normalization before verification filtering",
+    "model": "HistGradientBoosting",
+    "features": "10 transfer factors, dNBR z-scored within each fire",
+    "endpoint": "bottom 25% of 2024 NBR recovery ratio within severity",
+    "units": "AUC",
+-   "vintage": "initial assessment (Oct 2022)",
++   "vintage": "retrospective covariates, initial burn assessment",
+    "issue_status": "exploratory retrospective cross-fire test",
+    "uncertainty": "1,000 block-bootstrap resamples (18 blocks)",
+    "status": "current",
+@@ -810,9 +810,9 @@
+     },
+     "auc"
+    ],
+-   "value": 0.68714290872629,
+-   "lo": 0.6155975995596812,
+-   "hi": 0.7390438139561373,
++   "value": 0.6872151255322517,
++   "lo": 0.6156160526860771,
++   "hi": 0.7391036848554923,
+    "headline": "Transfer with severity standardized within each fire AUC 0.687 (0.616-0.739); no gain over raw dNBR"
+   },
+   {
+diff --git a/release/claims.py b/release/claims.py
+index 751f5c4..989e990 100644
+--- a/release/claims.py
++++ b/release/claims.py
+@@ -151,9 +151,9 @@ CLAIMS: list[dict] = [
+      "value": [FU + "early_warning.json", "rows", {"id": "PERSIST-2025"}, "auc"], "interval": [FU + "early_warning.json", "rows", {"id": "PERSIST-2025"}, "auc_ci"],
+      "text": "No-model 2025 recovery ratio AUC {v:.3f} ({lo:.3f}-{hi:.3f}): most of the fall-2025 gain is persistence"},
+     {"id": "TRANSFER-C22-SEVZ-AUC", "experiment": "TRANSFER-C22 (exploratory variant)", "fire": "Chetamon 2022 (trained on Jasper 2024)",
+-     "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support", "split": "zero-shot: one fit on all Jasper transfer cells",
++     "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support", "split": "one Jasper fit, 3,922 Chetamon predictors for normalization before verification filtering",
+      "model": "HistGradientBoosting", "features": "10 transfer factors, dNBR z-scored within each fire", "endpoint": "bottom 25% of 2024 NBR recovery ratio within severity",
+-     "units": "AUC", "vintage": "initial assessment (Oct 2022)", "issue_status": "exploratory retrospective cross-fire test",
++     "units": "AUC", "vintage": "retrospective covariates, initial burn assessment", "issue_status": "exploratory retrospective cross-fire test",
+      "uncertainty": "1,000 block-bootstrap resamples (18 blocks)", "value": [FU + "transfer_std.json", "rows", {"id": "dnbr_z"}, "auc"],
+      "interval": [FU + "transfer_std.json", "rows", {"id": "dnbr_z"}, "auc_ci"],
+      "text": "Transfer with severity standardized within each fire AUC {v:.3f} ({lo:.3f}-{hi:.3f}); no gain over raw dNBR"},
+diff --git a/release/pins.json b/release/pins.json
+index 618fa25..2d18d10 100644
+--- a/release/pins.json
++++ b/release/pins.json
+@@ -184,8 +184,8 @@
+    "population": "27,456 labelled burned forest cells (100 m)"
+   },
+   "TRANSFER-C22-SEVZ-AUC": {
+-   "value": 0.68714290872629,
+-   "vintage": "initial assessment (Oct 2022)",
++   "value": 0.6872151255322517,
++   "vintage": "retrospective covariates, initial burn assessment",
+    "endpoint_family": "two_year_recovery_ratio",
+    "experiment": "TRANSFER-C22 (exploratory variant)",
+    "population": "3,917 eligible-at-issue cells with summer-2024 NBR outcome support"

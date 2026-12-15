@@ -1,0 +1,9 @@
+pair 21983 21792 aspect N/S {'aspect_deg': 342.3616, 'aspect_class': 'N'} {'aspect_deg': 219.6355, 'aspect_class': 'S'}
+S2 ratio N-S mine -0.0833259036 table -0.0833259036
+ caliper ndvi_2023 0.0054 <= 0.05
+ caliper elevation_m 6.6172 <= 100
+ caliper slope_deg 0.0546 <= 5
+ caliper dnbr_x1000 16.8358 <= 75
+Landsat ratio N-S mine -0.1209770758 table -0.1209770758
+transfer issue_z Brier mine 0.180771, raw Brier 0.281060, n=3917, flagged at .383685881: 0.2430
+transfer AUC raw 0.69940 issue_z 0.69941

@@ -1,0 +1,10 @@
+# D · Decisions only the group can make
+
+| Decision | Options and evidence | Recommendation and consequence |
+|---|---|---|
+| What will you defend? | Ecological comparison, predictive model or field support. Two sensors agree on average, transfer ranking is modest and the visit rule lost. | Lead with matched slopes and geographic sensitivity. Keep ratio for continuity, require absolute NBR and NDVI checks. Determines the primary endpoint, demo and claims. |
+| Reserve a test fire and custodian | Sparks Lake first, White Rock Lake fallback on input feasibility, or no blind claim. Later Jasper training labels cannot support an October 2022 forecast. | Name a student custodian and approve one dated ecological replication first. Declare prior access honestly. Approve estimand, exclusions, missingness and success rule before access. Without approval, keep outcomes closed. |
+| What does a field visit mean? | Retrospective demonstration, representative survey or rare-patch detection. Seven positives and no superior eight-visit rule. | Keep the demo. A real survey needs partner-defined observations, permissions, budget and travel constraints. Do not present suggested routes or useful visits as field-validated. |
+| Data stewardship | Keep the individual observation file with verified rights, replace with aggregates or coordinate a history review. Public history persists after a deletion. | Prefer aggregates. Data owners must decide attribution, consent/licence handling and any history rewrite. This controls release packaging. |
+| Submission ownership | Organizer terms limit AI uses and require original student work and disclosure. | The students must choose, understand, rerun and explain their own analyses and write the submission. Confirm admissibility of AI-developed tools before submission. Maintain an accurate use log and get written organizer clarification for unclear uses. This gates competition use, not internal checks. [Organizer terms §6.2](https://www.stemfellowship.org/docs/terms-and-reimbursement) |
+

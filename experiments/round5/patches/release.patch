@@ -1,0 +1,64 @@
+diff --git a/.github/workflows/rebuild.yml b/.github/workflows/rebuild.yml
+index e6f6a31..91e3dce 100644
+--- a/.github/workflows/rebuild.yml
++++ b/.github/workflows/rebuild.yml
+@@ -10,7 +10,7 @@ on:
+   workflow_dispatch:
+     inputs:
+       target_sha:
+-        description: "Also compare the rebuild with this immutable commit's site/data (full 40-character SHA). The live release (rc3-candidate, deployed 10 Dec 2026) is 5cdd0399cc6ef87972247178d3f1d4f405c468b7."
++        description: "Also compare the rebuild with this immutable commit's site/data (full 40-character SHA). For the 14 Dec 2026 rc4-candidate snapshot use eecbe11136442d0ef8fb4d3b7966fac09ec85e91."
+         type: string
+         default: ""
+       experiments:
+diff --git a/README.md b/README.md
+index e2b559f..7ea89e4 100644
+--- a/README.md
++++ b/README.md
+@@ -8,8 +8,8 @@ Built by Eason Zhang's team for the STEM Fellowship National High School Big Dat
+ 
+ | Release | Commit | Status |
+ |---|---|---|
+-| `rc3-candidate` (Round 3, data v3) | `5cdd039` (PR #3) | **Live** on GitHub Pages since 10 Dec 2026. The data still carry the name `rc3-candidate`; no git tag. Seals, manifests and scores archived in `release/archive/rc3-5cdd039/`. |
+-| `rc4-candidate` (Round 4, data v3) | branch `claude/project-thread-ljcat8` | Candidate for review: visit-patch fixes, field metrics, release reconciliation. **Not merged, not deployed.** See `release/CHANGELEDGER.md → Round 4`. |
++| `rc4-candidate` (Round 4, data v3) | `eecbe11` (PR #5) | Live on 14 Dec 2026. [Pages run](https://github.com/easonzhang416/jasper-recovery-forecaster/actions/runs/49307640259). Candidate status still requires scientific approval. |
++| `rc3-candidate` (Round 3, data v3) | `5cdd039` (PR #3) | Previous release deployed 10 Dec 2026. Seals, manifests and scores archived in `release/archive/rc3-5cdd039/`. |
+ | `rc2-2026-12-10` | `3a5fa8a` (PR #2) | Live for part of 10 Dec 2026; dated snapshot in `release/archive/rc2-2026-12-10/`. |
+ 
+ ## What the model can and can't tell you
+diff --git a/manuscript/README.md b/manuscript/README.md
+index 4d8f05a..c92c256 100644
+--- a/manuscript/README.md
++++ b/manuscript/README.md
+@@ -1,10 +1,8 @@
+ # Manuscript sources (round 3)
+ 
+-Status (11 Dec 2026): the **live** release is `rc3-candidate`, main commit `5cdd039` (PR #3, deployed 10 Dec 2026,
+-data version v3). Round 4 is a separate candidate, `rc4-candidate`, on a review branch: it does not change any
+-model headline; it fixes the eight-visit export and lock checks, adds field-survey rates with separate
+-denominators and a constraint-matched comparison, and pins every registered headline. The rc2 ledger and
+-data (`3a5fa8a`) are kept as a dated snapshot in `release/archive/rc2-2026-12-10/`.
++On 14 December 2026, PR #5 deployed `rc4-candidate` (main `eecbe11`, data v3), replacing PR #3 (`5cdd039`).
++Round 4 keeps the previous model headlines, corrects the visit export and lock checks, adds separate rate denominators and pins the registered headlines.
++The previous release and the rc2 snapshot are in `release/archive/`.
+ 
+ Endpoints are not interchangeable. Each claim in `release/claims.json` carries an `endpoint_family`: two-year
+ recovery ratio, absolute NBR (challenger), control deficit, first-summer update (never issued), later forecast,
+diff --git a/release/CHANGELEDGER.md b/release/CHANGELEDGER.md
+index f9c7531..5a35011 100644
+--- a/release/CHANGELEDGER.md
++++ b/release/CHANGELEDGER.md
+@@ -1,10 +1,9 @@
+ # Change ledger
+ 
+-- **Round 4 candidate `rc4-candidate`** (this section, 11 Dec 2026): branch `claude/project-thread-ljcat8`,
+-  pull request for review. **Not merged, not deployed.**
+-- **Live release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
++- **Live release on 14 December 2026**. PR #5 merged as `eecbe11136442d0ef8fb4d3b7966fac09ec85e91` and deployed `rc4-candidate` (data v3) in [Pages run 49307640259](https://github.com/easonzhang416/jasper-recovery-forecaster/actions/runs/49307640259). The comparisons below describe the pre-merge review against PR #3.
++- **Previous release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
+   `c6659ffe…`, identical to PR #3 head `54b7c14`), deployed to GitHub Pages on 10 Dec 2026 (Pages run 48632530534
+-  failed, 48633820314 succeeded). The served data still say `rc3-candidate`; there is no git tag. Its seals, manifests
++  failed, 48633820314 succeeded). That snapshot says `rc3-candidate`; there is no git tag. Its seals, manifests
+   and scores are archived unchanged in `release/archive/rc3-5cdd039/`. The Round 3 section below was written before
+   that deployment; where it says "not merged, not deployed", read "deployed 10 Dec 2026 as 5cdd039".
+ - **`rc2-2026-12-10`** (`3a5fa8a`, PR #2): dated snapshot in `release/archive/rc2-2026-12-10/`.

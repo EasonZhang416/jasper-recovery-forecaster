@@ -1,0 +1,278 @@
+diff --git a/experiments/confirmation/freeze.py b/experiments/confirmation/freeze.py
+index c1f7114..b5a7ec6 100644
+--- a/experiments/confirmation/freeze.py
++++ b/experiments/confirmation/freeze.py
+@@ -28,6 +28,7 @@ exploratory run.
+ """
+ from __future__ import annotations
+ 
++import math
+ import hashlib
+ import json
+ import re
+@@ -52,7 +53,7 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
+     if any(not plan.get(k) for k in REQUIRED):
+         raise PreflightError("incomplete protocol")
+     if not synthetic:
+-        bad = [k for k in REQUIRED if isinstance(plan[k], str) and PLACEHOLDERS.search(plan[k])]
++        bad = [k for k in REQUIRED if isinstance(plan[k], str) and (not plan[k].strip() or PLACEHOLDERS.search(plan[k]))]
+         if bad:
+             raise PreflightError(f"placeholder values are for synthetic tests only: {bad}")
+     issue = date.fromisoformat(plan["issue_date"])
+@@ -68,8 +69,20 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
+             raise PreflightError("future material (e.g. outcomes) in the input inventory")
+         if row["role"] == "training" and row["fire"] == plan["heldout_fire"]:
+             raise PreflightError("held-out fire used in development")
+-        if row["role"] == "training" and float(row.get("overlap_with_heldout_ha", 0) or 0) > 0 and not row.get("overlap_excluded"):
+-            raise PreflightError("training area overlaps the held-out fire; exclude the overlap (plus the declared buffer)")
++        if not synthetic:
++            for key in ("fire", "version", "uri", "availability_evidence"):
++                if not isinstance(row.get(key), str) or not row[key].strip() or PLACEHOLDERS.search(row[key]):
++                    raise PreflightError("missing or placeholder inventory field " + key)
++            if row["role"] == "model" and not row.get("training_data_cutoff"):
++                raise PreflightError("all real models need a training cutoff")
++        if row["role"] == "training":
++            area = row.get("overlap_with_heldout_ha", 0 if synthetic else None)
++            if type(area) not in (int, float) or not math.isfinite(area) or area < 0:
++                raise PreflightError("declare measured nonnegative overlap, including zero")
++            if area > 0 and row.get("overlap_excluded") is not True:
++                raise PreflightError("exclude overlap plus declared buffer")
++            if area > 0 and not synthetic and not re.fullmatch("[0-9a-f]{64}", str(row.get("mask_sha256", ""))):
++                raise PreflightError("missing exclusion mask digest")
+         if row["role"] == "issue" and row["fire"] != plan["heldout_fire"]:
+             raise PreflightError("wrong issue universe")
+         if not row.get("version") or not row.get("availability_evidence"):
+@@ -87,9 +100,9 @@ def preflight(plan: dict, inputs: list[dict], synthetic: bool = False) -> str:
+         actual = hashlib.sha256(Path(row["path"]).read_bytes()).hexdigest()
+         if actual != row["sha256"] or (row["role"] == "model" and actual != plan["model_sha256"]):
+             raise PreflightError("asset digest mismatch")
+-    inventory = [{k: str(v) for k, v in row.items() if k != "path"} for row in inputs]
+-    envelope = {"plan": plan, "inputs": sorted(inventory, key=lambda r: (r["role"], r["fire"], r["sha256"]))}
+-    return hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++    inventory = [{k: v for k, v in row.items() if k != "path"} for row in inputs]
++    envelope = {"schema": 2, "synthetic": synthetic, "plan": plan, "inputs": sorted(inventory, key=lambda r: json.dumps(r, sort_keys=True, allow_nan=False))}
++    return hashlib.sha256(json.dumps(envelope, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+ 
+ 
+ def main(argv: list[str]) -> int:
+diff --git a/experiments/visit_budget.py b/experiments/visit_budget.py
+index 27a52ea..e8c4ea8 100644
+--- a/experiments/visit_budget.py
++++ b/experiments/visit_budget.py
+@@ -61,7 +61,7 @@ def solve(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: fl
+         return None
+     u = np.asarray(utility, float)
+     span = float(np.ptp(u)) or 1.0
+-    u = u / span - 1e-7 * np.arange(n) / n  # deterministic tie-break: earlier patch ID wins
++    u = u / span - 1e-7 * np.arange(n) / n  # secondary preference only, not guaranteed lexicographic
+     pm = _spacing_rows(np.asarray(xy, float), gap)
+     rows, lo, hi = [csr_matrix(np.ones((1, n)))], [k], [k]
+     if mean_cap is not None:
+@@ -70,7 +70,16 @@ def solve(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: fl
+         rows.append(pm); lo += [-np.inf] * pm.shape[0]; hi += [1] * pm.shape[0]
+     sol = milp(-u, integrality=np.ones(n), bounds=Bounds(0, 1), options={"mip_rel_gap": 1e-9},
+                constraints=LinearConstraint(vstack(rows, format="csr"), np.array(lo, float), np.array(hi, float)))
+-    return np.flatnonzero(sol.x > 0.5) if sol.success else None
++    if sol.status == 2:  # HiGHS proved infeasibility
++        return None
++    if not sol.success:
++        raise RuntimeError(f"indeterminate visit optimization: {sol.message}")
++    chosen = np.flatnonzero(sol.x > 0.5)
++    if len(chosen) != k or (pm @ (sol.x > .5) > 1).any():
++        raise RuntimeError("invalid spacing or budget")
++    if mean_cap is not None and np.mean(np.asarray(cost)[chosen]) > mean_cap + 1e-7:
++        raise RuntimeError("invalid cost")
++    return chosen
+ 
+ 
+ def solve_or_abstain(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, mean_cap: float | None = None) -> np.ndarray:
+@@ -82,6 +91,42 @@ def solve_or_abstain(utility, xy, cost, k: int, gap: float = EV.MIN_SPACING_M, m
+     return np.array([], int)
+ 
+ 
++def canonical_oracle(p, useful, xy, cost, k, cap):
++    """Maximise count then hits, finally prefer inclusion of earlier IDs in exact binary chunks."""
++    first = solve_or_abstain(useful.astype(float), xy, cost, k, mean_cap=cap)
++    size, n = len(first), len(p)
++    if not size:
++        return first
++    if not p.patch_id.is_unique:
++        raise ValueError("duplicate patch ID")
++    order = np.argsort(p.patch_id.to_numpy(str))
++    goal = int(useful[first].sum())
++    pm = _spacing_rows(xy, EV.MIN_SPACING_M)
++    constraints = [LinearConstraint(np.ones(n), size, size), LinearConstraint(useful.astype(float), goal, goal)]
++    if pm.shape[0]:
++        constraints.append(LinearConstraint(pm, -np.inf, 1))
++    if cap is not None:
++        constraints.append(LinearConstraint(cost, -np.inf, size * cap))
++    lo, hi = np.zeros(n), np.ones(n)
++    for offset in range(0, n, 14):
++        ix = order[offset:offset + 14]
++        weights = np.zeros(n)
++        weights[ix] = 2.0 ** np.arange(len(ix) - 1, -1, -1)
++        res = milp(-weights, integrality=np.ones(n), bounds=Bounds(lo, hi), constraints=constraints,
++                   options={"mip_rel_gap": 0.0})
++        if not res.success:
++            raise RuntimeError(f"tie resolution failed: {res.message}")
++        lo[ix] = hi[ix] = np.rint(res.x[ix])
++        if lo.sum() == size:
++            break
++    sel = order[lo[order] == 1]
++    if len(sel) != size or useful[sel].sum() != goal or (pm @ lo > 1).any():
++        raise RuntimeError("oracle feasibility changed")
++    if cap is not None and cost[sel].mean() > cap + 1e-7:
++        raise RuntimeError("oracle exceeded cap")
++    return sel
++
++
+ def _row(name, sel, p, useful, unverified, k, coverage, cap, deployable):
+     hits = int(useful[sel].sum()); unv = int(unverified[sel].sum())
+     return {"coverage": coverage, "budget": k, "max_mean_road_m": cap, "policy": name, "deployable_at_issue": deployable,
+@@ -106,7 +151,7 @@ def compare(t: pd.DataFrame, po: pd.DataFrame, budgets=BUDGETS, caps=MEAN_ROAD_C
+             for cap in caps:
+                 for name, u in scores.items():
+                     out.append(_row(name, solve_or_abstain(u, xy, cost, k, mean_cap=cap), p, useful, unverified, k, coverage, cap, True))
+-                oracle = solve_or_abstain(useful.astype(float), xy, cost, k, mean_cap=cap)
++                oracle = canonical_oracle(p, useful, xy, cost, k, cap)
+                 out.append(_row("feasible_oracle", oracle, p, useful, unverified, k, coverage, cap, False))
+                 ceiling = min(k, int(useful.sum()))
+                 out.append({"coverage": coverage, "budget": k, "max_mean_road_m": cap, "policy": "any_k_patches_ceiling",
+diff --git a/site/js/data.js b/site/js/data.js
+index 607cdea..e2ba252 100644
+--- a/site/js/data.js
++++ b/site/js/data.js
+@@ -62,3 +62,16 @@ export function pack(name) {
+ }
+ 
+ export const report = () => json("report.json");
++
++// Match exact response bytes to the release manifest. This detects accidental mixing
++// and corruption. It cannot authenticate a compromised origin serving both files.
++export function verifiedVisit(name) {
++  return cached(jsonCache, "verified:" + name, async () => {
++    const entry = (await manifest()).files.find(f => f.file === name);
++    const bytes = await get(BASE + name, "bytes");
++    const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
++      v => v.toString(16).padStart(2, "0")).join("");
++    if (!entry || digest !== entry.sha256) throw new Error("Visit asset digest mismatch");
++    return JSON.parse(new TextDecoder().decode(bytes));
++  });
++}
+diff --git a/site/js/visits.js b/site/js/visits.js
+index c0372cc..f9ee719 100644
+--- a/site/js/visits.js
++++ b/site/js/visits.js
+@@ -6,6 +6,7 @@ import * as D from "./data.js";
+ import * as K from "./charts.js";
+ 
+ const $ = s => document.querySelector(s);
++let revision = 0;
+ let I = null, picks = [], lock = null, reveal = null, busy = false;
+ 
+ async function sha256(text) {
+@@ -79,6 +80,7 @@ function render() {
+   ${reveal ? results() : ""}
+   <h2>The patches</h2>${list()}`;
+   body.querySelectorAll("input[data-i]").forEach(c => c.onchange = e => {
++    revision++;
+     const i = +e.target.dataset.i;
+     if (e.target.checked) {
+       const near = tooClose(i);
+@@ -90,15 +92,20 @@ function render() {
+   });
+   $("#v-lock").onclick = async () => {
+     const ids = picks.map(i => I.patches[i].patch_id).sort();
+-    lock = { ids, hash: await sha256(JSON.stringify({ picks: ids, seal: I.seal })) };
++    const ticket = ++revision;
++    const hash = await sha256(JSON.stringify({ picks: ids, seal: I.seal }));
++    if (ticket !== revision) return;
++    lock = { ids, hash };
+     render(); $("#v-reveal")?.focus();
+   };
+   $("#v-reveal").onclick = async () => {
++    const ticket = revision;
+     if (busy) return; busy = true; $("#v-status").textContent = "Loading outcomes…";
+     try {
+-      const next = await D.json("eight_visits_reveal.json");
++      const next = await D.verifiedVisit("eight_visits_reveal.json");
++      if (ticket !== revision) return;
+       if (next.seal !== I.seal) throw new Error("Issue and outcome versions differ");
+-      reveal = next;
++      reveal = { ...next, selectors: { ...next.selectors } };
+       const P = reveal.patches, mine = lock.ids;
+       const hits = mine.filter(p => P[p].useful).length, unv = mine.filter(p => P[p].unverified).length;
+       reveal.selectors.judge = { selected: mine.length, requested: 8, verified: mine.length - unv, hits, unverified: unv, misses: mine.length - hits - unv,
+@@ -110,10 +117,10 @@ function render() {
+       $("#v-dist").appendChild(K.figure({ title: "Useful visits found by 1,000 random picks matched on access", chart: K.bars(Object.entries(d).map(([k, v]) => ({ label: `${k} useful`, v: v / 1000 })), { max: 1, digits: 2, valueLabel: "share of random draws" }),
+         source: "Random picks obey the same budget, spacing and candidate patches as every other selector; seeds are saved in the run manifest." }));
+       $("#v-dist").closest("main")?.querySelector("h2")?.focus?.();
+-    } catch (e) { $("#v-status").textContent = "The outcomes could not be loaded. Try again."; }
++    } catch (e) { if (ticket !== revision) return; $("#v-status").textContent = "The outcomes could not be loaded. Try again."; }
+     busy = false;
+   };
+-  $("#v-reset").onclick = () => { picks = []; lock = null; reveal = null; render(); };
++  $("#v-reset").onclick = () => { revision++; busy = false; picks = []; lock = null; reveal = null; render(); };
+   $("#v-dl").onclick = () => {
+     const fc = { type: "FeatureCollection", name: "chetamon22_green_patches_issue_" + I.issue_date,
+       metadata: { status: I.status, why: I.why, issue_date: I.issue_date, fire: I.fire, seal: I.seal, crs: "EPSG:4326", axis_order: "[longitude, latitude]",
+@@ -140,7 +147,7 @@ export async function show() {
+   const body = $("#visits-body");
+   if (!I) {
+     body.innerHTML = `<p role="status">Loading the patches…</p>`;
+-    try { I = await D.json("eight_visits_issue.json"); } catch (e) { body.innerHTML = `<p role="alert">The patches could not be loaded. Reload the page to try again.</p>`; return; }
++    try { I = await D.verifiedVisit("eight_visits_issue.json"); } catch (e) { body.innerHTML = `<p role="alert">The patches could not be loaded. Reload the page to try again.</p>`; return; }
+   }
+   render();
+ }
+diff --git a/tests/test_round5.py b/tests/test_round5.py
+new file mode 100644
+index 0000000..96dc0a8
+--- /dev/null
++++ b/tests/test_round5.py
+@@ -0,0 +1,45 @@
++import pytest
++import numpy as np
++from types import SimpleNamespace
++from experiments import visit_budget as vb
++from experiments.confirmation.freeze import preflight, PreflightError
++from test_round4 import _fixture
++
++def scenario(tmp_path):
++    plan,rows = _fixture(tmp_path)
++    plan = {k: ('reviewed case 01' if v=='fixture' else v) for k,v in plan.items()}
++    for r in rows:
++        r.update(uri='urn:sha256:'+r['sha256'], availability_evidence='archive 001')
++    rows[0]['overlap_with_heldout_ha']=0
++    rows[-1]['training_data_cutoff']='2022-09-01'
++    return plan,rows
++
++@pytest.mark.parametrize('edit',[{'overlap_with_heldout_ha':x} for x in [None,False,float('nan'),-1,'0']]+[{'overlap_with_heldout_ha':2,'overlap_excluded':'false'},{'uri':''}])
++def test_bad_inventory(tmp_path,edit):
++    plan,rows=scenario(tmp_path)
++    rows[0].update(**edit)
++    with pytest.raises(PreflightError):preflight(plan,rows)
++
++def test_cutoff_and_approval(tmp_path):
++    plan,rows=scenario(tmp_path)
++    a=preflight(plan,rows)
++    assert a==preflight(plan,rows[::-1])!=preflight(plan,rows,synthetic=True)
++    with pytest.raises(PreflightError):preflight(plan|dict(student_approval=' '),rows)
++    del rows[0]['overlap_with_heldout_ha']
++    with pytest.raises(PreflightError):preflight(plan,rows)
++    rows[0]['overlap_with_heldout_ha']=0
++    del rows[-1]['training_data_cutoff']
++    with pytest.raises(PreflightError):preflight(plan,rows)
++
++def test_timeout_not_abstention(monkeypatch):
++    monkeypatch.setattr(vb,'milp',lambda *a,**kw:SimpleNamespace(success=False,status=1,message='time limit'))
++    with pytest.raises(RuntimeError,match='indeterminate'):
++        vb.solve_or_abstain([1],np.array([[0.,0.]]),[0],1)
++
++def test_oracle_ties_and_order():
++    import pandas as pd
++    for ids in [list('edabc'),list('abcde')]:
++        p=pd.DataFrame({'patch_id': ids})
++        xy=np.array([[ord(i)*500,0] for i in ids],float)
++        s=vb.canonical_oracle(p,np.array([i=='e' for i in ids]),xy,np.zeros(5),3,500)
++        assert ''.join(p.patch_id.iloc[s])=='abe'

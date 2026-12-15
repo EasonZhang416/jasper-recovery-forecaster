@@ -1,0 +1,19 @@
+mkdir -p failed for path $HOME/.matplotlib: [Errno 1] Operation not permitted: '$HOME/.matplotlib'
+Matplotlib created a temporary cache directory at $TEMP because there was an issue with the default path ($HOME/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib is building the font cache; this may take a moment.
+[15:41:45] Loading and validating inputs
+[15:41:53] Lagging-risk models (block CV + TreeSHAP)
+[15:46:03] Recovery models (block CV)
+[15:48:41] Intervals (block bootstrap)
+[15:48:59] Benchmark ladder, buffered CV, label checks
+[15:52:22] Methods-only comparison: adding first-summer (2025) images
+[15:53:24] As-of model: only inputs that were public by fall 2024
+[15:54:32] What-if cases (same fold models as the map)
+[15:54:43] Forecast 2027-2030 and backtests
+[15:56:05] Replanting priority
+[15:56:06] Transfer test (Chetamon 2022) and controlled comparison
+[15:57:55] Biodiversity records, stress tests and terrain checks
+[15:58:52] Writing packs
+[15:58:52] Eight-visit exploratory demo (sealed issue step, separate scoring process)
+[15:59:23] Writing report.json
+[15:59:23] Done. 14 files; first-view data 0.71 MB
