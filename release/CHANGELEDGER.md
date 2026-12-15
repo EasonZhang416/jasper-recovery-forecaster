@@ -1,5 +1,246 @@
 # Change ledger
 
+- **Round 5 candidate** (15 Dec 2026): branch `claude/project-thread-vhlep2` on top of `eecbe11`, pull request #7 for review. **Not merged, not deployed.** Same 14 data files as `eecbe11`. See "Round 5" below.
+- **Live release on 14 December 2026**. PR #5 merged as `eecbe11136442d0ef8fb4d3b7966fac09ec85e91` and deployed `rc4-candidate` (data v3) in [Pages run 49307640259](https://github.com/easonzhang416/jasper-recovery-forecaster/actions/runs/49307640259). The comparisons below describe the pre-merge review against PR #3.
+- **Previous release `rc3-candidate`**: main `5cdd0399cc6ef87972247178d3f1d4f405c468b7` (squash of PR #3, tree
+  `c6659ffe…`, identical to PR #3 head `54b7c14`), deployed to GitHub Pages on 10 Dec 2026 (Pages run 48632530534
+  failed, 48633820314 succeeded). That snapshot says `rc3-candidate`; there is no git tag. Its seals, manifests
+  and scores are archived unchanged in `release/archive/rc3-5cdd039/`. The Round 3 section below was written before
+  that deployment; where it says "not merged, not deployed", read "deployed 10 Dec 2026 as 5cdd039".
+- **`rc2-2026-12-10`** (`3a5fa8a`, PR #2): dated snapshot in `release/archive/rc2-2026-12-10/`.
+
+## Round 5: integration of the independent-verification kit (14–15 Dec 2026)
+
+Branch `claude/project-thread-vhlep2` from main `eecbe11` (live `rc4-candidate`). **Not merged, not deployed.**
+Kit `Jasper-Round-5-Claude-Code.zip` SHA-256 `70be6da3…e404`: 177 of 177 `MANIFEST.sha256` entries OK. Its
+`results/versions.json` matched the repository before anything was touched: main `eecbe11…` (tree `7f64b9a…`),
+PR #4 head `cae1eca…`, PR #6 head `2e53f2c…` (merge base `5cdd039`), 24 claims on main, 30 on PR #4. Environment as Round 4
+(Python 3.13.18, Linux x86-64, `requirements.txt`, 4 cores, Node 22.23.5, Playwright 1.63.0, Chromium only).
+
+### Package 1: snapshot
+
+| Check | Result |
+|---|---|
+| Original package, 302 files | 302/302 SHA-256 identical to `experiments/round4/package-inventory.csv` and the kit inventory; no missing or extra files |
+| Live site, 29 assets | fetched 14 Dec 23:40 UTC: 29/29 byte-identical to `eecbe11` and to the kit's `versions.json` |
+| Previous snapshots | `release/archive/rc2-2026-12-10/`, `rc3-5cdd039/` unchanged (`test_archived_release_is_unchanged`) |
+| New snapshot | `release/archive/rc4-eecbe11/`: site JSON, 29 site digests, full `experiments/results/eight_visits/` (SEAL `4a5ffe19…`, pre-canonical `budget.csv`); checked by `tests/test_round5.py`. External copy of `site/data`, eight-visit results, `release/{claims,pins,tolerances}.json`, `release/archive/`, `data/derived/v3` kept outside the repo (56 digests). |
+| Baseline tests at `eecbe11` | 135 passed, 1 skipped, 1 deselected; claims OK (24) |
+
+### Package 2: release identity and safeguards (`release.patch`, `hardening.patch`, applied as delivered)
+
+| Change | Files | Evidence |
+|---|---|---|
+| Release text: rc4 live since 14 Dec, rc3 previous | `README.md`, `manuscript/README.md`, `release/CHANGELEDGER.md` (top), `.github/workflows/rebuild.yml` | text only |
+| Visit files checked against the manifest SHA-256 (issue and reveal bytes); stale reveal discarded on reset | `site/js/data.js`, `site/js/visits.js` | Chromium `browser.cjs`: same-seal edited reveal **displayed 1 → 0**; reset during a pending reveal **"could not be loaded" → "0 of 8 picked"**, retry works; valid reveal + GeoJSON 195 features, 4 holes. Detects corruption or mixing, not an origin that replaces manifest and data together. Web Crypto needs HTTPS or localhost. |
+| Only solver status 2 (proven infeasible) abstains; other solver failures raise | `experiments/visit_budget.py` | `test_timeout_not_abstention` |
+| Canonical oracle: maximise count, then hits, then exact binary preference for earlier sorted IDs (14-bit chunks) | `experiments/visit_budget.py`, `experiments/results/eight_visits/budget.csv` | `oracle_check.py`: 24/24 identical under permutation, all hit counts unchanged, **22 witness lists change** vs the archived CSV (as the kit predicted). `budget.csv` recomputed in a temp dir: only `feasible_oracle` rows, only `patch_ids`/`mean_road_m`; SEAL, scores, patches, outcomes byte-identical. Old file in `release/archive/rc4-eecbe11/`. |
+| Freeze schema 2 (typed strict-JSON envelope, synthetic flag, URI/version/evidence, finite measured overlap, Boolean exclusion + mask digest, model training cutoff) | `experiments/confirmation/freeze.py`, `experiments/confirmation/README.md`, `tests/test_round5.py` | 10 new counterexample tests; schema 1 archives untouched |
+
+Full suite after package 2: **145 passed, 1 skipped, 1 deselected** (= the kit's expected count). After packages 3–5 (extra
+archive, Slope Lab, evidence-identity and first-full-run tests): see "Final gate".
+
+### Package 3: the two open PRs, each on its own base
+
+**PR #4** (`cae1eca`), `pr4.patch` applied on a separate checkout and committed locally as `round5/pr4-candidate`
+(`33bd456`); a git bundle and patch are in the project files. It is **not** pushed to the PR #4 branch: that needs the
+owner's go-ahead. Linux rerun of `confirm`, `q2_robust`, `seed`, `transfer_std` before and after, each into a fresh folder:
+
+| Quantity | Before (`cae1eca`) | After (patched) | Kit target |
+|---|---|---|---|
+| all-z transfer AUC / Brier | .699288 / .180710 | **.699408 / .180771**, 24.3% flagged | .699408 / .180771 / ≈24.30% |
+| Normalisation reference | 3,917 verified rows | **3,922 issue-eligible rows**, IDs unique, 3,917 scored | 3,922 → 3,917 |
+| TRANSFER-C22-SEVZ-AUC (dnbr_z) | .6871429087 | **.6872151255** | same |
+| Q3 "adjusted R² gain" | .048919 (raw gain, mislabelled) | raw .048919; adjusted base .195818, with moisture .244724, **gain .048906** | .195818 / .244724 / .048906 |
+| Low-severity near group | 5 `NaN` tokens (invalid JSON) | `null`, `n_near=0`, `estimable=false`; 0 NaN | same |
+
+Patched outputs agree with the committed patched JSON to < 3×10⁻¹¹ (environment fields aside). `tests/test_followups.py`
++ `tests/test_claims.py`: 15 passed before and after; claims check OK. The register was rebuilt on the patched tree:
+it differs from the kit's `claims.json` only in `generated_from_commit` and < 2×10⁻¹⁵ in SEED-OLS-J24 and
+SEED-OLS-J24-ADJDEFICIT. **Pin review needed:** only TRANSFER-C22-SEVZ-AUC moves (value and vintage wording
+"retrospective covariates, initial burn assessment"); the first check failed as intended before the pin moved. The old
+value belongs to the verified-only normalisation and stays in `release/pins.json` history at `cae1eca`.
+
+**PR #6** (`2e53f2c`, base `5cdd039`): `pr6.patch` applied to the notebook only (source pinned to `2e53f2c` and asserted,
+output in a fresh temp dir); cells parse. Ported onto this branch: the patched notebook, `manuscript/first_full_run.py`,
+`manuscript/legacy/outputs/archive_2026-12-08/q4_preds.csv.gz`, `tests/test_first_full_run.py`; `manuscript/README.md`
+reconciled. The archived-log test finds 86/86. A **fresh** rerun (`--package … --with-q1`) on Linux matched **86/86**, logs
+identical, `shap_imp.csv` byte-identical, `q4_preds.csv` within 3×10⁻¹⁶ (27,448 IDs in order). The kit's macOS rerun was
+83/86 (legacy Chetamon RF AUC .595→.596, precision .279→.280, F1 .408→.409); those stay on record, references unedited.
+Hosted Colab untested.
+
+### Package 4: scientific evidence (`experiments/round5/`)
+
+Kit scripts, reports A–F, tables, logs, 30 public Landsat L2 clips (research inputs, not web payload) and patches, all
+byte-identical to the kit (`SOURCE-MAP.csv`, checked by a test). `experiments/round4/` unchanged. No claim added (still 24
+on this branch). Linux rerun of all ten research scripts from inputs: 89/106 result files byte-identical; 16 differ by
+float noise only (≤ 2.7×10⁻⁷); `alternative_control.csv` up to 3.7×10⁻⁴ per cell, its reported counts identical
+(47,126 / 46,682 / 45,570; max |Δ| .02944; 92 labels). Regenerated `Slope-Lab.html` byte-identical. `check_evidence.py`
+6 passed. Independent recomputation outside the kit code: pair N #21983 / S #21792 (Sentinel −.0833259036, Landsat
+−.1209770758, all four calipers met) and transfer issue-z (Brier .180771, AUC .69941, 24.30% flagged) match exactly.
+Kept as reported: both weightings (Landsat history design +.0562 per pair, +.0161 [−.0101, .0394] per block), the
+same-pair placebo (+.00712), the rejected SCS+C trial, Equation 1, the seed decomposition, the intercept-only transfer
+benchmark and the null eight-visit result.
+
+### Package 5: Slope Lab and map fallback (`viewer.patch`, `site/Slope-Lab.html`)
+
+Methods link ("opens on demand", 2.1 MB, not requested before the click), satellite-tile failure falls back to local
+hillshade terrain with a status message. Chromium: `browser.cjs` lab at 390 and 1200 px (next pair, model-error layer,
+keyboard rotation, Landsat design, reversal, no horizontal overflow, 0 script errors); `fallback.cjs` 9 aborted tiles →
+terrain + message, hillshade loaded, lab 0 requests before click, 1 after, "542 pairs · 58 blocks". On `eecbe11` the
+fallback check times out (no message), as expected. Repo site checks: axe serious/critical 0, console errors 0 (one
+external link, s2maps.eu, unreachable from this sandbox: warning only); export checks pass. Tests check the lab's hash,
+that it has no network URL, that `index.html` does not load it, and that every pair's N−S value and sign match the
+evidence tables by cell ID. **WebKit and Firefox are not installed here: untested.** No human accessibility review.
+
+### Package 6: third fire (stopped at the blind boundary)
+
+Only the kit's development artifacts were reproduced: `preflight_geo.py` (metadata only, no outcome or asset URLs)
+regenerates `design.draft.json` byte-identically (`student_approval: null`, status `DRAFT_NO_OUTCOMES`) and the three
+exclusion masks pixel for pixel. Two findings for the protocol review: (1) the mask **file** SHA-256 differs between
+macOS and Linux although pixels, transform and CRS are identical, so `mask_sha256` must refer to the exact archived file
+(or the protocol should digest the decoded array); (2) the draft's evaluation line says "paired S minus N" while every
+Round 5 estimate is N minus S. No catalogue refresh, no new-fire outcome access, nothing approved.
+
+### Package 7: final gate (15 Dec 2026, Linux x86-64, Python 3.13.18, the canonical environment)
+
+| Gate | Result |
+|---|---|
+| Full suite on this branch | **151 passed, 1 skipped, 1 deselected** (145 after package 2, + rc4 archive, oracle-witness scope, Slope Lab hash/self-containment, Slope Lab signs, evidence identity, first-full-run archive test) |
+| Claims | `python -m release.claims check` OK; still 24 claims, no pin changed on this branch |
+| Strict canonical rebuild | fresh clone of this branch, `JASPER_OUT=… python -m pipeline.run` (19 min alone on 4 cores): **14/14 files identical** to its own committed `site/data` (`compare --strict` exit 0) and **14/14 identical to `eecbe11`** (the previous release) |
+| `parity.py` (kit) | exit 0: 0 changed array values in `risk.bin`, 0 changed `report.json` fields |
+| Outside the manifest | rebuilt `experiments/results/eight_visits/` byte-identical to the committed files, including the new `budget.csv`; `oracle_check.py` 24/24, 0 production budget rows changed |
+| Original data | 302/302 package files unchanged; `upstream.build_v3` regenerates the six v3 products identically (only the kernel build string in `VERSION.json` differs) |
+| Visit fingerprints | SEAL `4a5ffe19…`, issue/reveal SHA-256 equal to the manifest; unchanged since `eecbe11` |
+| Browser and exports | see package 5 (Chromium only) |
+
+**Native (non-canonical) differences, recorded separately:** the kit's macOS ARM64 rebuild failed strict comparison
+(`risk.bin` 5,019 `p_rf` values ≤ .0075; `report.json` 143 RF-only fields: classifier.rf 131, regressor.rf 3,
+transfer.class_rf 8, transfer.reg_rf 1) and its oracle witnesses differed in 5 of 144 rows before the canonical
+tie-break. None of these reproduce on Linux. `release/tolerances.json` and the comparator are unchanged: no new
+tolerance was added. Their low-level cause on macOS is still not isolated.
+
+Path-level diff of this branch against `eecbe11` (no file under `site/data/` changes):
+`README.md`, `manuscript/README.md`, `release/CHANGELEDGER.md`, `.github/workflows/rebuild.yml` (release text);
+`experiments/confirmation/{freeze.py,README.md}`, `experiments/visit_budget.py`, `experiments/results/eight_visits/budget.csv`,
+`site/js/{data,visits}.js`, `tests/test_round5.py` (safeguards); `release/archive/rc4-eecbe11/` (new snapshot);
+`manuscript/first_full_run.py`, `notebooks/first_full_run.ipynb`, `manuscript/legacy/outputs/archive_2026-12-08/q4_preds.csv.gz`,
+`tests/test_first_full_run.py` (PR #6 port); `experiments/round5/` (evidence); `site/{index.html,css/app.css,js/app.js,Slope-Lab.html}` (lab + fallback).
+
+### Round 5: AI-assistance log
+
+The kit (scripts, reports, patches, Slope Lab) was produced by an AI-assisted audit. This integration (Claude Code,
+14–15 Dec 2026) applied the five patches unchanged, wrote the rc4 archive, the extra tests, `experiments/round5/README.md`,
+`SOURCE-MAP.csv`, the schema-2 section of `experiments/confirmation/README.md`, the first-full-run section of
+`manuscript/README.md` and this ledger, and ran every check listed above. No student approved anything in this round.
+
+### Round 5: still open (team decisions only the group can make)
+
+1. **What the project defends** (primary question and endpoint): matched slopes with geographic sensitivity, the
+   predictive model, or field support. Determines the demo, claims and the Slope Lab's place in the story.
+2. **PR #4 candidate pin** TRANSFER-C22-SEVZ-AUC .6871429087 → .6872151255 (and vintage wording): accept or reject the
+   reviewed change, then decide whether to push `round5/pr4-candidate` to PR #4.
+3. **Third fire and custodian**: Sparks Lake (K21001) first, White Rock Lake fallback, or no blind claim; name a student
+   custodian; approve estimand (fix "S minus N" vs N minus S), exclusions, missingness, success rule and how the mask is
+   digested, before any outcome access.
+4. **Meaning of a field visit** (demo, representative survey or rare-patch detection). The eight-visit rule showed no advantage.
+5. **Stewardship** of `data/derived/v2/inat_postfire_research_cells.csv` (individual records): keep with verified rights,
+   replace with aggregates, or a history review.
+6. **Submission ownership and AI use** (§6.2): who reruns and explains which analysis, what is disclosed, and whether
+   to ask the organisers in writing about AI-developed tools.
+7. Release name/tag, merge and deployment of this branch.
+
+## Round 4: inputs and identities (task 1)
+
+| Input | Identity | Check on 11 Dec 2026 |
+|---|---|---|
+| Round 4 ZIP | 82 entries, `MANIFEST.sha256` | 81 of 81 listed files OK (`sha256sum -c`) |
+| Base | main `5cdd039`, tree `c6659ffe…` | equal to the audited SHA and tree in `provenance.json`; no commits on main since; PR #4 (`a02282c`) open and separate |
+| Live site | 29 assets | all 29 fetched from GitHub Pages match `results/deployment.json` and `5cdd039` byte for byte |
+| Data version | v3 (`data/derived/v3`) | `python -m upstream.build_v3` from the original package: every output identical except the environment line of `VERSION.json` (kernel build string); that file was restored |
+| Original package | 302 files (`package-inventory.csv`) | 302 of 302 SHA-256 identical, no missing or extra files |
+| Tracked repo inputs | 23 digests in `provenance.json` | 23 of 23 identical |
+| Patch base | `visits.patch` against `5cdd039` | `git apply --check` clean |
+
+Environment (canonical): Python 3.13.18, Linux x86_64, `requirements.txt` (numpy 2.4.6, pandas 3.1.2, scikit-learn
+1.9.1, scipy 1.17.1, shapely 2.2.0, pyproj 3.7.2, rasterio 1.4.4), 4 cores; Node 22.23.5, Playwright 1.63.0 with
+Chromium (Firefox and WebKit not installed in this environment).
+
+## Round 4: what changed
+
+| # | Change | Files | Kind | Evidence |
+|---|---|---|---|---|
+| 2a | Patch geometry kept whole in the issue file (`geometry`: Polygon/MultiPolygon, holes), old `ring` kept as display fallback | `pipeline/run.py`, `site/js/visits.js` | E | 195 geometries match the source to < 1e-5°, 4 with holes; MultiPolygon regression test |
+| 2b | Canonical polygon order and winding (exterior CCW, holes CW) before serialization | `experiments/eight_visits.py` | E | canonical-geometry digest of `patches.geojson` before and after the patch: `3f435c16…` both; raw bytes differ |
+| 2c | Lock file created exclusively; scoring recomputes the lock digest and re-checks membership, spacing and budget | `experiments/dated_replay.py` | E | second lock refused; edited IDs with the original digest refused; valid lock scores (`check_patch.py`, `tests/test_round4.py`) |
+| 2d | Road distance north of 53.1 N is an **upper** bound for the same complete network (was "lower") | `experiments/eight_visits.py`, `site/js/visits.js` | W | export property `road_distance_is_upper_bound` replaces `road_distance_is_lower_bound`; export now `export_version: 2` with a change note; archived downloads keep version 1 |
+| 2e | Site refuses an outcome file whose seal differs from the issue file | `site/js/visits.js` | E | `browser_patch.cjs`: mixed-release reveal refused; download keeps 4 holes |
+| 2f | Column wording: "mean percentile among early-green cells of the same severity"; "Heat, seed-distance and severity rule" for the arithmetic risk heuristic | `site/js/visits.js` | W | |
+| 3a | Field rates with separate denominators: requested, selected, verified, hits, misses, unverified, abstentions; `yield_per_requested`, `precision_selected`, `precision_verified` (null when undefined). `precision_at_budget` (it was hits/selected) is retired | `experiments/eight_visits.py`, `dated_replay.py`, `verify_eight_visits.py`, `pipeline/run.py`, `site/js/visits.js` | E | fixture budget 8, 2 selected, 1 useful → 1/8 and 1/2; 0/8 and 2/8 retained; independent verifier recomputes the rates |
+| 3b | Constraint-matched comparison: severity, proposed, risk-only and random (200 integer programs per cell) vs the reveal-only feasible oracle and the unconstrained "any K" ceiling, on identical K, spacing, coverage and mean-access cap; abstention when K is infeasible | `experiments/visit_budget.py` (new), `experiments/results/eight_visits/budget.csv` | N | all 54 rows of the package's `budget.csv` reproduced exactly; default (K 8, 500 m, all patches): severity 1, proposed 0, feasible oracle 3, random 0.23, any-K ceiling 7 |
+| 4a | Headline transfer model and rows C/D carry one model ID and threshold ID (`jasper_oof_cutoff_main`, alias `jasper_oof_cutoff_corrected_heat`) | `pipeline/transfer.py` | E | values unchanged: 0.3837, 2,551 of 3,917 flagged, IDs `b4385c18…` |
+| 4b | Registered headlines and vintages pinned (`release/pins.json`, `python -m release.claims pin`); every claim has an `endpoint_family`; ASPECT-MATCH-J24 is displayed with its quality-adjusted interval; new retired wording (AI early warning, "information available in fall 2024", hot-slope mechanism, inputs "available at the issue date") | `release/claims.py`, `claims.json`, `pins.json`, README block | E/W | moving any headline, vintage, endpoint family or the transfer decision fails CI even after `claims build` |
+| 4c | Release identity: `rc4-candidate`, corrects `5cdd039`; README release table; manuscript README; site ASOF sentence says "not a dated replay" | `pipeline/config.py`, `README.md`, `manuscript/README.md`, `site/js/app.js`, `DECISIONS.md` | W | |
+| 4d | External report discrepancy list (cover, working title, ecological conclusion, competition-rule passage) | `release/pdf-discrepancies.md`, `release/crosswalk.csv` X21–X24 | W | students decide wording |
+| 4e | v2 observation-level plant file `data/derived/v2/inat_postfire_research_cells.csv` (930 records with observer login, licence and cell; SHA-256 `0a300dee…`) **is present in the current main tree (`5cdd039`) and in history since `3a5fa8a`**. Not removed or rewritten; stewardship is a team decision | `README.md` | W | |
+| 5 | Round 4 reference package kept as delivered (scripts, results, reports, prototype) + an independent metric check | `experiments/round4/` | N | byte-identical to the ZIP manifest (test); `independent_check.py`: pooled OOF AUC 0.90857 vs 0.9086, fold min/max 0.87695/0.93684 vs 0.8769/0.9368, Chetamon AUC 0.6994 = 0.6994, 2,551 flagged, hash match |
+| 6 | Confirmation preflight (`freeze.py`), protocol template, placeholder guard, overlap rule | `experiments/confirmation/` | N | synthetic tests only; refuses outcomes, late assets, immature targets, backdated models, held-out leakage, unexcluded overlap, template values |
+
+## Round 4: seals and release comparison
+
+| | Deployed `5cdd039` | This branch |
+|---|---|---|
+| Eight-visit issue seal | `3d5877355c7c27911b91df6bebe640fdecbcc04ba0f9f4e8c17f6e1848e6cb9e` | `4a5ffe1990fb50472dc5fd3d95d835970be2e347554bb9d82d0fd60fb383d35e` (equals the seal the audit produced on macOS from the same patch: portable) |
+| Pick hash | `dc25c13d…` | `dc25c13d…` (unchanged) |
+| Issue cells / patches.csv / outcomes / patch outcomes | | byte-identical |
+| Selector hits | proposed 0, risk-only 0, severity 2; random access .32, severity .29 | unchanged |
+| `eight_visits_issue.json` size | 88,012 B | 143,357 B (full geometry added beside the ring) |
+
+Full production rebuild (`python -m pipeline.run`, 17 min 21 s on 4 cores) then
+`python -m release.compare_build compare site/data --target 5cdd039…`: **11 of 14 files byte-identical**, including
+`risk.bin` (no RF drift on the canonical platform), `report.json`, `eight_visits_issue.json` and `eight_visits_reveal.json`
+fail as expected. `python -m release.round4_diff` (narrow, allowlisted field comparison; nothing else relaxed) shows every
+changed field is one of the intended ones and nothing else moved: report.json 45 fields (release id/corrects, threshold
+IDs, eight-visit seal/rates/constrained/wording), issue 195 geometries + 195 rings that start at a different vertex
+(identical after normalization) + seal + wording, reveal 20 fields. Evidence: `release/evidence/round4-release-diff.json`.
+
+**Platform differences.** On this Linux host no RF diagnostic moved, so the audit's 143 macOS RF-only report differences
+could not be reproduced here. Release generation stays on the canonical Linux environment; no new tolerance was added
+and no JSON comparison was relaxed. The new seal matches the audit's macOS seal, so the canonical geometry is portable
+across the two platforms tested.
+
+## Round 4: commands
+
+```bash
+# inputs
+(cd /tmp/r4pkg && sha256sum -c MANIFEST.sha256)
+JASPER_PACKAGE=/path/to/Jasper_Project_Package python -m upstream.build_v3      # then git diff data/ (environment line only)
+# patch
+git apply --check visits.patch && git apply visits.patch
+python -c "from pathlib import Path; from pipeline.run import eight_visits; eight_visits(Path('site/data'))"
+python -I experiments/round4/reference/check_patch.py .
+PLAYWRIGHT_MODULE=$PWD/node_modules/playwright PATCHED_ROOT=$PWD/site node experiments/round4/reference/browser_patch.cjs
+# release
+python -m pipeline.run
+python -m release.claims build && python -m release.claims check      # `pin` only for a deliberate, ledgered change
+python -m pytest -q                                                   # 136 passed, 1 skipped, 1 deselected (slow)
+python -m release.compare_build verify site/data
+python -m release.compare_build compare site/data --target 5cdd0399cc6ef87972247178d3f1d4f405c468b7   # 11/14 identical
+python -m release.round4_diff --json release/evidence/round4-release-diff.json                        # ok
+python -m experiments.round4.independent_check > release/evidence/round4-independent-check.json
+node tests/site/exports.test.mjs && node tests/site/checks.mjs http://127.0.0.1:8000/ tests/check-output --no-links
+node tests/site/legacy62.mjs http://127.0.0.1:8000/
+```
+
+## Round 4: still open (team decisions)
+
+Manuscript wording and the PDF discrepancies; field protocol (observable footprint, K, spacing, cost, endpoint,
+verified fraction); confirmatory fire, custodian and source-availability evidence; stewardship of the v2
+observation-level file; which Round 4 experiments and whether the field-evidence prototype to maintain; release name,
+tag and deployment; AI-use disclosure under STEM Fellowship §6.2. Branded Safari, Firefox/WebKit (here) and physical
+devices untested.
+
 - **Round 3 candidate `rc3-candidate`** (this section, 10 Dec 2026): branch `claude/project-thread-l1t07m`,
   pull request for review. **Not merged, not deployed.**
 - **Published release `rc2-2026-12-10`**: public main `3a5fa8a6000943e49f1c2248f3651215034ef5dc` (squash of

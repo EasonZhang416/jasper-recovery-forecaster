@@ -1,7 +1,16 @@
 {
  "generated_by": "python -m release.claims build",
- "generated_from_commit": "9274f3a4c26c787f15ea3d4e5262e039302503a0",
+ "generated_from_commit": "4185b3e4d348a0b6c6c8220f866f711760fefae0",
  "note": "generated_from_commit is the commit checked out when the register was built; the register itself is verified against its artifacts in CI.",
+ "endpoint_families": {
+  "two_year_recovery_ratio": "bottom-quartile or continuous NBR recovery ratio, 2026 (Jasper) or 2024 (Chetamon), within severity class",
+  "absolute_nbr": "future NBR itself (challenger endpoint; see experiments/results/challengers_table.csv)",
+  "control_deficit": "control-adjusted greenness deficit (used by the eight-visit proxy endpoint)",
+  "first_summer_update": "model that also uses a year of regrowth images (2025); retrospective, never issued",
+  "later_forecast": "NDVI forecasts and their replays (FORECAST-BACKTEST, FORECAST-2030)",
+  "historical_rf": "archived 8 Dec manuscript random forest and other superseded values",
+  "exploratory_trip_policy": "eight-visit field-planning replay on a development fire (exploratory)"
+ },
  "claims": [
   {
    "id": "RETRO-J24-AUC",
@@ -17,8 +26,9 @@
    "issue_status": "retrospective reconstruction (not issued)",
    "uncertainty": "1,000 block-bootstrap resamples",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "classifier",
@@ -44,8 +54,9 @@
    "issue_status": "retrospective reconstruction",
    "uncertainty": "1,000 block-bootstrap resamples",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "regressor",
@@ -71,8 +82,9 @@
    "issue_status": "retrospective; inputs restricted, but perimeter and cell rule are later products",
    "uncertainty": "1,000 block-bootstrap resamples",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "as_of_fall_2024",
@@ -97,8 +109,9 @@
    "issue_status": "retrospective",
    "uncertainty": "none (point estimate)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "benchmarks",
@@ -127,8 +140,9 @@
    "issue_status": "retrospective",
    "uncertainty": "none (point estimate)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "spatial",
@@ -155,8 +169,9 @@
    "issue_status": "retrospective",
    "uncertainty": "per-strip range in report",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "stress_tests",
@@ -182,8 +197,9 @@
    "issue_status": "retrospective first-summer update; never issued and not a historical warning",
    "uncertainty": "none (point estimate)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "first_summer_update",
    "artifact": "site/data/report.json",
    "pointer": [
     "one_summer_comparison",
@@ -208,8 +224,9 @@
    "issue_status": "retrospective cross-fire test",
    "uncertainty": "1,000 block-bootstrap resamples (18 blocks)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "transfer",
@@ -236,8 +253,9 @@
    "issue_status": "retrospective",
    "uncertainty": "none",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "transfer",
@@ -264,8 +282,9 @@
    "issue_status": "retrospective",
    "uncertainty": "none",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "transfer",
@@ -292,8 +311,9 @@
    "issue_status": "retrospective adaptation experiment (not zero-shot)",
    "uncertainty": "none",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "site/data/report.json",
    "pointer": [
     "transfer",
@@ -319,8 +339,9 @@
    "issue_status": "retrospective replay; training transitions dated, population and some inputs later",
    "uncertainty": "paired 91-block bootstrap vs stage gain",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "later_forecast",
    "artifact": "site/data/report.json",
    "pointer": [
     "forecast",
@@ -352,8 +373,9 @@
    "issue_status": "retrospective replay",
    "uncertainty": "paired 91-block bootstrap",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "later_forecast",
    "artifact": "site/data/report.json",
    "pointer": [
     "forecast",
@@ -385,8 +407,9 @@
    "issue_status": "retrospective replay",
    "uncertainty": "4,000 paired 91-block bootstrap draws",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "later_forecast",
    "artifact": "site/data/report.json",
    "pointer": [
     "forecast",
@@ -419,8 +442,9 @@
    "issue_status": "retrospective replay",
    "uncertainty": "4,000 paired 91-block bootstrap draws",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "later_forecast",
    "artifact": "site/data/report.json",
    "pointer": [
     "forecast",
@@ -453,8 +477,9 @@
    "issue_status": "extrapolation (stages 5-6 untested)",
    "uncertainty": "none for this summary; cell bands are not joint intervals",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "later_forecast",
    "artifact": "site/data/report.json",
    "pointer": [
     "forecast",
@@ -480,8 +505,9 @@
    "issue_status": "retrospective association",
    "uncertainty": "200 block-bootstrap draws (4,000-draw sensitivity in the same file)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "experiments/results/challengers.json",
    "pointer": [
     "heat_load_ols",
@@ -506,9 +532,20 @@
    "vintage": "retrospective",
    "issue_status": "exploratory association",
    "uncertainty": "4,000 block-bootstrap draws",
+   "displayed_with": {
+    "pointer": [
+     "aspect_matching",
+     "with_exact_clear_obs_2024",
+     "mean"
+    ],
+    "value": 0.06641665254237288,
+    "lo": 0.0363709594859018,
+    "hi": 0.09385539408150972
+   },
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "experiments/results/challengers.json",
    "pointer": [
     "aspect_matching",
@@ -518,7 +555,7 @@
    "value": 0.0456892337164751,
    "lo": 0.012744609068705568,
    "hi": 0.07727472329684716,
-   "headline": "Matched north minus south recovery ratio +0.0457 (+0.0127 to +0.0773); clear-view imbalance reported beside it"
+   "headline": "Matched north minus south recovery ratio +0.0457 (+0.0127 to +0.0773); with 2024 clear-view days matched exactly (quality-adjusted) +0.0664 (+0.0364 to +0.0939)"
   },
   {
    "id": "HEAT-OLS-J24-CLEAROBS",
@@ -534,8 +571,9 @@
    "issue_status": "retrospective association (sensitivity)",
    "uncertainty": "200 block-bootstrap draws",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "experiments/results/challengers.json",
    "pointer": [
     "heat_load_ols",
@@ -561,8 +599,9 @@
    "issue_status": "exploratory association (sensitivity)",
    "uncertainty": "4,000 block-bootstrap draws",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "experiments/results/challengers.json",
    "pointer": [
     "aspect_matching",
@@ -588,8 +627,9 @@
    "issue_status": "diagnostic",
    "uncertainty": "none",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "two_year_recovery_ratio",
    "artifact": "experiments/results/challengers.json",
    "pointer": [
     "residual_moran",
@@ -615,8 +655,9 @@
    "issue_status": "exploratory demonstration; protocol not approved; not blinded",
    "uncertainty": "1,000 random draws per random selector",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "exploratory_trip_policy",
    "artifact": "experiments/results/eight_visits/scores.json",
    "pointer": [
     "selectors",
@@ -642,8 +683,9 @@
    "issue_status": "exploratory demonstration",
    "uncertainty": "1,000 seeded draws (Monte Carlo SE in the same file)",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "exploratory_trip_policy",
    "artifact": "experiments/results/eight_visits/scores.json",
    "pointer": [
     "random",
@@ -669,8 +711,9 @@
    "issue_status": "exploratory demonstration",
    "uncertainty": "1,000 random draws per random selector",
    "status": "current",
-   "release": "rc3-candidate",
+   "release": "rc4-candidate",
    "data_version": "v3",
+   "endpoint_family": "exploratory_trip_policy",
    "artifact": "experiments/results/eight_visits/scores.json",
    "pointer": [
     "selectors",
@@ -786,6 +829,22 @@
   {
    "pattern": "\\b0\\.595\\b",
    "why": "superseded transfer; cite LEGACY-TRANSFER-595 only as history"
+  },
+  {
+   "pattern": "(?:was|were) (?:actually )?available (?:at|by|on) (?:the )?issue (?:date|time)",
+   "why": "availability at issue needs a dated source record (experiments/issue_time.py)"
+  },
+  {
+   "pattern": "information available in fall 2024",
+   "why": "the fall-2024 model restricts input types; the perimeter, cell rule and harmonized products are later"
+  },
+  {
+   "pattern": "(?<!not an )(?<!no )\\bAI early[- ]warning",
+   "why": "the main model is a retrospective reconstruction; no warning was issued"
+  },
+  {
+   "pattern": "hot,? south-facing slopes recover more slowly",
+   "why": "the heat-load interval reaches zero once clear-view days are controlled; lead with the matched aspect result"
   }
  ]
 }

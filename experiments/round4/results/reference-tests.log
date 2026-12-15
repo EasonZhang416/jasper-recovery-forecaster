@@ -1,0 +1,8 @@
+test_freeze (test_reference.Boundaries.test_freeze) ... ok
+test_lock (test_reference.Boundaries.test_lock) ... ok
+test_polygon_order_and_hole (test_reference.Boundaries.test_polygon_order_and_hole) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

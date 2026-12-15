@@ -248,11 +248,32 @@ function startMain() {
       showError(`The map couldn't load (${e.message}).`);
       return false;
     }
+    let readyForTerrain = false, failedTiles = 0, onReady;
+    const styleReady = new Promise(resolve => { onReady = resolve; });
+    mapMain.once("load", onReady);
+    mapMain.once("style.load", onReady);
+    if (mapMain.getLayer("sat")) onReady();
+    const fallBack = () => {
+      if (failedTiles < 2 || state.basemap !== "satellite" || !readyForTerrain) return;
+      state.basemap = "terrain";
+      M.setBasemap(mapMain, state.basemap);
+      document.querySelectorAll("[data-basemap]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.basemap === state.basemap)));
+      $("#tile-message").hidden = false;
+      writeHash();
+    };
+    mapMain.on("error", e => {
+      if (e.sourceId === "sat" || String(e.error?.message).includes("tiles.maps.eox.at")) {
+        failedTiles++;
+        if (mapMain.getLayer("sat")) onReady();
+        fallBack();
+      } else console.error(e.error || e);
+    });
     G = M.makeGrid(R.grid, core.col, core.row);
-    await new Promise(res => mapMain.on("load", res));
+    await styleReady;
     M.addCells(mapMain, "cells", G);
     M.addPerimeter(mapMain, "perim", await D.json("perimeter_jasper.geojson"));
     M.setBasemap(mapMain, state.basemap);
+    readyForTerrain = true; fallBack();
     $("#map-loading")?.remove();
     if (previewOn) { $("#map-preview").remove(); previewOn = false; }
     if (Number.isFinite(state.cell)) mapMain.jumpTo({ center: [core.lon[state.cell], core.lat[state.cell]], zoom: 13.5 });
@@ -561,7 +582,7 @@ function renderMethods() {
   const bt1 = R.forecast.backtests.find(b => b.fire === "jasper" && b.origin === "fall 2025")["2026"];
   if (tab === "report") {
     const asof = R.as_of_fall_2024, arith = B.find(b => b.id === "arithmetic"), buf = sp.buffered.at(-1);
-    P.innerHTML = `<p class="summary">This is a reconstruction of one fire, built after the fact. Tested on parts of the burn it never saw, the model ranked a slow square above a normal one ${pctN(c.main.auc)} of the time (AUC ${c.main.auc.toFixed(3)}${ci(c.intervals.auc)}). Part of that comes from arithmetic: a rule with no model scores ${arith.auc.toFixed(2)}, and keeping training squares at least ${(buf.buffer_m / 1000).toLocaleString()} km from test squares lowers the score to ${buf.auc.toFixed(2)}. Using only inputs that were public by fall 2024 it scores ${asof.auc.toFixed(3)}. On a second fire it does clearly worse (AUC ${tr.class_main.chetamon.auc.toFixed(2)}), so it describes Jasper 2024 rather than fires in general.</p>
+    P.innerHTML = `<p class="summary">This is a reconstruction of one fire, built after the fact. Tested on parts of the burn it never saw, the model ranked a slow square above a normal one ${pctN(c.main.auc)} of the time (AUC ${c.main.auc.toFixed(3)}${ci(c.intervals.auc)}). Part of that comes from arithmetic: a rule with no model scores ${arith.auc.toFixed(2)}, and keeping training squares at least ${(buf.buffer_m / 1000).toLocaleString()} km from test squares lowers the score to ${buf.auc.toFixed(2)}. Limited to input types that were public by fall 2024, but scored on today's burn outline and square rule, it scores ${asof.auc.toFixed(3)}, so this is still not a dated replay. On a second fire it does clearly worse (AUC ${tr.class_main.chetamon.auc.toFixed(2)}), so it describes Jasper 2024 rather than fires in general.</p>
     <div class="stat-row">
       <div class="card stat"><div class="label">Ranks slow squares correctly (${term("auc", "AUC")})</div><div class="big-num">${c.main.auc.toFixed(3)}</div><div class="small">95% interval ${c.intervals.auc.lo.toFixed(3)}–${c.intervals.auc.hi.toFixed(3)}; logistic regression ${c.lr.auc.toFixed(3)}</div></div>
       <div class="card stat"><div class="label">Recovery explained (${term("r2", "R²")})</div><div class="big-num">${rg.main.r2.toFixed(2)}</div><div class="small">95% interval ${rg.intervals.r2.lo.toFixed(2)}–${rg.intervals.r2.hi.toFixed(2)}; linear regression ${rg.linear.r2.toFixed(2)}</div></div>
@@ -572,6 +593,9 @@ function renderMethods() {
     <div id="score-tables"></div>
     <div class="grid-2"><div id="cal"></div><div id="conf"></div></div>
     <h2>What mattered most</h2><div id="imp"></div>
+    <h2>Do north-facing slopes recover faster?</h2>
+    <p>Explore the same slopes through two satellites. Give each area equal weight and see what changes.
+    <a href="Slope-Lab.html">Open the experimental slope comparison</a> (2 MB, opens on demand).</p>
     <h2>How good is the forecast?</h2><div id="fcbt"></div>
     <h2>What the model can't tell you</h2>
     <ul>
@@ -814,6 +838,7 @@ $("#handle").onclick = () => openPanel($("#panel").classList.contains("collapsed
 const repHandle = document.querySelector("#panel-replant .handle");
 repHandle.onclick = () => { const p = $("#panel-replant"); p.classList.toggle("collapsed"); repHandle.setAttribute("aria-expanded", String(!p.classList.contains("collapsed"))); };
 document.querySelectorAll("[data-basemap]").forEach(b => b.onclick = async () => {
+  $("#tile-message").hidden = true;
   state.basemap = b.dataset.basemap; document.querySelectorAll("[data-basemap]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   if (previewOn) $("#map-preview").hidden = true;
   if (await startMain()) M.setBasemap(mapMain, state.basemap);

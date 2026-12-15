@@ -1,0 +1,16 @@
+endpoint,band,leaves,train,test
+slow_ratio,0,15,20899,5473
+slow_ratio,1,15,20085,5411
+slow_ratio,2,15,19766,5570
+slow_ratio,3,15,20538,5496
+slow_ratio,4,15,21394,5506
+absolute,0,15,20899,5473
+absolute,1,15,20085,5411
+absolute,2,15,19766,5570
+absolute,3,15,20538,5496
+absolute,4,15,21394,5506
+deficit,0,15,20899,5473
+deficit,1,15,20085,5411
+deficit,2,15,19766,5570
+deficit,3,15,20538,5496
+deficit,4,15,21394,5506

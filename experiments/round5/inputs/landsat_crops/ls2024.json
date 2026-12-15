@@ -1,0 +1,22 @@
+{
+ "features": [
+  {
+   "id": "LC09_L2SP_045023_20240904_02_T1",
+   "properties": {
+    "view:sun_azimuth": 158.89399985,
+    "view:sun_elevation": 41.95616268,
+    "datetime": "2024-09-04T18:47:34.660272Z",
+    "eo:cloud_cover": 11.55
+   }
+  },
+  {
+   "id": "LC09_L2SP_045023_20240819_02_T1",
+   "properties": {
+    "view:sun_azimuth": 155.41072269,
+    "view:sun_elevation": 47.15252046,
+    "datetime": "2024-08-19T18:47:34.365232Z",
+    "eo:cloud_cover": 2.75
+   }
+  }
+ ]
+}

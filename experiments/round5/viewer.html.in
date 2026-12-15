@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two slopes · Jasper evidence lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f0;color:#183635;font:15px/1.42 system-ui;margin:0}main,header{max-width:1260px;padding:18px 3.3%;margin:auto}header,nav,.line,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #c8d0c8;font-size:12px;letter-spacing:1.8px;text-transform:uppercase}header b{font-weight:850}h1{font:normal clamp(32px,4vw,58px)/1.03 Georgia;letter-spacing:-1.8px;margin:12px 0}h2{font:normal 24px Georgia;margin:0 0 8px}p{margin:7px 0 14px}.split{display:grid;grid-template-columns:1.28fr 1fr;gap:20px;margin-top:18px}small,.minor{font-size:13px}small{color:#42605b}.map{background:#0b292a;border-radius:15px;overflow:hidden;position:relative;color:white;align-self:start}.tools{padding:14px;background:#163a3c}.tools label{display:flex;gap:6px;align-items:center;font-size:13px}select,button{background:#fff;border:1px solid #bdc9bf;color:#193632;padding:9px 11px;border-radius:8px;min-height:40px;font:600 13px system-ui;max-width:100%}button{cursor:pointer}button:hover,#counter{background:#d2efd6}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e9a028;outline-offset:2px}input{accent-color:#ffb051;max-width:100%}canvas{display:block;width:100%}#scene{height:442px;touch-action:none;cursor:grab}.scale{font:12px system-ui;display:flex;gap:10px;align-items:center;padding:0 16px 12px}.scale i{height:8px;width:100px;border-radius:6px}.card{background:#fff;border:1px solid #d7ddd3;border-radius:15px;padding:20px;margin-bottom:12px}.row{display:grid;grid-template-columns:1fr 78px 1.35fr;gap:6px;align-items:center;border-bottom:1px solid #dbe2da;padding:10px 0;font-size:13px;font-variant-numeric:tabular-nums}.row b{font-size:20px}#note{padding:10px 12px;background:#f8f2de;border-left:3px solid #ca8032;font-size:14px;margin:12px 0 0}label{font-size:14px}#profile{height:112px}#pair{margin-top:12px}#ids{font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:5px 0}td:first-child,th:first-child{text-align:left}.n{color:#006b78}.s{color:#954100}details{padding:15px;border-top:1px solid #bbc7bd;max-width:900px}summary{cursor:pointer}.tools input{width:92px}.dim{color:#bbe0cd}#measure{margin-top:6px}#design{margin-left:4px}nav{border-top:1px solid #d5dbd4;padding-top:14px}#where{font-size:12px}.map button{background:#264c4d;color:white;border:1px solid #5a797a}.map button:hover{background:#35665d}.map select{padding:8px 5px}.hint{position:absolute;left:14px;top:84px;font:12px system-ui;pointer-events:none;background:#0b292acc;padding:4px 7px;border-radius:6px}
+@media(max-width:900px){.split{grid-template-columns:1fr}#scene{height:380px}.hint{display:none}.tools{padding:10px;gap:8px}.card{padding:14px}header{font-size:10px}#design{margin:4px 0}nav label{width:100%}.row{grid-template-columns:1fr 73px 1.1fr}main{padding-top:6px}.tools select{font-size:12px}.tools input{width:74px}}
+</style>
+<header><b>◢ &nbsp; Jasper &nbsp; / &nbsp; Evidence lab</b><span>Alberta · 2024 fire &nbsp; / &nbsp; Research preview</span></header>
+<main><h1>Do north-facing slopes recover faster?</h1>
+<p>Compare two satellites over the same burn. Change who gets equal weight, then inspect a pair where the average story breaks down.</p>
+<nav><label>Match on <select id="design"><option value="S2">Sentinel-2 + pre-fire history</option><option value="Landsat">Landsat within Jasper cohort</option><option value="dual">Both sensors</option><option value="balanced">Both + prior NDVI change</option><option value="dual_history">Both + longer baseline</option><option value="dual_start">Both + starting NBR</option></select></label>
+<label>Give equal weight to <select id="weight"><option value="0">Each pair</option><option value="1">Each spatial block</option></select></label></nav>
+<div class="split"><section class="map" aria-label="Terrain">
+<div class="tools"><select aria-label="Map layer" id="layer"><option value="swipe">NDVI · split view</option><option value="year">NDVI · single year</option><option value="ratio">Observed NBR recovery</option><option value="error">Model minus observed</option><option value="delta">Sentinel minus Landsat</option></select>
+<label>Year <select id="year"><option>2026</option><option>2025</option><option>2024</option><option>2023</option></select></label><button id="zoom">Focus pair</button></div>
+<canvas id="scene" aria-label="Draggable Jasper elevation model. Use rotation and tilt sliders for keyboard navigation. The selected pair is tabulated alongside."></canvas><span class="hint" id="hint"></span>
+<div class="scale"><span id="low"></span><i id="swatch"></i><span id="high"></span><span class="dim" id="unit"></span></div>
+<div class="tools"><label>Rotate<input id="turn" type="range" min="-180" max="180" value="-24"></label><label>Tilt<input id="tilt" type="range" min="0" max="68" value="42"></label><label>Split<input id="swipe" type="range" value="50"></label></div>
+<div class="tools"><small class="dim">100 m grid · UTM 11N · 3× vertical scale · drag to turn</small><button id="home">Reset view</button></div>
+</section>
+<section><div class="card"><div class="line"><h2>North minus south</h2><small id="counts"></small></div>
+<small>Mean difference &nbsp; / &nbsp; 95% block bootstrap interval</small><div id="stats" aria-live="polite"></div><p id="note"></p></div>
+<div class="card"><div class="line"><h2>Across the terrain</h2><span id="where"></span></div>
+<div class="line"><button id="prev" aria-label="Previous pair">←</button><button id="next">Next pair →</button><button id="counter">Find a reversal</button></div>
+<div id="pair" aria-live="polite"><div id="ids"></div><canvas id="profile" aria-label="Elevation sampled from the 100 metre grid along the line from N to S"></canvas><table id="data"></table></div>
+<small>Recovery ratio is the fraction of the initial NBR drop regained by 2026. Predictions are spatial holdouts within Jasper.</small></div></section></div>
+<details open><summary>How to read this comparison</summary>
+<p>Blue N and orange S mark slope <em>aspects</em>. The profile runs from N to S, regardless of compass direction. First pair is closest to the group’s mean Sentinel contrast. Reversal selects the next negative Sentinel contrast. The view exaggerates height and draws generalized cells. Maps use masked gray for missing values. Colors saturate at the legend limits.</p>
+<p>The pre-fire check uses the 2019–22 NDVI change, in different units from NBR recovery. Matching directly on this change forces balance by design. It cannot serve as an independent placebo afterward. The two sensors share terrain, seasons and a Sentinel-defined cohort. This comparison cannot establish tree survival or a causal slope effect.</p>
+<p>Source · supplied Jasper DEM and Sentinel-2 Aug 15–Sep 30 composites. USGS Landsat 8/9 Collection 2 Level 2 scenes from path 045 row 023, two dates per year for 2023, 2024 and 2026. Profile is a nearest-cell transect. Pair lists, date sensitivity, omissions and uncertainty methods are in Report B. Offline preview based on eecbe11.</p></details></main>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id),v=id=>$(id).value;
+const M={};for(const [k,b] of Object.entries(D.maps))M[k]=new Int16Array(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer);
+let idx=0,zoom=false,drag=null;const W=220,H=407,rad=Math.PI/180;
+const pairs=()=>D.pairs[v('design')],pair=()=>pairs()[idx].map(k=>D.cells[k]),fmt=n=>(n>0?'+':'')+n.toFixed(3);
+function stats(){
+ const s=k=>D.stats[v('design')+k][+v('weight')],m=s('ratio');
+ $('counts').textContent=m[4]+' pairs · '+m[3]+' blocks';
+ $('stats').innerHTML=[['Sentinel-2','ratio'],['Landsat','LR'],['Pre-fire NDVI','plac']].map(([n,k])=>{let a=s(k);return '<div class="row"><span>'+n+'</span><b>'+fmt(a[0])+'</b><span>'+fmt(a[1])+' to '+fmt(a[2])+'</span></div>'}).join('');
+ $('note').textContent=(s('LR')[1]<0?'Landsat’s interval includes zero. A typical block tells a weaker story than the pooled pairs.':'Both sensors favor north on average. Check whether the result holds across blocks.')+' '+(v('design')==='balanced'?'Prior change is matched by design.':s('plac')[1]>0?'North also gained more NDVI before the fire.':'The pre-fire check spans zero.');
+}
+function size(id){let c=$(id);c.width=Math.floor(c.clientWidth*1.5);c.height=Math.floor(c.clientHeight*1.5);let x=c.getContext('2d');x.scale(1.5,1.5);return [x,c.clientWidth,c.clientHeight]}
+function profile(){
+ let [a,b]=pair(),[g,w,h]=size('profile'),L=Math.hypot(a[0]-b[0],a[1]-b[1]),zs=Array.from({length:101},(_,i)=>M.z[Math.round(a[0]+(b[0]-a[0])*i/100)+W*Math.round(a[1]+(b[1]-a[1])*i/100)]);
+ let min=Math.min(...zs),max=Math.max(...zs);g.beginPath();zs.forEach((z,i)=>g.lineTo(14+(w-28)*i/100,76-46*(z-min)/Math.max(20,max-min)));g.lineWidth=2;g.strokeStyle='#21635d';g.stroke();g.lineTo(w-14,83);g.lineTo(14,83);g.fillStyle='#e3eee5';g.fill();g.fillStyle='#325852';g.font='12px system-ui';g.fillText(min+'–'+max+' m elevation',14,18);g.fillText('N',14,100);g.fillText('S',w-21,100);g.fillText((L/10).toFixed(2)+' km',w/2-24,100);
+ $('ids').textContent='Pair '+(idx+1)+'  ·  N #'+pairs()[idx][0]+'  /  S #'+pairs()[idx][1];
+ $('where').textContent=a[5].toFixed(3)+'° N   '+(-a[6]).toFixed(3)+'° W';
+ $('data').innerHTML='<tr><th>Cell measure</th><th class="n">North</th><th class="s">South</th><th>Difference</th></tr>'+[['Sentinel-2',2],['Landsat',3],['Model',4],['Slope °',7]].map(([label,i])=>'<tr><td>'+label+'</td><td>'+a[i].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td><td>'+fmt(a[i]-b[i])+'</td></tr>').join('');
+}
+const palettes=[['#824b31','#cb8652','#ece1aa','#83bb88','#188979','#07554b'],['#a84723','#df986a','#f8f3da','#69bec5','#16699b']];
+function draw(){
+ let [g,w,h]=size('scene'),[a,b]=pair(),r=+v('turn')*rad,t=+v('tilt')*rad,si=Math.sin(r),co=Math.cos(r),st=Math.sin(t),ct=Math.cos(t),layer=v('layer'),multi=layer==='swipe',isnd=multi||layer==='year',diff=['delta','error'].includes(layer);
+ let x0=zoom?(a[0]+b[0])/2:110,y0=zoom?(a[1]+b[1])/2:203,base=zoom?(M.z[a[0]+a[1]*W]+M.z[b[0]+b[1]*W])/2:1600;
+ let scale=zoom?Math.min(w,h)/(Math.max(25,Math.hypot(a[0]-b[0],a[1]-b[1])+14)):Math.min((w-38)/(W*Math.abs(co)+H*Math.abs(si)),(h-44)/((W*Math.abs(si)+H*Math.abs(co))*ct+55*st));
+ let z=M.z,cut=w*v('swipe')/100,proj=(x,y)=>[w/2+scale*((x-x0)*co-(y-y0)*si),h/2+scale*(((x-x0)*si+(y-y0)*co)*ct-(z[x+y*W]-base)*.03*st)];
+ let lo=diff?-.2:0,hi=diff?.2:isnd?.8:1,pal=palettes[+diff];$('low').textContent=lo;$('high').textContent=hi;$('swatch').style.background='linear-gradient(90deg,'+pal.join(',')+')';$('unit').textContent=diff?'ratio difference':isnd?'NDVI':'fraction regained';$('hint').textContent=multi?'2023  /  '+v('year'):isnd?'Summer '+v('year'):'Jasper · 2026';$('swipe').disabled=!multi;$('year').disabled=!isnd;
+ const colors=pal.map(c=>c.match(/\w\w/g).map(s=>parseInt(s,16))),lut=[];
+ for(let j=0;j<128;j++){let q=j/127*(colors.length-1),i=Math.min(colors.length-2,Math.floor(q));lut.push(Array.from({length:16},(_,l)=>'rgb('+colors[i].map((a,k)=>Math.round((a+(colors[i+1][k]-a)*(q-i))*(.57+.038*l))).join(',')+')'))}
+ let bins=Array.from({length:500},()=>[]),offset=(x0*si+y0*co),n=scale*1.48;
+ for(let i=0;i<z.length;i++){let x=i%W,y=i/W|0,depth=x*si+y*co;if(zoom&&Math.hypot(x-x0,y-y0)>110)continue;bins[Math.floor(depth+Math.max(0,-si*W)+Math.max(0,-co*H))].push(i)}
+ const V=M[isnd?v('year'):layer];
+ for(const bin of bins)for(let i of bin){
+   const x=i%W,y=i/W|0,[X,Y]=proj(x,y);if(X<-n||X>w+n||Y<-n||Y>h+n)continue;
+   let val=multi&&X<cut?M['2023'][i]:V[i],shade=Math.min(15,Math.max(0,Math.round(9+((z[i+1]-z[i-1]+z[i+W]-z[i-W])||0)/15)));
+   g.fillStyle=val===-32768?'rgb('+[48+shade*4,61+shade*4,65+shade*4]+')':lut[Math.max(0,Math.min(127,Math.round(127*(val*.001-lo)/(hi-lo))))][shade];
+   g.fillRect(X-n/2,Y-n/2,n,n+Math.min(2,scale*.3))
+ }
+ if(multi){g.fillStyle='#ffffffcf';g.fillRect(cut,0,1,h)}
+ const A=proj(a[0],a[1]),B=proj(b[0],b[1]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();
+ for(let [p,sign,label,col] of [[A,-1,'N','#006e83'],[B,1,'S','#a7430d']]){
+   let x=p[0]+sign*13,y=p[1]+sign*13;g.beginPath();g.moveTo(...p);g.lineTo(x,y);g.stroke();g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fillStyle=col;g.fill();g.stroke();g.fillStyle='white';g.font='bold 12px system-ui';g.fillText(label,x-4,y+4)
+ }
+ g.fillStyle='white';g.font='12px system-ui';let km=zoom?.5:5;g.fillRect(16,h-14,km*10*scale,2);g.fillText(km+' km · horizontal',16,h-21)
+}
+function render(){stats();profile();draw()}
+$('design').onchange=()=>{idx=0;render()};$('weight').onchange=stats;
+for(let id of ['layer','year','turn','tilt','swipe'])$(id).oninput=draw;
+function setZoom(b){zoom=b;$('zoom').textContent=b?'Full area':'Focus pair';draw()}
+$('zoom').onclick=()=>setZoom(!zoom);$('home').onclick=()=>{$('turn').value=-24;$('tilt').value=42;setZoom(false)};
+$('next').onclick=()=>{idx=(idx+1)%pairs().length;render()};$('prev').onclick=()=>{idx=(idx+pairs().length-1)%pairs().length;render()};
+$('counter').onclick=()=>{for(let i=0;i<pairs().length;i++){idx=(idx+1)%pairs().length;const [a,b]=pair();if(a[2]<b[2])break}setZoom(true);profile()};
+const c=$('scene');c.onpointerdown=e=>{drag=[e.clientX,e.clientY,+v('turn'),+v('tilt')];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;$('turn').value=drag[2]+.5*(e.clientX-drag[0]);$('tilt').value=drag[3]+.3*(e.clientY-drag[1]);draw()};c.onlostpointercapture=()=>drag=null;window.onresize=render;render()
+</script></html>

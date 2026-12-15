@@ -1,0 +1,18 @@
+inventory 302 missing 0 extras 1
+changed 0
+previous zip 6414aa5410927e5c4e35961fa41ad5e12dd8a81fb01cd0d0b7da8ed3d0de10ef
+archive 82 equal 56
+VERSION.json False
+native_delta 2 max abs nan other 2
+chetamon_outcome_support.csv True
+chetamon_outcome_support.json True
+inat_counts_by_block.csv True
+inat_counts_by_cell.csv True
+inat_counts_by_observer.csv True
+inat_counts_summary.json True
+confirm_delta 18 max abs 1.4551915228366852e-11 other 2
+q2_robust_delta 127 max abs 1.4551915228366852e-11 other 0
+seed_distance_delta 69 max abs 2.9103830456733704e-11 other 5
+report_delta 143 max abs 1.0 other 0
+eight_visits_issue_delta identical
+eight_visits_reveal_delta identical

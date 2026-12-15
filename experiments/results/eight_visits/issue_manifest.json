@@ -26,7 +26,7 @@
   "unverified": "fewer than half of the patch's cells have a verified outcome",
   "random_draws": 1000,
   "random_seed_base": 20261210,
-  "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are lower bounds (flagged)"
+  "travel_proxy": "straight-line distance from the visit cell to the nearest CanVec 2018 road or trail; the extract stops at 53.1 N, so northern Chetamon distances are upper bounds for the same complete road/trail network (flagged)"
  },
  "issue_date": "2023-10-31",
  "fire": "chetamon_2022",
@@ -166,7 +166,7 @@
  "outputs": {
   "issue_cells_csv": "70a4e7246b5fd4ef64bd56ee58df163b4da93da8dcfe0fc7c1f863928de3a265",
   "patches_csv": "07cad1f9ba51f4d17d0fe4907b608b81f80809975c322a3ef9be52078b3ca5bf",
-  "patches_geojson": "b511745916833cc3fd12111626a26b9fb077e4710696f8eeddf00e00a3aa08b7"
+  "patches_geojson": "828c468305b905b9038ecf955e5760bb15f8ad25b8df8cc3b181c9f6021791e7"
  },
  "picks": {
   "proposed": [

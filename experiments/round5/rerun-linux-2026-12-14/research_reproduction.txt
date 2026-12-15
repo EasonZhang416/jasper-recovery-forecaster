@@ -1,0 +1,27 @@
+byte-identical 89 of 106
+alternative_control.csv max abs numeric diff 0.000374 non-numeric cols differ []
+feature_shift.csv max abs numeric diff 2.22e-16 non-numeric cols differ []
+forecast.csv max abs numeric diff 1.11e-16 non-numeric cols differ []
+illumination.csv max abs numeric diff 1.83e-15 non-numeric cols differ []
+landsat_cells.csv.gz max abs numeric diff 6.11e-16 non-numeric cols differ []
+monitor_zero.csv max abs numeric diff 5.55e-17 non-numeric cols differ []
+outcome_shift.csv max abs numeric diff 2.22e-16 non-numeric cols differ []
+paired_brier.csv max abs numeric diff 1.39e-17 non-numeric cols differ []
+seed_identity.csv max abs numeric diff 3.26e-16 non-numeric cols differ []
+sensor_agreement.csv max abs numeric diff 8.88e-16 non-numeric cols differ []
+sensor_pairs.csv max abs numeric diff 6.66e-16 non-numeric cols differ []
+survey_draws.csv.gz max abs numeric diff 0 non-numeric cols differ []
+survey_holdout.csv.gz max abs numeric diff 6.66e-16 non-numeric cols differ []
+survey_paired.csv max abs numeric diff 5.55e-17 non-numeric cols differ []
+survey_predict.csv max abs numeric diff 5.55e-17 non-numeric cols differ []
+transfer.csv max abs numeric diff 2.67e-07 non-numeric cols differ []
+transfer_scores.csv max abs numeric diff 2.22e-16 non-numeric cols differ []
+['cell_id', 'alternate']
+alternate    0.000374
+dtype: float64
+transfer intercept    2.673238e-07
+slope        9.255645e-08
+dtype: float64
+mask 0 m: pixels identical True transform equal True crs True array sha 24e0d3f1f55ee728 file bytes differ (GeoTIFF encoding)
+mask 600 m: pixels identical True transform equal True crs True array sha d37e261409afeeab file bytes differ (GeoTIFF encoding)
+mask 1200 m: pixels identical True transform equal True crs True array sha 183c9b182013eedc file bytes differ (GeoTIFF encoding)

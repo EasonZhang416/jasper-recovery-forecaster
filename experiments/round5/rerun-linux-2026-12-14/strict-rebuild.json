@@ -1,0 +1,53 @@
+{
+ "a": "site/data",
+ "b": "$WORK/rebuilt2",
+ "verify_a": [],
+ "verify_b": [],
+ "layout": [],
+ "files": {
+  "core.bin": {
+   "status": "identical"
+  },
+  "recovery.bin": {
+   "status": "identical"
+  },
+  "risk.bin": {
+   "status": "identical"
+  },
+  "explain.bin": {
+   "status": "identical"
+  },
+  "forecast.bin": {
+   "status": "identical"
+  },
+  "scenarios.bin": {
+   "status": "identical"
+  },
+  "priority.bin": {
+   "status": "identical"
+  },
+  "chetamon.bin": {
+   "status": "identical"
+  },
+  "perimeter_jasper.geojson": {
+   "status": "identical"
+  },
+  "perimeter_chetamon.geojson": {
+   "status": "identical"
+  },
+  "hillshade.png": {
+   "status": "identical"
+  },
+  "eight_visits_issue.json": {
+   "status": "identical"
+  },
+  "eight_visits_reveal.json": {
+   "status": "identical"
+  },
+  "report.json": {
+   "status": "identical"
+  }
+ },
+ "ok": true,
+ "identical": true
+}

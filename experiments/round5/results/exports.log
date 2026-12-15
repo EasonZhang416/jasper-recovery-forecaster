@@ -1,0 +1,5 @@
+ok {"weights":{"risk":1,"seed":1,"access":1},"spread":true,"requested":500}: 500 selected, 7 tied at last score
+ok {"weights":{"risk":1,"seed":0,"access":0},"spread":false,"requested":500}: 500 selected, 1 tied at last score
+ok {"weights":{"risk":0,"seed":0,"access":1},"spread":false,"requested":500}: 500 selected, 10 tied at last score
+ok {"weights":{"risk":1,"seed":1,"access":1},"spread":true,"requested":100000}: 997 selected, 2 tied at last score
+export checks passed

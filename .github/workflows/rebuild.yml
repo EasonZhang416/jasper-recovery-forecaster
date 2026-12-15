@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       target_sha:
-        description: "Also compare the rebuild with this immutable commit's site/data (full 40-character SHA). The published release rc2-2026-12-10 is 3a5fa8a6000943e49f1c2248f3651215034ef5dc."
+        description: "Also compare the rebuild with this immutable commit's site/data (full 40-character SHA). For the 14 Dec 2026 rc4-candidate snapshot use eecbe11136442d0ef8fb4d3b7966fac09ec85e91."
         type: string
         default: ""
       experiments:

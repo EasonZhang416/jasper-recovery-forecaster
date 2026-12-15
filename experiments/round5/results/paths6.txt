@@ -1,0 +1,5 @@
+manuscript/README.md
+manuscript/first_full_run.py
+manuscript/legacy/outputs/archive_2026-12-08/q4_preds.csv.gz
+notebooks/first_full_run.ipynb
+tests/test_first_full_run.py

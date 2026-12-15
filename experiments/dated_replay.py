@@ -158,7 +158,8 @@ def cmd_lock(a) -> int:
         raise SystemExit("judge picks break the budget or the 500 m spacing rule")
     lock = {"judge": judge.get("name", "judge"), "picks": picks, "abstentions": EV.BUDGET - len(picks), "seal": seal,
             "lock_hash": IT.sha256_json({"picks": picks, "seal": seal})}
-    (run / "judge_lock.json").write_text(json.dumps(lock, indent=1) + "\n")
+    with (run / "judge_lock.json").open("x") as locked:
+        locked.write(json.dumps(lock, indent=1) + "\n")
     print(json.dumps(lock))
     return 0
 
@@ -182,6 +183,15 @@ def score(run: Path, outcome_dir: Path) -> dict:
         L = json.loads(lock.read_text())
         if L["seal"] != seal:
             raise SystemExit("judge lock belongs to another seal")
+        if L["lock_hash"] != IT.sha256_json({"picks": L["picks"], "seal": seal}):
+            raise SystemExit("judge record differs from its lock")
+        points = t.set_index("patch_id")[["visit_x", "visit_y"]]
+        picks = L["picks"]
+        if len(picks) > EV.BUDGET or len(set(picks)) != len(picks) or any(p not in idx for p in picks):
+            raise SystemExit("invalid locked selection")
+        coords = points.loc[picks].to_numpy(float)
+        if any(np.linalg.norm(a - b) < EV.MIN_SPACING_M for i, a in enumerate(coords) for b in coords[i + 1:]):
+            raise SystemExit("spacing violation in locked selection")
         res["judge"] = EV.score_picks([idx[p] for p in L["picks"]], t, po) | {"lock_hash": L["lock_hash"]}
     rnd = {k: [EV.score_picks([idx[p] for p in d], t, po) for d in draws] for k, draws in man["random_picks"].items()}
     summ = {k: EV.summarize_random(v) for k, v in rnd.items()}
@@ -205,11 +215,20 @@ def score(run: Path, outcome_dir: Path) -> dict:
     unc = {k: {"precision_lo": float(np.nanpercentile(v, 2.5)), "precision_hi": float(np.nanpercentile(v, 97.5))} for k, v in boot.items()}
     examples = _examples(t, po, res)
     po.to_csv(run / "patch_outcomes.csv", index=False)
+    # Round 4: every deployable policy against severity, constraint-matched random draws and the
+    # reveal-only feasible oracle under the SAME budget, spacing, coverage and mean-access cap.
+    from experiments import visit_budget as VB
+    budget = VB.compare(t.drop(columns="block"), po)
+    budget.to_csv(run / "budget.csv", index=False, float_format="%.10g")
+    constrained = VB.default_summary(budget) | {
+        "table": "budget.csv",
+        "site_random_access_draws_match": "the proposed rule's picks, by access tercile (counts per tercile), under spacing and budget only; they are not matched on the mean-access cap used here"}
     result = {**IT.EXPLORATORY, "seal": seal, "outcome_file": IT.sha256_file(outcome_dir / "outcomes.csv"),
               "outcome_qa": out.outcome_qa_reason.value_counts().to_dict(),
               "patches": {"count": int(len(t)), "useful": int(po.useful.sum()), "any_hit": int(po.any_hit.sum()),
                           "unverified": int(po.unverified.sum())},
               "selectors": res, "random": summ, "block_bootstrap_precision": unc, "examples": examples,
+              "constrained_comparison": constrained,
               "replication_unit": "one fire: no claim across fires is possible (fires, not cells, are the replication unit)",
               "reading": "Compare each selector with the random distributions and with each other; with one fire and 8 visits an advantage must clear the random spread and the block interval before it is called real."}
     (run / "scores.json").write_text(json.dumps(result, indent=1, default=float) + "\n")
@@ -236,7 +255,8 @@ def _examples(t, po, res) -> dict:
 
 def cmd_score(a) -> int:
     r = score(Path(a.run), Path(a.outcome_dir))
-    print(json.dumps({k: {kk: r["selectors"][k][kk] for kk in ("selected", "hits", "misses", "unverified", "precision_at_budget")}
+    print(json.dumps({k: {kk: r["selectors"][k][kk] for kk in ("requested", "selected", "verified", "hits", "misses", "unverified",
+                                                               "abstentions", "yield_per_requested", "precision_selected")}
                       for k in r["selectors"]}, indent=1))
     print(json.dumps({k: {kk: v[kk] for kk in ("hits_mean", "hits_mc_se", "hits_quantiles")} for k, v in r["random"].items()}, indent=1))
     return 0

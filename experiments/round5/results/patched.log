@@ -1,0 +1,25 @@
+..............................................s......................... [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_round3.py::test_curve_fallback_when_unidentified
+  $WORK/env/lib/python3.13/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+tests/test_round3.py::test_curve_fallback_when_unidentified
+  $WORK/env/lib/python3.13/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+tests/test_round3.py::test_curve_fallback_when_unidentified
+  $WORK/env/lib/python3.13/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_reordered_equivalent_polygon_has_the_same_canonical_serialization
+tests/test_round4.py::test_multipolygon_geometry_survives_issue_and_fallback_ring
+  $WORK/patched/experiments/eight_visits.py:282: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+    g = shapely.orient_polygons(transform(tf, polys[r.patch_id]).normalize())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+144 passed, 1 skipped, 1 deselected, 7 warnings in 180.95s (0:03:00)

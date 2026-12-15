@@ -82,6 +82,15 @@ def main(run: Path, odir: Path) -> int:
         hits = sum(useful[p] for p in picks)
         if hits != sc["selectors"][name]["hits"]:
             bad.append(f"hits {name}")
+        s_ = sc["selectors"][name]; sel = len(picks); req = s_["requested"]
+        unv = sum(len([i for i in t.set_index("patch_id").member_cell_ids[p].split() if int(i) in later.index])
+                  < len(t.set_index("patch_id").member_cell_ids[p].split()) / 2 for p in picks)
+        expect = {"selected": sel, "abstentions": req - sel, "unverified": unv, "verified": sel - unv,
+                  "yield_per_requested": hits / req if req else None, "precision_selected": hits / sel if sel else None,
+                  "precision_verified": hits / (sel - unv) if sel - unv else None}
+        for kk, vv in expect.items():
+            if (vv is None) != (s_.get(kk) is None) or (vv is not None and abs(vv - s_[kk]) > 1e-12):
+                bad.append(f"{kk} {name}")
         road = float(t.set_index("patch_id").road_m.reindex(picks).mean())
         if abs(road - sc["selectors"][name]["travel_mean_road_m"]) > 1e-6:
             bad.append(f"travel {name}")
@@ -89,7 +98,7 @@ def main(run: Path, odir: Path) -> int:
         hh = np.array([sum(useful[p] for p in d) for d in draws], float)
         if abs(hh.mean() - sc["random"][name]["hits_mean"]) > 1e-12:
             bad.append(f"random hits {name}")
-    out = {"checked": ["seal", "deterministic picks", "random draws from seeds", "patch outcomes", "hits", "travel proxy",
+    out = {"checked": ["seal", "deterministic picks", "random draws from seeds", "patch outcomes", "hits", "field rates", "travel proxy",
                        "random hit distributions"], "mismatches": bad,
            "eight_ids": {k_: v_ for k_, v_ in man["picks"].items()}}
     print(json.dumps(out, indent=1))
