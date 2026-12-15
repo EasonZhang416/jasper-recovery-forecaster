@@ -1,0 +1,19 @@
+ok  jasper_100m_forest_cells_analysis.csv  sha256 bc5b378c8dd0…  (from $JASPER_PACKAGE/../Jasper_Project_Package/data/jasper_100m_forest_cells_analysis.csv)
+ok  transfer_test/transfer_test_cells_jasper2024_chetamon2022.csv  sha256 bcc44f9e7104…  (from $JASPER_PACKAGE/../Jasper_Project_Package/data/transfer_test/transfer_test_cells_jasper2024_chetamon2022.csv)
+running q2.py …
+    done in 29.0 s
+running q4.py …
+    done in 959.3 s
+running q45.py …
+    done in 146.6 s
+running q1.py …
+    done in 0.9 s
+
+86 of 86 report numbers match at the precision the report prints them.
+q2.log identical to archived rerun: True
+q4.log identical to archived rerun: True
+q45.log identical to archived rerun: True
+q1.log identical to archived rerun: True
+shap_imp.csv vs 8 Dec original: {'byte_identical': True}
+q4_preds.csv vs 8 Dec original: {'rows': 27448, 'same_cells_in_same_order': True, 'max_abs_prob_difference': 3.3306690738754696e-16}
+exit 0
