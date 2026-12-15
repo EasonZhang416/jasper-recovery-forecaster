@@ -1,0 +1,16 @@
+{
+  "status": "DRAFT_NO_OUTCOMES",
+  "heldout_fire": "K21001",
+  "mode": "historical_replay",
+  "issue_date": "2022-10-31",
+  "training_fire_candidates": [
+    "K20637"
+  ],
+  "target_mature_by": "2022-10-31",
+  "cohort": "100m fixed grid, prefire forest and initial severity only",
+  "window": "Aug 15 through Sep 30",
+  "evaluation": "paired S minus N, block means and matched-pair means both required",
+  "secondary": "year-4 control deficit, same K and cost as severity",
+  "inputs_sha256": "41e65db6ebd1ace1941f7b466363eecfab5f6d3dd2abd9bfd1b87cdafcad0bf0",
+  "student_approval": null
+}

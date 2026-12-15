@@ -1,0 +1,87 @@
+id,question,what,report_8dec,rerun,rerun_rounded,match
+Q2-n,Q2,Cells in the regression,27448,27448,27448,True
+Q2-HLI,Q2,"Heat load effect on RR, per SD",-0.028,-0.0278,-0.028,True
+Q2-HLI-lo,Q2,"  95% block-bootstrap CI, low",-0.042,-0.0421,-0.042,True
+Q2-HLI-hi,Q2,"  95% block-bootstrap CI, high",-0.013,-0.0125,-0.013,True
+Q2-R2,Q2,Adjusted R² (RR),0.197,0.197,0.197,True
+Q2-MORAN,Q2,Moran's I of residuals (RR),0.7,0.703,0.7,True
+Q2-NDVI,Q2,"Pre-fire NDVI effect on RR, per SD",-0.05,-0.0496,-0.05,True
+Q2-SLOPE,Q2,"Slope effect on RR, per SD",0.02,0.02,0.02,True
+Q2-SEED,Q2,"Seed-source distance effect on RR, per SD",0.079,0.0787,0.079,True
+Q2-DEF-R2,Q2,Adjusted R² (adjusted deficit),0.218,0.218,0.218,True
+Q2-DEF-HLI,Q2,Heat load effect on adjusted deficit,0.012,0.0118,0.012,True
+Q2-DEF-HLI-lo,Q2,  CI low,0.003,0.003,0.003,True
+Q2-DEF-HLI-hi,Q2,  CI high,0.019,0.0194,0.019,True
+Q2-DEF-TWI,Q2,Wetness (TWI) effect on adjusted deficit,-0.015,-0.0149,-0.015,True
+Q2-DEF-TWI-lo,Q2,  CI low,-0.019,-0.0192,-0.019,True
+Q2-DEF-TWI-hi,Q2,  CI high,-0.011,-0.0107,-0.011,True
+Q2-DEF-DNBR,Q2,Severity (dNBR) effect on adjusted deficit,0.034,0.0338,0.034,True
+Q2-DEF-ELEV,Q2,Elevation effect on adjusted deficit,-0.017,-0.0167,-0.017,True
+Q2-NS,Q2 (Final),"North minus south RR, all burned",0.07,0.07,0.07,True
+Q2-NS-lo,Q2 (Final),  CI low,0.025,0.025,0.025,True
+Q2-NS-hi,Q2 (Final),  CI high,0.131,0.131,0.131,True
+Q2-NS-p,Q2 (Final),  bootstrap p,0.006,0.006,0.006,True
+Q3-R2,Q3,Adjusted R² with 2025 CMI anomaly (RR),0.245,0.245,0.245,True
+Q3-DEF-R2,Q3,Adjusted R² with 2025 CMI anomaly (deficit),0.247,0.247,0.247,True
+Q3-BETA,Q3,"2025 CMI anomaly effect on RR, per SD",0.087,0.0868,0.087,True
+Q3-lo,Q3,  CI low,0.055,0.0554,0.055,True
+Q3-hi,Q3,  CI high,0.118,0.1183,0.118,True
+Q3-R-ELEV,Q3,Correlation of 2025 CMI anomaly with elevation,0.84,0.84,0.84,True
+Q4-n,Q4,Cells with complete inputs,27448,27448,27448,True
+Q4-POS,Q4,Share lagging,0.25,0.2498907024191198,0.25,True
+Q4-RF-AUC,Q4,Random forest AUC (block CV),0.881,0.881,0.881,True
+Q4-RF-MIN,Q4,  fold AUC low,0.85,0.85,0.85,True
+Q4-RF-MAX,Q4,  fold AUC high,0.912,0.912,0.912,True
+Q4-RF-REC,Q4,  recall,0.726,0.726,0.726,True
+Q4-RF-PREC,Q4,  precision,0.612,0.612,0.612,True
+Q4-RF-F1,Q4,  F1,0.664,0.664,0.664,True
+Q4-RF-FLAG,Q4,  share flagged,0.296,0.296,0.296,True
+Q4-RF-TOP25,Q4,  lagging cells found in top 25%,0.66,0.657,0.66,True
+Q4-LR-AUC,Q4,Logistic regression AUC (block CV),0.812,0.812,0.812,True
+Q4-LR-MIN,Q4,  fold AUC low,0.788,0.788,0.788,True
+Q4-LR-MAX,Q4,  fold AUC high,0.852,0.852,0.852,True
+Q4-LR-REC,Q4,  recall,0.73,0.73,0.73,True
+Q4-LR-PREC,Q4,  precision,0.507,0.507,0.507,True
+Q4-LR-F1,Q4,  F1,0.599,0.599,0.599,True
+Q4-LR-FLAG,Q4,  share flagged,0.36,0.36,0.36,True
+Q4-LR-TOP25,Q4,  lagging cells found in top 25%,0.58,0.576,0.58,True
+Q4-RANDOM,Q4,RF AUC with a random (non-spatial) split,0.918,0.918,0.918,True
+Q4-Q20-RF,Q4,"RF AUC, 20% cut-off",0.887,0.887,0.887,True
+Q4-Q33-RF,Q4,"RF AUC, 33% cut-off",0.873,0.873,0.873,True
+Q4-Q20-LR,Q4,"LR AUC, 20% cut-off",0.829,0.829,0.829,True
+Q4-Q33-LR,Q4,"LR AUC, 33% cut-off",0.792,0.792,0.792,True
+Q4-NONBR-RF,Q4,RF AUC without NBR 2023/2024 inputs,0.863,0.863,0.863,True
+Q4-NONBR-LR,Q4,LR AUC without NBR 2023/2024 inputs,0.756,0.756,0.756,True
+Q4-R2-DEF-RF,Q4,RF R² for adjusted deficit,0.58,0.577,0.58,True
+Q4-R2-DEF-LIN,Q4,Linear R² for adjusted deficit,0.4,0.403,0.4,True
+Q4-R2-RR-RF,Q4,RF R² for RR,0.58,0.576,0.58,True
+Q4-R2-RR-LIN,Q4,Linear R² for RR,0.32,0.318,0.32,True
+Q4-SHAP-HLI,Q4,Heat load rank in SHAP importance (of 15),11,11,11,True
+Q4-SHAP-TOP,Q4,Top SHAP input is pre-fire NBR (1 = yes),1,1,1,True
+TR-n,Transfer,Chetamon cells,4797,4797,4797,True
+TR-J-RF,Transfer,Jasper block-CV RF AUC (10 inputs),0.854,0.854,0.854,True
+TR-J-LR,Transfer,Jasper block-CV LR AUC (10 inputs),0.716,0.716,0.716,True
+TR-C-RF,Transfer,Chetamon RF AUC,0.595,0.596,0.596,False
+TR-C-RF-REC,Transfer,  recall,0.759,0.759,0.759,True
+TR-C-RF-PREC,Transfer,  precision,0.279,0.28,0.28,False
+TR-C-RF-F1,Transfer,  F1,0.408,0.409,0.409,False
+TR-C-RF-FLAG,Transfer,  share flagged,0.68,0.679,0.68,True
+TR-C-LR,Transfer,Chetamon LR AUC,0.568,0.568,0.568,True
+TR-C-LR-REC,Transfer,  recall,0.828,0.828,0.828,True
+TR-C-LR-PREC,Transfer,  precision,0.272,0.272,0.272,True
+TR-C-LR-F1,Transfer,  F1,0.41,0.41,0.41,True
+TR-C-LR-FLAG,Transfer,  share flagged,0.76,0.761,0.76,True
+TR-DEF-r,Transfer,"Deficit model, predicted vs observed r",0.57,0.569,0.57,True
+TR-DEF-R2,Transfer,Deficit model R² on Chetamon,-0.2,-0.197,-0.2,True
+TR-DEF-BIAS,Transfer,Deficit model mean bias,-0.06,-0.0621,-0.06,True
+TR-C-RR,Transfer,Chetamon median RR two summers out,0.23,0.227,0.23,True
+TR-C-DNBR,Transfer,Chetamon median dNBR,589,589.453,589,True
+TR-C-SEED,Transfer,Chetamon median seed distance (m),120,120.0,120,True
+Q5-CELLS,Q5 (spot check),Cells with records,311,311,311,True
+Q5-REC,Q5 (spot check),Records,930,930,930,True
+Q5-INTRO-LAG,Q5 (spot check),"Introduced share, lagging cells",0.152,0.152,0.152,True
+Q5-INTRO-OTH,Q5 (spot check),"Introduced share, other cells",0.091,0.091,0.091,True
+Q5-INTRO-p,Q5 (spot check),  chi-square p,0.017,0.017,0.017,True
+Q5-TREE-LAG,Q5 (spot check),"Tree share, lagging cells",0.025,0.025,0.025,True
+Q5-TREE-OTH,Q5 (spot check),"Tree share, other cells",0.044,0.044,0.044,True
+Q5-TREE-p,Q5 (spot check),  chi-square p,0.29,0.289,0.29,True

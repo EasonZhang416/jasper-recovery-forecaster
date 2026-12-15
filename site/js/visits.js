@@ -6,6 +6,7 @@ import * as D from "./data.js";
 import * as K from "./charts.js";
 
 const $ = s => document.querySelector(s);
+let revision = 0;
 let I = null, picks = [], lock = null, reveal = null, busy = false;
 
 async function sha256(text) {
@@ -79,6 +80,7 @@ function render() {
   ${reveal ? results() : ""}
   <h2>The patches</h2>${list()}`;
   body.querySelectorAll("input[data-i]").forEach(c => c.onchange = e => {
+    revision++;
     const i = +e.target.dataset.i;
     if (e.target.checked) {
       const near = tooClose(i);
@@ -90,15 +92,20 @@ function render() {
   });
   $("#v-lock").onclick = async () => {
     const ids = picks.map(i => I.patches[i].patch_id).sort();
-    lock = { ids, hash: await sha256(JSON.stringify({ picks: ids, seal: I.seal })) };
+    const ticket = ++revision;
+    const hash = await sha256(JSON.stringify({ picks: ids, seal: I.seal }));
+    if (ticket !== revision) return;
+    lock = { ids, hash };
     render(); $("#v-reveal")?.focus();
   };
   $("#v-reveal").onclick = async () => {
+    const ticket = revision;
     if (busy) return; busy = true; $("#v-status").textContent = "Loading outcomes…";
     try {
-      const next = await D.json("eight_visits_reveal.json");
+      const next = await D.verifiedVisit("eight_visits_reveal.json");
+      if (ticket !== revision) return;
       if (next.seal !== I.seal) throw new Error("Issue and outcome versions differ");
-      reveal = next;
+      reveal = { ...next, selectors: { ...next.selectors } };
       const P = reveal.patches, mine = lock.ids;
       const hits = mine.filter(p => P[p].useful).length, unv = mine.filter(p => P[p].unverified).length;
       reveal.selectors.judge = { selected: mine.length, requested: 8, verified: mine.length - unv, hits, unverified: unv, misses: mine.length - hits - unv,
@@ -110,10 +117,10 @@ function render() {
       $("#v-dist").appendChild(K.figure({ title: "Useful visits found by 1,000 random picks matched on access", chart: K.bars(Object.entries(d).map(([k, v]) => ({ label: `${k} useful`, v: v / 1000 })), { max: 1, digits: 2, valueLabel: "share of random draws" }),
         source: "Random picks obey the same budget, spacing and candidate patches as every other selector; seeds are saved in the run manifest." }));
       $("#v-dist").closest("main")?.querySelector("h2")?.focus?.();
-    } catch (e) { $("#v-status").textContent = "The outcomes could not be loaded. Try again."; }
+    } catch (e) { if (ticket !== revision) return; $("#v-status").textContent = "The outcomes could not be loaded. Try again."; }
     busy = false;
   };
-  $("#v-reset").onclick = () => { picks = []; lock = null; reveal = null; render(); };
+  $("#v-reset").onclick = () => { revision++; busy = false; picks = []; lock = null; reveal = null; render(); };
   $("#v-dl").onclick = () => {
     const fc = { type: "FeatureCollection", name: "chetamon22_green_patches_issue_" + I.issue_date,
       metadata: { status: I.status, why: I.why, issue_date: I.issue_date, fire: I.fire, seal: I.seal, crs: "EPSG:4326", axis_order: "[longitude, latitude]",
@@ -140,7 +147,7 @@ export async function show() {
   const body = $("#visits-body");
   if (!I) {
     body.innerHTML = `<p role="status">Loading the patches…</p>`;
-    try { I = await D.json("eight_visits_issue.json"); } catch (e) { body.innerHTML = `<p role="alert">The patches could not be loaded. Reload the page to try again.</p>`; return; }
+    try { I = await D.verifiedVisit("eight_visits_issue.json"); } catch (e) { body.innerHTML = `<p role="alert">The patches could not be loaded. Reload the page to try again.</p>`; return; }
   }
   render();
 }

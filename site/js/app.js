@@ -248,11 +248,32 @@ function startMain() {
       showError(`The map couldn't load (${e.message}).`);
       return false;
     }
+    let readyForTerrain = false, failedTiles = 0, onReady;
+    const styleReady = new Promise(resolve => { onReady = resolve; });
+    mapMain.once("load", onReady);
+    mapMain.once("style.load", onReady);
+    if (mapMain.getLayer("sat")) onReady();
+    const fallBack = () => {
+      if (failedTiles < 2 || state.basemap !== "satellite" || !readyForTerrain) return;
+      state.basemap = "terrain";
+      M.setBasemap(mapMain, state.basemap);
+      document.querySelectorAll("[data-basemap]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.basemap === state.basemap)));
+      $("#tile-message").hidden = false;
+      writeHash();
+    };
+    mapMain.on("error", e => {
+      if (e.sourceId === "sat" || String(e.error?.message).includes("tiles.maps.eox.at")) {
+        failedTiles++;
+        if (mapMain.getLayer("sat")) onReady();
+        fallBack();
+      } else console.error(e.error || e);
+    });
     G = M.makeGrid(R.grid, core.col, core.row);
-    await new Promise(res => mapMain.on("load", res));
+    await styleReady;
     M.addCells(mapMain, "cells", G);
     M.addPerimeter(mapMain, "perim", await D.json("perimeter_jasper.geojson"));
     M.setBasemap(mapMain, state.basemap);
+    readyForTerrain = true; fallBack();
     $("#map-loading")?.remove();
     if (previewOn) { $("#map-preview").remove(); previewOn = false; }
     if (Number.isFinite(state.cell)) mapMain.jumpTo({ center: [core.lon[state.cell], core.lat[state.cell]], zoom: 13.5 });
@@ -572,6 +593,9 @@ function renderMethods() {
     <div id="score-tables"></div>
     <div class="grid-2"><div id="cal"></div><div id="conf"></div></div>
     <h2>What mattered most</h2><div id="imp"></div>
+    <h2>Do north-facing slopes recover faster?</h2>
+    <p>Explore the same slopes through two satellites. Give each area equal weight and see what changes.
+    <a href="Slope-Lab.html">Open the experimental slope comparison</a> (2 MB, opens on demand).</p>
     <h2>How good is the forecast?</h2><div id="fcbt"></div>
     <h2>What the model can't tell you</h2>
     <ul>
@@ -814,6 +838,7 @@ $("#handle").onclick = () => openPanel($("#panel").classList.contains("collapsed
 const repHandle = document.querySelector("#panel-replant .handle");
 repHandle.onclick = () => { const p = $("#panel-replant"); p.classList.toggle("collapsed"); repHandle.setAttribute("aria-expanded", String(!p.classList.contains("collapsed"))); };
 document.querySelectorAll("[data-basemap]").forEach(b => b.onclick = async () => {
+  $("#tile-message").hidden = true;
   state.basemap = b.dataset.basemap; document.querySelectorAll("[data-basemap]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   if (previewOn) $("#map-preview").hidden = true;
   if (await startMain()) M.setBasemap(mapMain, state.basemap);

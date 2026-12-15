@@ -1,0 +1,258 @@
+{
+ "repo": {
+  "sha": "eecbe11136442d0ef8fb4d3b7966fac09ec85e91",
+  "tree": "7f64b9a6184f052d22cdfd02dc021ec105e999de",
+  "base": "eecbe11136442d0ef8fb4d3b7966fac09ec85e91",
+  "claims": 24
+ },
+ "pr4": {
+  "sha": "cae1eca78d225d11b7d31612d29873d209be0c75",
+  "tree": "8bb8288bc94dd76fdc07ca9062575a2ff5efe70f",
+  "base": "eecbe11136442d0ef8fb4d3b7966fac09ec85e91",
+  "claims": 30
+ },
+ "pr6": {
+  "sha": "2e53f2c71fab13a69587fa3f3819017b829ea827",
+  "tree": "0d903362ffcab667fd8d07856ecbffdb63a6defb",
+  "base": "5cdd0399cc6ef87972247178d3f1d4f405c468b7",
+  "claims": 24
+ },
+ "branches": [
+  "origin/HEAD eecbe11136442d0ef8fb4d3b7966fac09ec85e91",
+  "origin/claude/project-thread-07mcoh cae1eca78d225d11b7d31612d29873d209be0c75",
+  "origin/claude/project-thread-gy6e0i 5444b3a22c088791872b5b036e8a242a08f397e2",
+  "origin/claude/project-thread-kp3iga 9ebe51e7024567717474a5f71d46a4a0ed4c286a",
+  "origin/claude/project-thread-l1t07m 54b7c1440b9dbf8aeecd250e836c83ea292aecf3",
+  "origin/claude/project-thread-ljcat8 0e24546dc0ca61dc6cca7a1a5fb653df93f82a82",
+  "origin/claude/project-thread-on0u3e 2e53f2c71fab13a69587fa3f3819017b829ea827",
+  "origin/main eecbe11136442d0ef8fb4d3b7966fac09ec85e91"
+ ],
+ "PR": [
+  {
+   "number": 6,
+   "state": "open",
+   "merged_at": null,
+   "title": "Colab notebook: rerun the 8 Dec \"first full run\" and check every number",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/6",
+   "head": "2e53f2c71fab13a69587fa3f3819017b829ea827"
+  },
+  {
+   "number": 5,
+   "state": "closed",
+   "merged_at": "2026-12-14T14:20:35Z",
+   "title": "Round 4: visit-patch fixes, field metrics, release reconciliation (rc4-candidate)",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/5",
+   "head": "0e24546dc0ca61dc6cca7a1a5fb653df93f82a82"
+  },
+  {
+   "number": 4,
+   "state": "open",
+   "merged_at": null,
+   "title": "Manuscript follow-ups: confirm Q2\u2013Q4/transfer, 2025 update, lag-risk map, Q2 robustness, seed sign, severity-standardized transfer, heat-load SHAP",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/4",
+   "head": "cae1eca78d225d11b7d31612d29873d209be0c75"
+  },
+  {
+   "number": 3,
+   "state": "closed",
+   "merged_at": "2026-12-10T19:48:37Z",
+   "title": "Round 3 candidate: claim register, release gates, dated replay and eight-visit demo",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/3",
+   "head": "54b7c1440b9dbf8aeecd250e836c83ea292aecf3"
+  },
+  {
+   "number": 2,
+   "state": "closed",
+   "merged_at": "2026-12-10T02:44:48Z",
+   "title": "Second-audit corrections: release candidate rc2-2026-12-10",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/2",
+   "head": "5444b3a22c088791872b5b036e8a242a08f397e2"
+  },
+  {
+   "number": 1,
+   "state": "closed",
+   "merged_at": "2026-12-09T15:14:30Z",
+   "title": "Fix all 37 audit findings",
+   "html_url": "https://github.com/EasonZhang416/jasper-recovery-forecaster/pull/1",
+   "head": "9ebe51e7024567717474a5f71d46a4a0ed4c286a"
+  }
+ ],
+ "live": [
+  [
+   "css/app.css",
+   15258,
+   "6012f1c499e6f9abf9e83c2666151ae9e89969b60925b532d8cd0887e30ade9f",
+   true
+  ],
+  [
+   "data/chetamon.bin",
+   101860,
+   "615608a5b9797d7c78a83de72fbed2b35b728ab7bfa10c1b28ed6799d2b715e3",
+   true
+  ],
+  [
+   "data/core.bin",
+   466916,
+   "40fe8da67216c86114a62270c32a9133ff1e265e87abd6c7927b7017bda02c2c",
+   true
+  ],
+  [
+   "data/eight_visits_issue.json",
+   143357,
+   "37a9811316e4ca175eefea64ba6e5e5808d42a812cc38fd126bcf9f929d14ef1",
+   true
+  ],
+  [
+   "data/eight_visits_reveal.json",
+   23990,
+   "3200cf086206146f9e652218781f2effa09d95f9aabf912bf2c35835669ea415",
+   true
+  ],
+  [
+   "data/explain.bin",
+   988776,
+   "d6967ee62fc8e989ffe6f191793908664c89755c35c1fd96d3702147c16d1c21",
+   true
+  ],
+  [
+   "data/forecast.bin",
+   659184,
+   "3d21e8a71fa28d28a6f7557fa5c82bcd1357df11c2547cfa301841098303ab92",
+   true
+  ],
+  [
+   "data/hillshade.png",
+   865377,
+   "cb4128d4ca5d38622d7cdb5e2cb41b89a5e48058dd2368298c3b73570d10542f",
+   true
+  ],
+  [
+   "data/manifest.json",
+   22648,
+   "9f222e277469eeaf774a07287d3c3ba6ce644e7fa06d085c18de5665ff44deaf",
+   true
+  ],
+  [
+   "data/perimeter_chetamon.geojson",
+   61510,
+   "0b4fc0442b721a1739d8b9d429cfd786d865c627cc2af96ee2d1e8f61d4f09ca",
+   true
+  ],
+  [
+   "data/perimeter_jasper.geojson",
+   171484,
+   "f0d8779f783e6935cd14f26fcc26c6821374867c33c38283cb203cf13ef4ab4b",
+   true
+  ],
+  [
+   "data/priority.bin",
+   384520,
+   "3e8e6269120bf7c4c448f21128e5f795212f32a6f20d54e19f9c12a2b9f1a3c7",
+   true
+  ],
+  [
+   "data/recovery.bin",
+   1263436,
+   "12a1b9c6c0577f46619e1086abafeb6702f5251b851c87c55bd579c178945534",
+   true
+  ],
+  [
+   "data/report.json",
+   71823,
+   "7136390ebef148a32feadb256f1cb158f25a1d58ec7a7189618cee36004ee41f",
+   true
+  ],
+  [
+   "data/risk.bin",
+   357064,
+   "a72aacc11207bba704e27c5537bf51a57ab0950959c487fea41c870b3d6d432f",
+   true
+  ],
+  [
+   "data/scenarios.bin",
+   219732,
+   "fecd5ed0094295c5046ed3859099140a43cd893c514335756e4ce4a49afdce28",
+   true
+  ],
+  [
+   "img/map-preview.webp",
+   103298,
+   "6151d898b721cd8a4aea9b199b2567999a104a1015f1582df204e5f5c6dbefe5",
+   true
+  ],
+  [
+   "index.html",
+   5062,
+   "e9c22318349530f11126281fdd3847f15f846197bda9e540849254a39ffc95f6",
+   true
+  ],
+  [
+   "js/app.js",
+   72206,
+   "52e4d4c670bd629ea21d22837a1f55d62d243b9d95f92a2c2178dc4e0f3baeb1",
+   true
+  ],
+  [
+   "js/charts.js",
+   12240,
+   "b7f8442ac1c946d301b8dd88e96f4931db37fed2aa78fe3c5748e193a2bc3c7f",
+   true
+  ],
+  [
+   "js/colour.js",
+   1724,
+   "572b15dc4e225ee7fa6f900401d506c81eeaa2331f3d1cdc4e40cd2f4babf3d7",
+   true
+  ],
+  [
+   "js/data.js",
+   2575,
+   "25178476383741d4c4e686e0a58d4fbc8c5693dccc94957c0ef01707f4161099",
+   true
+  ],
+  [
+   "js/exports.js",
+   5153,
+   "6b9c2a1a92cc0b449c5509b476c8287866737d335046dd614f4feb438501af1d",
+   true
+  ],
+  [
+   "js/map.js",
+   9638,
+   "fa787b9bd235f7766565159f0ae21c417c8644504de985cce5893dfab1a5506b",
+   true
+  ],
+  [
+   "js/text.js",
+   4527,
+   "7cf441f4012b31ff7218ae0fb1c272c253697b333be092ff0ac1e807e88b56d9",
+   true
+  ],
+  [
+   "js/visits.js",
+   12858,
+   "b17a257d27c5046676f73be274692836d16ed463f3f66f1938dfc30fcc2b18a0",
+   true
+  ],
+  [
+   "vendor/maplibre-LICENSE.txt",
+   5984,
+   "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2",
+   true
+  ],
+  [
+   "vendor/maplibre-gl.css",
+   70024,
+   "ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732",
+   true
+  ],
+  [
+   "vendor/maplibre-gl.js",
+   1058059,
+   "a9c9e2aa36d4d5b63b131f27c1272f1a28883eeecc0eddd1e0dbfae4033bc7c9",
+   true
+  ]
+ ],
+ "tags": [],
+ "releases": []
+}

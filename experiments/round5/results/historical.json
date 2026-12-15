@@ -1,0 +1,122 @@
+{
+  "rows": 86,
+  "matches": 83,
+  "all_match": false,
+  "mismatches": [
+    {
+      "id": "TR-C-RF",
+      "question": "Transfer",
+      "what": "Chetamon RF AUC",
+      "report_8dec": 0.595,
+      "rerun": 0.596,
+      "rerun_rounded": 0.596,
+      "match": false
+    },
+    {
+      "id": "TR-C-RF-PREC",
+      "question": "Transfer",
+      "what": "  precision",
+      "report_8dec": 0.279,
+      "rerun": 0.28,
+      "rerun_rounded": 0.28,
+      "match": false
+    },
+    {
+      "id": "TR-C-RF-F1",
+      "question": "Transfer",
+      "what": "  F1",
+      "report_8dec": 0.408,
+      "rerun": 0.409,
+      "rerun_rounded": 0.409,
+      "match": false
+    }
+  ],
+  "logs_vs_archived_10dec": {
+    "q2": {
+      "identical": true,
+      "changed_lines": []
+    },
+    "q4": {
+      "identical": false,
+      "changed_lines": [
+        "-prec_top25    0.657  0.576",
+        "+prec_top25    0.656  0.576",
+        "-nbr_pre                      0.0944",
+        "+nbr_pre                      0.0941",
+        "-ndvi_pre                     0.0388",
+        "-scanfi2020_age_years         0.0281",
+        "+ndvi_pre                     0.0391",
+        "+scanfi2020_age_years         0.0280",
+        "-dnbr_x1000                   0.0205",
+        "-heat_load_index              0.0181",
+        "-topographic_wetness_index    0.0178",
+        "+dnbr_x1000                   0.0204",
+        "+heat_load_index              0.0183",
+        "+topographic_wetness_index    0.0179",
+        "-topographic_wetness_index   -0.60",
+        "+topographic_wetness_index   -0.61",
+        "-scanfi2020_pine_share        0.71",
+        "+scanfi2020_pine_share        0.70"
+      ]
+    },
+    "q45": {
+      "identical": false,
+      "changed_lines": [
+        "-Jasper CV RF {'auc': 0.854, 'recall': 0.698, 'precision': 0.579, 'f1': 0.633, 'flagged': np.float64(0.301)}",
+        "+Jasper CV RF {'auc': 0.854, 'recall': 0.697, 'precision': 0.58, 'f1': 0.633, 'flagged': np.float64(0.3)}",
+        "-Chetamon RF {'auc': 0.595, 'recall': 0.759, 'precision': 0.279, 'f1': 0.408, 'flagged': np.float64(0.681)}",
+        "+Chetamon RF {'auc': 0.596, 'recall': 0.759, 'precision': 0.28, 'f1': 0.409, 'flagged': np.float64(0.679)}"
+      ]
+    },
+    "q1": {
+      "identical": true,
+      "changed_lines": []
+    }
+  },
+  "saved_outputs_vs_8dec": {
+    "shap_imp.csv": {
+      "byte_identical": false
+    },
+    "q4_preds.csv": {
+      "rows": 27448,
+      "same_cells_in_same_order": true,
+      "max_abs_prob_difference": 0.02455158046073308
+    }
+  },
+  "shap_order": [
+    "nbr_pre",
+    "elevation_m",
+    "nbr_post",
+    "ndvi_post",
+    "seed_source_dist_m",
+    "prefire_ndvi_trend_per_yr",
+    "ndvi_pre",
+    "scanfi2020_age_years",
+    "slope_deg",
+    "dnbr_x1000",
+    "heat_load_index",
+    "topographic_wetness_index",
+    "scanfi2020_height_m",
+    "scanfi2020_biomass_t_ha",
+    "scanfi2020_pine_share"
+  ],
+  "environment": {
+    "python": "3.13.5",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+    "cpus": 8,
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "sklearn": "1.9.1",
+      "scipy": "1.17.1",
+      "statsmodels": "0.15.0",
+      "shap": "0.51.0"
+    }
+  },
+  "seconds": {
+    "q2": 48.7,
+    "q4": 572.5,
+    "q45": 40.3,
+    "q1": 0.6
+  }
+}

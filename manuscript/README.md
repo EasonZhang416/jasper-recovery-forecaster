@@ -1,10 +1,8 @@
 # Manuscript sources (round 3)
 
-Status (11 Dec 2026): the **live** release is `rc3-candidate`, main commit `5cdd039` (PR #3, deployed 10 Dec 2026,
-data version v3). Round 4 is a separate candidate, `rc4-candidate`, on a review branch: it does not change any
-model headline; it fixes the eight-visit export and lock checks, adds field-survey rates with separate
-denominators and a constraint-matched comparison, and pins every registered headline. The rc2 ledger and
-data (`3a5fa8a`) are kept as a dated snapshot in `release/archive/rc2-2026-12-10/`.
+On 14 December 2026, PR #5 deployed `rc4-candidate` (main `eecbe11`, data v3), replacing PR #3 (`5cdd039`).
+Round 4 keeps the previous model headlines, corrects the visit export and lock checks, adds separate rate denominators and pins the registered headlines.
+The previous release and the rc2 snapshot are in `release/archive/`.
 
 Endpoints are not interchangeable. Each claim in `release/claims.json` carries an `endpoint_family`: two-year
 recovery ratio, absolute NBR (challenger), control deficit, first-summer update (never issued), later forecast,
@@ -47,6 +45,27 @@ printed number matched the 8 Dec values: RF AUC .881 / logistic .812, R² .577 /
 .595, plant records 930 in 311 cells. `q4_preds.csv` matched the archived file to 4e-16 and
 `shap_imp.csv` was byte-identical. These are **archived** results (see `release/claims.py →
 ARCHIVED`); the manuscript must not present them as current.
+
+### Rerun the "first full run" (ported from PR #6)
+
+The methods report labels Q2, Q3, Q4 and the Chetamon transfer test "First full run". `notebooks/first_full_run.ipynb`
+reruns it from a fresh clone: `python -m manuscript.first_full_run OUT [--package PACKAGE/data] [--with-q1]` checks the two
+tables in `data/raw/` against the package by SHA-256, runs the legacy `q2.py`, `q4.py` and `q45.py` unchanged, and compares
+86 report numbers at their printed precision, the whole logs with `legacy/outputs/`, and `q4_preds.csv` / `shap_imp.csv`
+with the 8 Dec originals (`legacy/outputs/archive_2026-12-08/`). The notebook pins its source to commit
+`2e53f2c71fab13a69587fa3f3819017b829ea827` (PR #6 head; it asserts the checked-out SHA) and writes into a fresh temporary
+directory, so a rerun never overwrites archived outputs. Two different checks, not to be confused:
+
+- `tests/test_first_full_run.py` parses the **archived** logs and finds all 86 numbers (86/86). It does not rerun anything.
+- A **fresh** rerun is a separate computation. On Linux x86-64, Python 3.13.18 (14 Dec 2026, Round 5 integration) it
+  matched **86/86**, with q1/q2/q4/q45 logs identical to the archived rerun, `shap_imp.csv` byte-identical and
+  `q4_preds.csv` equal to 3×10⁻¹⁶ for the same 27,448 cell IDs in order. The Round 5 audit's rerun on macOS ARM64
+  (Python 3.13.5) matched **83/86**: the legacy Chetamon random-forest AUC .595 → .596, precision .279 → .280 and
+  F1 .408 → .409 differed in the last printed digit (maximum probability difference .02455), and its SHAP bytes differed.
+  Those three native RF discrepancies are kept on record (`experiments/round5/results/historical.csv`); the historical
+  reference values are not edited to force a pass. This legacy RF is not the deployed .6994 classifier.
+
+The hosted Colab runtime has not been tested.
 
 Not reproduced (no script or output was supplied): the figure images in the 8 Dec PDF, the
 items the old ledger calls F19, F26, F27 and F28, and the unidentified 14-item list. They stay

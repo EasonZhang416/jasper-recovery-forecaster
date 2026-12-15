@@ -8,8 +8,8 @@ Built by Eason Zhang's team for the STEM Fellowship National High School Big Dat
 
 | Release | Commit | Status |
 |---|---|---|
-| `rc3-candidate` (Round 3, data v3) | `5cdd039` (PR #3) | **Live** on GitHub Pages since 10 Dec 2026. The data still carry the name `rc3-candidate`; no git tag. Seals, manifests and scores archived in `release/archive/rc3-5cdd039/`. |
-| `rc4-candidate` (Round 4, data v3) | branch `claude/project-thread-ljcat8` | Candidate for review: visit-patch fixes, field metrics, release reconciliation. **Not merged, not deployed.** See `release/CHANGELEDGER.md → Round 4`. |
+| `rc4-candidate` (Round 4, data v3) | `eecbe11` (PR #5) | Live on 14 Dec 2026. [Pages run](https://github.com/easonzhang416/jasper-recovery-forecaster/actions/runs/49307640259). Candidate status still requires scientific approval. |
+| `rc3-candidate` (Round 3, data v3) | `5cdd039` (PR #3) | Previous release deployed 10 Dec 2026. Seals, manifests and scores archived in `release/archive/rc3-5cdd039/`. |
 | `rc2-2026-12-10` | `3a5fa8a` (PR #2) | Live for part of 10 Dec 2026; dated snapshot in `release/archive/rc2-2026-12-10/`. |
 
 ## What the model can and can't tell you
